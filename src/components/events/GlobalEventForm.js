@@ -1,3 +1,4 @@
+import DescriptionEditor from "@/components/ui/DescriptionEditor";
 import DateInput from "@/components/ui/DateInput";
 import VibeTagPicker from "@/components/ui/VibeTagPicker";
 import { EVENT_STATUS_OPTIONS } from "@/features/events/eventStatus";
@@ -91,12 +92,13 @@ export default function GlobalEventForm({
         className="rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/34 focus:border-cyan-300/30 md:col-span-2"
         placeholder="Legacy vibe label (optional)"
       />
-      <textarea
-        value={globalForm.description}
-        onChange={(event) => setGlobalForm((current) => ({ ...current, description: event.target.value }))}
-        className="min-h-[110px] rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/34 focus:border-cyan-300/30 md:col-span-2"
-        placeholder="Description (vibe, crowd, format, what makes it special)"
-      />
+      <div className="md:col-span-2">
+        <DescriptionEditor
+          placeholder="Vibe, crowd, format, and what makes this event special"
+          value={globalForm.description}
+          onChange={(description) => setGlobalForm((current) => ({ ...current, description }))}
+        />
+      </div>
       <input
         value={globalForm.link}
         onChange={(event) => setGlobalForm((current) => ({ ...current, link: event.target.value }))}

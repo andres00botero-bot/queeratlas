@@ -1,5 +1,6 @@
 "use client";
 
+import DescriptionEditor from "@/components/ui/DescriptionEditor";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -251,7 +252,13 @@ export default function MemberContributionWorkspace({
           <div className="grid gap-4 md:grid-cols-2">
             <VenueSearch places={venueOptions} value={updateForm.placeId} onChange={(placeId) => setUpdateForm((current) => ({ ...current, placeId }))} />
             <label><FieldLabel>What changed?</FieldLabel><select value={updateForm.field} onChange={(event) => setUpdateForm((current) => ({ ...current, field: event.target.value }))} className={inputClass}><option value="hours">Opening hours</option><option value="link">Official link</option><option value="location">Address</option><option value="description">Venue details</option><option value="status_report">Open or closed status</option></select></label>
-            <label className="md:col-span-2"><FieldLabel>Correct information</FieldLabel><textarea value={updateForm.value} onChange={(event) => setUpdateForm((current) => ({ ...current, value: event.target.value }))} className={`${inputClass} min-h-24`} placeholder="Write the current information" /></label>
+            {updateForm.field === "description" ? (
+              <div className="md:col-span-2">
+                <DescriptionEditor label="Correct information" placeholder="Write the current venue details" value={updateForm.value} onChange={(value) => setUpdateForm((current) => ({ ...current, value }))} />
+              </div>
+            ) : (
+              <label className="md:col-span-2"><FieldLabel>Correct information</FieldLabel><textarea value={updateForm.value} onChange={(event) => setUpdateForm((current) => ({ ...current, value: event.target.value }))} className={`${inputClass} min-h-24`} placeholder="Write the current information" /></label>
+            )}
             <label><FieldLabel>Source link <span className="font-normal text-white/38">(recommended)</span></FieldLabel><input type="url" value={updateForm.source} onChange={(event) => setUpdateForm((current) => ({ ...current, source: event.target.value }))} className={inputClass} placeholder="https://…" /></label>
             <label><FieldLabel>What did you notice? <span className="font-normal text-white/38">(optional)</span></FieldLabel><input value={updateForm.note} onChange={(event) => setUpdateForm((current) => ({ ...current, note: event.target.value }))} className={inputClass} placeholder="Short context for the editor" /></label>
           </div>

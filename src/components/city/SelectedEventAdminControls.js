@@ -1,5 +1,6 @@
 "use client";
 
+import DescriptionEditor from "@/components/ui/DescriptionEditor";
 import DateInput from "@/components/ui/DateInput";
 import VibeTagPicker from "@/components/ui/VibeTagPicker";
 import PracticalIntelFields from "@/components/city/PracticalIntelFields";
@@ -100,11 +101,9 @@ export default function SelectedEventAdminControls({
           >
             {isSavingAddressOnly ? "Saving address..." : "Save address only"}
           </button>
-          <textarea
+          <DescriptionEditor
             value={draft.description}
-            onChange={(event) => setDraft((current) => ({ ...current, description: event.target.value }))}
-            placeholder="Description"
-            className="min-h-[95px] w-full rounded-xl border border-white/14 bg-black/45 px-3 py-2 text-sm outline-none focus:border-amber-100/50"
+            onChange={(description) => setDraft((current) => ({ ...current, description }))}
           />
           <input
             value={draft.link}

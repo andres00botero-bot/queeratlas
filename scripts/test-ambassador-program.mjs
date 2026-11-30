@@ -112,9 +112,11 @@ try {
   assert.equal((await db.query("select * from qa_ambassador_assignments")).rows.length, 1);
   const club = await save(copenhagen, "venue", null, null, {
     name: "Pilot venue", type: "bar", location: "Street 4", lat: 55.67, lng: 12.57,
+    description: "Street entrance.\r\nRing once.\r\n\r\nLift on the left.",
   });
   const draft = {
     name: "Pilot event", location: "Street 4", lat: 55.67, lng: 12.57,
+    description: "### Doors\nCome **early**.\n\n- Step-free entry\n- Cloakroom",
     start_date: "2027-02-01", end_date: "2027-02-02", hours: "21:00–02:00",
     ambassador_venue_id: club.id, request_id: randomUUID(),
   };
@@ -130,6 +132,7 @@ try {
   await assert.rejects(save(copenhagen, "event", event.id, 0, { city: "sofia" }), /Unsupported/);
   const updated = await save(copenhagen, "event", event.id, 0, { hours: "22:00–03:00", best_arrival: "Before the show" });
   assert.equal(updated.event_intel.best_arrival, "Before the show");
+  assert.equal(updated.description, draft.description);
   await assert.rejects(save(copenhagen, "event", event.id, 0, { hours: "23:00" }), { code: "40001" });
   assert.equal((await db.query("select id from qa_ambassador_history")).rows.length, 0);
   assert.equal((await db.query("update events set name='direct' where id=1 returning id")).rows.length, 0);
@@ -138,6 +141,7 @@ try {
   const annotated = await save(copenhagen, "venue", club.id, 0, { queue_wait: "Short before midnight", vibe_tags: ["techno","social","queer_friendly","sapphic"] });
   assert.deepEqual(annotated.vibe_tags, ["techno","social","queer_friendly","sapphic"]);
   assert.equal(annotated.venue_intel.queue_wait, "Short before midnight");
+  assert.equal(annotated.description, "Street entrance.\r\nRing once.\r\n\r\nLift on the left.");
   assert.equal(annotated.venue_intel.topic_evidence.queue_wait.status, "community_signal");
   await signIn(venueEditor);
   await save(sofia, "event", 1, 1, { event_status: "cancelled" });

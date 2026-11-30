@@ -1,3 +1,4 @@
+import { descriptionPlainText } from "@/lib/descriptionFormat";
 import { getCityHeroCopy } from "@/features/city/cityHeroCopy";
 
 export const LIVE_VIBE_COOLDOWN_MS = 30 * 1000;
@@ -9,9 +10,9 @@ export function polishGuideText(text) {
 }
 
 export function polishVenueDescription(place) {
-  return String(place?.description || "").replace(/\s+/g, " ").trim();
+  return descriptionPlainText(place?.description);
 }
 
 export function polishEventDescription(event) {
-  return String(event?.description || "").replace(/\s+/g, " ").trim();
+  return descriptionPlainText(event?.description);
 }

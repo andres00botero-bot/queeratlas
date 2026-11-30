@@ -1,3 +1,4 @@
+import { descriptionPlainText } from "@/lib/descriptionFormat";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -84,7 +85,7 @@ export default async function CityDirectoryPage({ params, searchParams }) {
                 <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan-100/70">{venue.type || "Venue"}</p>
                 <Link href={buildVenuePath(city, venue)} className="mt-2 block text-lg font-semibold text-cyan-50 underline-offset-4 hover:underline">{venue.name}</Link>
                 {venue.location ? <p className="mt-2 text-sm text-white/58">{venue.location}</p> : null}
-                {venue.description ? <p className="mt-3 line-clamp-4 text-sm leading-6 text-white/70">{venue.description}</p> : null}
+                {venue.description ? <p className="mt-3 line-clamp-4 text-sm leading-6 text-white/70">{descriptionPlainText(venue.description)}</p> : null}
               </li>
             ))}
           </ul>

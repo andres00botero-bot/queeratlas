@@ -1,5 +1,6 @@
 "use client";
 
+import { descriptionPlainText } from "@/lib/descriptionFormat";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -1627,7 +1628,7 @@ export default function SearchPage() {
                     </div>
                     <p className="mt-1 text-[11px] text-rose-100/80">{matchReason(place, activeQuery)}</p>
                     {place.description ? (
-                      <p className="mt-2 line-clamp-2 text-xs leading-5 text-white/62">{place.description}</p>
+                      <p className="mt-2 line-clamp-2 text-xs leading-5 text-white/62">{descriptionPlainText(place.description)}</p>
                     ) : null}
                     <VibeTagChips entity={place} tone="rose" className="mt-2" includeTypeFallback includeMixedFallback />
                     <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -1679,7 +1680,7 @@ export default function SearchPage() {
                     </div>
                     <p className="mt-1 text-[11px] text-violet-100/80">{matchReason(event, activeQuery)}</p>
                     {event.description ? (
-                      <p className="mt-2 line-clamp-2 text-xs leading-5 text-white/62">{event.description}</p>
+                      <p className="mt-2 line-clamp-2 text-xs leading-5 text-white/62">{descriptionPlainText(event.description)}</p>
                     ) : null}
                     <VibeTagChips entity={event} tone="violet" className="mt-2" includeMixedFallback />
                     <div className="mt-3 flex flex-wrap items-center gap-2">

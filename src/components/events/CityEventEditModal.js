@@ -1,3 +1,4 @@
+import DescriptionEditor from "@/components/ui/DescriptionEditor";
 import DateInput from "@/components/ui/DateInput";
 import VibeTagPicker from "@/components/ui/VibeTagPicker";
 import { EVENT_STATUS_OPTIONS } from "@/features/events/eventStatus";
@@ -91,11 +92,9 @@ export default function CityEventEditModal({
               className="w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/34 focus:border-emerald-300/30"
               placeholder="Legacy vibe label (optional)"
             />
-            <textarea
+            <DescriptionEditor
               value={draft.description}
-              onChange={(event) => setDraft((current) => ({ ...current, description: event.target.value }))}
-              className="min-h-[110px] w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/34 focus:border-emerald-300/30"
-              placeholder="Description"
+              onChange={(description) => setDraft((current) => ({ ...current, description }))}
             />
             <input
               value={draft.link}

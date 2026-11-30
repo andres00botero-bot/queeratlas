@@ -1505,6 +1505,18 @@ Object.assign(messages.pt.city, {
   hotelSource: "Fonte",
 });
 
+const descriptionEditorMessages = {
+  en: { label: "Description", bold: "Bold", subheading: "Subheading", bulletList: "Bulleted list", formatting: "Text formatting" },
+  es: { label: "Descripción", bold: "Negrita", subheading: "Subtítulo", bulletList: "Lista con viñetas", formatting: "Formato de texto" },
+  fr: { label: "Description", bold: "Gras", subheading: "Intertitre", bulletList: "Liste à puces", formatting: "Mise en forme du texte" },
+  de: { label: "Beschreibung", bold: "Fett", subheading: "Zwischenüberschrift", bulletList: "Aufzählung", formatting: "Textformatierung" },
+  pt: { label: "Descrição", bold: "Negrito", subheading: "Subtítulo", bulletList: "Lista com marcadores", formatting: "Formatação de texto" },
+};
+
+for (const [locale, labels] of Object.entries(descriptionEditorMessages)) {
+  messages[locale].descriptionEditor = labels;
+}
+
 export function getMessage(locale, key, fallback = key) {
   const language = normalizeLocale(locale);
   const nowExtraKey = String(key || "").startsWith("now.") ? String(key).slice(4) : "";

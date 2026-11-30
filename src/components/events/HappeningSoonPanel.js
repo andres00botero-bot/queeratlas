@@ -1,5 +1,6 @@
 "use client";
 
+import { descriptionPlainText } from "@/lib/descriptionFormat";
 import { eventListingHref } from "@/components/events/eventListingHref";
 
 import { useMemo, useState } from "react";
@@ -271,7 +272,7 @@ export default function HappeningSoonPanel({
                     </h3>
                     <VibeTagChips entity={featuredEvent} tone="fuchsia" className="mt-3" includeMixedFallback />
                     <p className="mt-4 line-clamp-3 max-w-2xl text-sm leading-6 text-white/64">
-                      {featuredEvent.description || t("events.featuredFallback", "A high-signal queer event coming up across the atlas.")}
+                      {descriptionPlainText(featuredEvent.description) || t("events.featuredFallback", "A high-signal queer event coming up across the atlas.")}
                     </p>
                   </div>
 
@@ -313,7 +314,7 @@ export default function HappeningSoonPanel({
                       </div>
 
                       <p className="mt-3 line-clamp-2 border-t border-white/8 pt-3 text-sm leading-6 text-white/52">
-                        {event.description || t("events.upcomingFallback", "Upcoming queer event with useful community signal.")}
+                        {descriptionPlainText(event.description) || t("events.upcomingFallback", "Upcoming queer event with useful community signal.")}
                       </p>
 
                       <div className="mt-3 flex items-center justify-end gap-2 border-t border-white/8 pt-3">

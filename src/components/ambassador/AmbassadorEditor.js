@@ -1,5 +1,6 @@
 "use client";
 
+import DescriptionEditor from "@/components/ui/DescriptionEditor";
 import { useRef, useState } from "react";
 import { ArrowLeft, Check, CircleAlert } from "lucide-react";
 import VibeTagPicker from "@/components/ui/VibeTagPicker";
@@ -134,7 +135,7 @@ export default function AmbassadorEditor({ kind, row, assignment, venues, onClos
       {event && (row?.ambassador_venue_id || fixedVenue) && <p className="text-sm text-[#c6bdd4]">Host venue · {venues.find(item => String(item.id) === draft.ambassador_venue_id)?.name || "Assigned venue"}</p>}
       <VenueLocationPicker address={draft.location} city={assignment.city} location={draft.pin} entityLabel={event ? "Event" : "Venue"}
         onAddressChange={value => change("location", value)} onLocationChange={value => change("pin", normalizeConfirmedCoordinates(value))} />
-      <label className={label}>Description<textarea className={control} rows={5} value={draft.description} onChange={e => change("description", e.target.value)} /></label>
+      <DescriptionEditor disabled={busy} value={draft.description} onChange={(description) => change("description", description)} />
       {event && <PracticalIntelFields title="Event intelligence" description="Share practical details specific to this event." fields={EVENT_FIELDS.map(([key]) => ({ key, label: eventLabels[key], value: draft[key], onChange: value => change(key, value.slice(0, 320)) }))} />}
       {!event && <PracticalIntelFields title="Venue intelligence" description="Share current details you can confirm for this venue." fields={VENUE_INTEL_FIELDS.map(([key, field]) => ({
         key, label: getVenueIntelLabels(draft.type)[field], placeholder: getVenueIntelGuidance(draft.type)[field],

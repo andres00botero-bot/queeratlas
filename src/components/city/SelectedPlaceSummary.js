@@ -5,7 +5,7 @@ import AmbassadorLink from "@/components/ambassador/AmbassadorLink";
 import { ArrowUpRight, MapPin, Star } from "lucide-react";
 import VibeTagChips from "@/components/ui/VibeTagChips";
 import { getEntityAddressLabel, normalizeExternalUrl } from "@/features/city/adminDrawerFeature";
-import { polishVenueDescription } from "@/features/city/liveVibeFeature";
+import FormattedDescription from "@/components/ui/FormattedDescription";
 import SafetyShields from "@/components/city/SafetyShields";
 import VenuePracticalIntel from "@/components/city/VenuePracticalIntel";
 import HotelKnowBeforeYouGo from "@/components/city/HotelKnowBeforeYouGo";
@@ -78,9 +78,7 @@ export default function SelectedPlaceSummary({
           </div>
         ) : null}
       </div>
-      {polishVenueDescription(selectedPlace, cityName, typeLabels) && (
-        <p className="my-5 text-[15px] leading-7 text-white/76">{polishVenueDescription(selectedPlace, cityName, typeLabels)}</p>
-      )}
+      <FormattedDescription className="my-5 text-[15px] leading-7 text-white/76" value={selectedPlace.description} />
       {isHotel ? <HotelKnowBeforeYouGo place={selectedPlace} t={t} className="mt-6" /> : null}
       {bookingHref ? (
         <section className="my-6 rounded-2xl border border-[#e7c67f]/24 bg-[#e7c67f]/[0.07] p-4" aria-label={t("city.bookingOptions", "Booking options")}>

@@ -1,3 +1,4 @@
+import { descriptionPlainText } from "@/lib/descriptionFormat";
 import "server-only";
 
 import { cache } from "react";
@@ -377,7 +378,7 @@ export function selectCityDiscoveryResults({ city, topic, places = [], events = 
       type: candidate.type,
       href: candidateHref(city, candidate),
       officialUrl: cleanText(candidate.entity?.link || candidate.entity?.booking_link || candidate.entity?.bookingLink),
-      description: cleanText(candidate.entity?.description),
+      description: descriptionPlainText(candidate.entity?.description),
       location: cleanText(candidate.entity?.location),
       reason: buildReason(candidate, locale),
       matchLabel: locale === "fr" ? (candidate.exact ? "Résultat correspondant" : "Alternative associée") : locale === "pt" ? (candidate.exact ? "Resultado correspondente" : "Alternativa relacionada") : (candidate.exact ? rule.exactLabel : rule.relatedLabel),

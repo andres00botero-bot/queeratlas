@@ -1,3 +1,5 @@
+import FormattedDescription from "@/components/ui/FormattedDescription";
+import { descriptionPlainText } from "@/lib/descriptionFormat";
 import VenueGallery from "@/components/ambassador/VenueGallery";
 import LegacyVibe from "@/components/ui/LegacyVibe";
 import { serializeJsonLd } from "@/lib/jsonLd";
@@ -135,7 +137,7 @@ function buildPlaceJsonLd({ place, city, cityName, canonicalUrl }) {
     "@type": canPublishAggregateRating ? "LocalBusiness" : venueSchemaType,
     "@id": `${canonicalUrl}#place`,
     name: String(place?.name || ""),
-    description: String(place?.description || "").trim() || `${String(place?.name || "")} in ${cityName}.`,
+    description: descriptionPlainText(place?.description) || `${String(place?.name || "")} in ${cityName}.`,
     url: canonicalUrl,
     mainEntityOfPage: {
       "@type": "WebPage",
@@ -238,7 +240,7 @@ export async function generateMetadata({ params }) {
   const description = hotel && !isFrench && String(place.id) === "84" ? "Explore Axel Hotel Berlin, an adults-only hotel in Schöneberg. Find its location, practical details for your stay and booking information." : isFrench
     ? `${place.name} à ${cityName} : horaires, ambiance, localisation et contexte queer pratique.`
     : searchCopy?.description ||
-      String(place?.description || "").trim() ||
+      descriptionPlainText(place?.description) ||
       `${place.name} in ${cityName}: opening hours, vibe, location, and trusted queer nightlife context.`;
   const quality = evaluateVenueSeoQuality(place);
 
@@ -399,9 +401,7 @@ export default async function CityVenueDetailPage({ params }) {
 
         <section className="rounded-[20px] border border-white/12 bg-white/[0.03] p-4 sm:rounded-[24px] sm:p-6">
           <h2 className="text-lg font-semibold">About this venue</h2>
-          <p className="qa-copy-justify qa-clamp-3 mt-2 text-sm leading-6 text-white/82 sm:mt-3 sm:line-clamp-none sm:leading-7">
-            {String(place?.description || "").trim() || `${place.name} is part of ${cityName}'s live queer nightlife network.`}
-          </p>
+          <FormattedDescription className="mt-2 text-sm leading-6 text-white/82 sm:mt-3 sm:leading-7" value={place.description?.trim() || `${place.name} is part of ${cityName}'s live queer nightlife network.`} />
         </section>
 
         <section className="rounded-[20px] border border-white/12 bg-white/[0.03] p-4 sm:rounded-[24px] sm:p-6">

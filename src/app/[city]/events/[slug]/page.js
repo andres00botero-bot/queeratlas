@@ -1,3 +1,5 @@
+import FormattedDescription from "@/components/ui/FormattedDescription";
+import { descriptionPlainText } from "@/lib/descriptionFormat";
 import LegacyVibe from "@/components/ui/LegacyVibe";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import AmbassadorLink from "@/components/ambassador/AmbassadorLink";
@@ -163,7 +165,7 @@ function buildEventJsonLd({ event, city, cityName, canonicalUrl }) {
     "@id": `${canonicalUrl}#event`,
     name: String(event?.name || ""),
     description:
-      String(event?.description || "").trim() ||
+      descriptionPlainText(event?.description) ||
       `${String(event?.name || "Event")} in ${cityName}.`,
     startDate: String(normalizedEvent.startDate || ""),
     endDate: String(normalizedEvent.endDate || normalizedEvent.startDate || ""),
@@ -261,7 +263,7 @@ export async function generateMetadata({ params }) {
   const description = isFrench
     ? `${event.name} à ${cityName} : date, lieu, ambiance et contexte queer pratique.`
     : searchCopy?.description ||
-      String(event?.description || "").trim() ||
+      descriptionPlainText(event?.description) ||
       `${event.name} in ${cityName}: date, location, vibe and safer queer nightlife context.`;
   const quality = evaluateEventSeoQuality(event);
 
@@ -404,10 +406,7 @@ export default async function CityEventDetailPage({ params }) {
 
         <section className="rounded-[24px] border border-white/12 bg-white/[0.03] p-6">
           <h2 className="text-lg font-semibold">About this event</h2>
-          <p className="qa-copy-justify mt-3 text-sm leading-7 text-white/82">
-            {String(event?.description || "").trim() ||
-              `${event.name} is part of ${cityName}'s live queer event network.`}
-          </p>
+          <FormattedDescription className="mt-3 text-sm leading-7 text-white/82" value={event.description?.trim() || `${event.name} is part of ${cityName}'s live queer event network.`} />
           {vibeTags.length > 0 ? (
             <div className="mt-4 flex flex-wrap gap-2">
               {vibeTags.map((tag) => (

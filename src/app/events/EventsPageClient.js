@@ -1,5 +1,7 @@
 ﻿"use client";
 
+import FormattedDescription from "@/components/ui/FormattedDescription";
+import { descriptionPlainText } from "@/lib/descriptionFormat";
 import { eventListingHref } from "@/components/events/eventListingHref";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -1188,7 +1190,7 @@ export default function EventsPageClient({ initialSection = "calendar", initialE
                       </span>
                       <span className="mt-1 block text-base font-semibold text-white transition group-hover:text-cyan-50">{event.name}</span>
                       <span className="mt-1 line-clamp-1 block text-sm text-white/48">
-                        {event.description || event.location || t("events.openDetails", "Open event details")}
+                        {descriptionPlainText(event.description) || event.location || t("events.openDetails", "Open event details")}
                       </span>
                     </span>
                     <span className="hidden shrink-0 text-xs font-medium text-cyan-100/65 transition group-hover:translate-x-0.5 group-hover:text-cyan-50 sm:inline">{t("events.view", "View")} →</span>
@@ -1411,7 +1413,7 @@ export default function EventsPageClient({ initialSection = "calendar", initialE
                               </div>
                               <div className="min-w-0 flex-1">
                                 <h4 className="text-base font-semibold leading-5 tracking-[-0.015em] text-white transition group-hover:text-cyan-50"><a href={eventListingHref(event, locale)} className="after:absolute after:inset-0 after:rounded-[18px]">{event.name}</a></h4>
-                                <p className="mt-1 line-clamp-1 text-xs leading-5 text-white/50">{event.description || event.location || "Open for event details."}</p>
+                                <p className="mt-1 line-clamp-1 text-xs leading-5 text-white/50">{descriptionPlainText(event.description) || event.location || "Open for event details."}</p>
                               </div>
                             </div>
 
@@ -1626,7 +1628,9 @@ export default function EventsPageClient({ initialSection = "calendar", initialE
                     </p>
                     <VibeTagChips entity={event} tone="amber" className="mt-2" includeMixedFallback />
                     {event.description && (
-                      <p className={`mt-3 text-sm leading-6 text-white/60 ${isFocused ? "qa-copy-justify" : "line-clamp-2"}`}>{event.description}</p>
+                      isFocused
+                        ? <FormattedDescription className="mt-3 text-sm leading-6 text-white/60" value={event.description} />
+                        : <p className="mt-3 line-clamp-2 text-sm leading-6 text-white/60">{descriptionPlainText(event.description)}</p>
                     )}
                     <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-white/[0.07] pt-3">
                       {isFocused && event.link && (

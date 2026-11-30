@@ -1,5 +1,7 @@
 "use client";
 
+import DescriptionEditor from "@/components/ui/DescriptionEditor";
+import { descriptionPlainText } from "@/lib/descriptionFormat";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AmbassadorLink from "@/components/ambassador/AmbassadorLink";
 import Link from "next/link";
@@ -1973,7 +1975,7 @@ export default function ContributePage() {
                     tone="emerald"
                   />
                 </div>
-                <Field value={placeForm.description} onChange={(event) => setPlaceForm((current) => ({ ...current, description: event.target.value }))} placeholder="Description" area />
+                <DescriptionEditor value={placeForm.description} onChange={(description) => setPlaceForm((current) => ({ ...current, description }))} />
                 <div className="relative overflow-hidden rounded-[22px] border border-violet-200/28 bg-[radial-gradient(circle_at_top_left,rgba(192,132,252,0.23),transparent_38%),radial-gradient(circle_at_90%_20%,rgba(244,114,182,0.13),transparent_34%),linear-gradient(145deg,rgba(139,92,246,0.10),rgba(0,0,0,0.22))] p-4 shadow-[0_18px_48px_rgba(139,92,246,0.10)] sm:p-5">
                   <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-violet-100/80 to-transparent" />
                   <div className="max-w-2xl">
@@ -2081,7 +2083,7 @@ export default function ContributePage() {
                     tone="violet"
                   />
                 </div>
-                <Field value={eventForm.description} onChange={(event) => setEventForm((current) => ({ ...current, description: event.target.value }))} placeholder="Description" area />
+                <DescriptionEditor value={eventForm.description} onChange={(description) => setEventForm((current) => ({ ...current, description }))} />
                 <button
                   type="button"
                   onClick={submitEventDirect}
@@ -2578,7 +2580,7 @@ export default function ContributePage() {
                         {submission.is_trusted_contributor ? " · trusted" : ""}
                       </p>
                       {payload?.description && (
-                        <p className="mt-2 line-clamp-3 text-sm text-white/70">{String(payload.description)}</p>
+                        <p className="mt-2 line-clamp-3 text-sm text-white/70">{descriptionPlainText(payload.description)}</p>
                       )}
                       {editingPendingSubmissionId === String(submission.id) ? (
                         <div className="mt-4 space-y-3 rounded-xl border border-indigo-200/20 bg-indigo-200/[0.06] p-3">
@@ -2596,7 +2598,7 @@ export default function ContributePage() {
                             <Field value={String(pendingSubmissionDraft.link || "")} onChange={(event) => setPendingSubmissionDraft((current) => ({ ...current, link: event.target.value }))} placeholder="Official link" />
                             <Field value={String(pendingSubmissionDraft.ticket_url || "")} onChange={(event) => setPendingSubmissionDraft((current) => ({ ...current, ticket_url: event.target.value }))} placeholder="Ticket link" />
                           </div>
-                          <Field value={String(pendingSubmissionDraft.description || "")} onChange={(event) => setPendingSubmissionDraft((current) => ({ ...current, description: event.target.value }))} placeholder="Description" area />
+                          <DescriptionEditor value={String(pendingSubmissionDraft.description || "")} onChange={(description) => setPendingSubmissionDraft((current) => ({ ...current, description }))} />
                           <div className="flex flex-wrap gap-2">
                             <button type="button" onClick={() => savePendingSubmissionDraft(submission)} disabled={statusBusy} className="rounded-full border border-cyan-200/30 bg-cyan-200/12 px-3 py-1.5 text-xs font-semibold text-cyan-50 transition hover:border-cyan-100/60 disabled:opacity-60">{statusBusy ? "Saving..." : "Save review draft"}</button>
                             <button type="button" onClick={() => setEditingPendingSubmissionId("")} disabled={statusBusy} className="rounded-full border border-white/16 bg-white/7 px-3 py-1.5 text-xs text-white/75 transition hover:text-white disabled:opacity-60">Cancel</button>

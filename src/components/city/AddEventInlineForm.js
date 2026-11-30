@@ -1,5 +1,6 @@
 "use client";
 
+import DescriptionEditor from "@/components/ui/DescriptionEditor";
 import DateInput from "@/components/ui/DateInput";
 import VibeTagPicker from "@/components/ui/VibeTagPicker";
 import PracticalIntelFields from "@/components/city/PracticalIntelFields";
@@ -45,7 +46,7 @@ export default function AddEventInlineForm({
   return (
     <div ref={addEventFormRef} className="mb-6 space-y-3 rounded-[28px] border border-violet-300/12 bg-[linear-gradient(180deg,rgba(28,19,56,0.92),rgba(14,14,14,0.96))] p-5 shadow-[0_18px_50px_rgba(139,92,246,0.08)]">
       <input value={eventName} onChange={(event) => setEventName(event.target.value)} placeholder="Event name" className="w-full rounded-2xl border border-white/10 bg-black/30 p-3 outline-none" />
-      <textarea value={eventDescription} onChange={(event) => setEventDescription(event.target.value)} placeholder="Description (what is this event?)" className="w-full rounded-2xl border border-white/10 bg-black/30 p-3 outline-none" />
+      <DescriptionEditor value={eventDescription} onChange={setEventDescription} placeholder="What is this event?" />
       <VibeTagPicker
         value={eventVibeTags}
         onChange={setEventVibeTags}

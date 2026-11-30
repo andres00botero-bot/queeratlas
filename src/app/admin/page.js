@@ -1,5 +1,8 @@
 ﻿"use client";
 
+import DescriptionEditor from "@/components/ui/DescriptionEditor";
+import FormattedDescription from "@/components/ui/FormattedDescription";
+import { descriptionPlainText } from "@/lib/descriptionFormat";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
@@ -1126,7 +1129,7 @@ function AdminPageContent() {
                       {submission.is_trusted_contributor ? " | trusted" : ""}
                     </p>
                     {payload?.description ? (
-                      <p className="mt-3 line-clamp-3 text-sm leading-6 text-white/70">{String(payload.description)}</p>
+                      <p className="mt-3 line-clamp-3 text-sm leading-6 text-white/70">{descriptionPlainText(payload.description)}</p>
                     ) : null}
                     {editingSubmissionId === String(submission.id) ? (
                       <div className="mt-4 space-y-3 rounded-xl border border-indigo-200/22 bg-indigo-200/[.07] p-3">
@@ -1142,7 +1145,7 @@ function AdminPageContent() {
                               ["Venue", submissionDraft.location || "Not supplied"], ["Vibe", submissionDraft.vibe || "Not supplied"], ["Coordinates", submissionDraft.lat !== undefined && submissionDraft.lng !== undefined ? `${submissionDraft.lat}, ${submissionDraft.lng}` : "Not supplied"],
                             ].map(([label, value]) => <div key={label}><dt className="text-white/42">{label}</dt><dd className="mt-0.5 break-words text-white/82">{String(value || "Not supplied")}</dd></div>)}
                           </dl>
-                          <p className="mt-3 whitespace-pre-wrap border-t border-white/8 pt-3 text-sm leading-6 text-white/78">{String(submissionDraft.description || "No description supplied")}</p>
+                          <FormattedDescription className="mt-3 border-t border-white/8 pt-3 text-sm leading-6 text-white/78" value={submissionDraft.description || "No description supplied"} />
                           <div className="mt-3 flex flex-wrap gap-3 text-xs">
                             {submissionDraft.link ? <a href={String(submissionDraft.link)} target="_blank" rel="noreferrer" className="text-cyan-100 underline underline-offset-2">Open official link</a> : null}
                             {submissionDraft.ticket_url ? <a href={String(submissionDraft.ticket_url)} target="_blank" rel="noreferrer" className="text-cyan-100 underline underline-offset-2">Open ticket link</a> : null}
@@ -1165,10 +1168,10 @@ function AdminPageContent() {
                             </label>
                           ))}
                         </div>
-                        <label className="grid gap-1 text-[11px] text-white/60">
-                          Description
-                          <textarea value={String(submissionDraft.description || "")} onChange={(event) => setSubmissionDraft((current) => ({ ...current, description: event.target.value }))} className="min-h-28 rounded-lg border border-white/12 bg-black/30 px-3 py-2 text-sm text-white outline-none focus:border-indigo-200/55" />
-                        </label>
+                        <DescriptionEditor
+                          value={String(submissionDraft.description || "")}
+                          onChange={(description) => setSubmissionDraft((current) => ({ ...current, description }))}
+                        />
                         <div className="grid gap-2 border-t border-white/8 pt-3 sm:grid-cols-2">
                           <p className="sm:col-span-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan-100/75">Edit event intelligence</p>
                           {[["entry_wait", "Queue / entry"], ["best_arrival", "Best arrival"], ["crowd_mix", "Crowd mix"], ["dress_code", "Dress code"], ["host_inclusivity", "Host inclusion"]].map(([field, label]) => <label key={field} className="grid gap-1 text-[11px] text-white/60">{label}<input value={String(submissionDraft.event_intel?.[field] || "")} onChange={(event) => setSubmissionDraft((current) => ({ ...current, event_intel: { ...(current.event_intel || {}), [field]: event.target.value } }))} className="min-h-10 rounded-lg border border-white/12 bg-black/30 px-3 text-sm text-white outline-none focus:border-indigo-200/55" /></label>)}

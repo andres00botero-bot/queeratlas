@@ -4,14 +4,13 @@ import AmbassadorLink from "@/components/ambassador/AmbassadorLink";
 import VibeTagChips from "@/components/ui/VibeTagChips";
 import { getEntityAddressLabel } from "@/features/city/adminDrawerFeature";
 import { formatEventDateLabel, normalizeEventRange } from "@/features/city/eventRailFeature";
-import { polishEventDescription } from "@/features/city/liveVibeFeature";
+import FormattedDescription from "@/components/ui/FormattedDescription";
 import EntityPracticalIntel from "@/components/city/EntityPracticalIntel";
 import SelectedEntityMiniMap from "@/components/city/SelectedEntityMiniMap";
 
 export default function SelectedEventSummary({
   selectedEvent,
   cityLabel = "",
-  cityName = "",
   showEventOnMap,
   liveSignal = null,
 }) {
@@ -46,10 +45,10 @@ export default function SelectedEventSummary({
       <SelectedEntityMiniMap entity={selectedEvent} kind="event" onExpand={showEventOnMap} />
       {liveSignal}
       <div className="mb-3 h-1.5 w-24 rounded-full bg-gradient-to-r from-violet-300 via-fuchsia-300 to-cyan-200" />
-      {polishEventDescription(selectedEvent, cityName) && (
+      {selectedEvent.description?.trim() && (
         <div className="mb-1 rounded-xl border border-white/10 bg-white/[0.03] p-3">
           <p className="mb-1 text-xs uppercase tracking-[0.16em] text-white/45">About event</p>
-          <p className="qa-copy-justify text-sm leading-7 text-white/80">{polishEventDescription(selectedEvent, cityName)}</p>
+          <FormattedDescription className="text-sm leading-7 text-white/80" value={selectedEvent.description} />
         </div>
       )}
       <EntityPracticalIntel entity={selectedEvent} kind="event" />
