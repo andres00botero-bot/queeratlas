@@ -4,7 +4,6 @@ const RESTRICTED_VENUE_CITY_KEYS = new Set([
   "cairo",
   "beirut",
   "marrakech",
-  "kuala_lumpur",
   "almaty",
   "istanbul",
   "jakarta",
