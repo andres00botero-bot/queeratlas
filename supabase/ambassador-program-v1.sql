@@ -130,7 +130,7 @@ end $$;
 create or replace function public.qa_ambassador_city_allowed(p_city text)
 returns boolean language sql immutable set search_path = '' as $$
   select p_city not in ('moscow','saint_petersburg','cairo','beirut','marrakech','kuala_lumpur',
-    'almaty','istanbul','beijing','chengdu','shanghai','jakarta','bali','colombo','yerevan','guatemala_city','tegucigalpa')
+    'almaty','istanbul','jakarta','bali','colombo','yerevan','guatemala_city','tegucigalpa')
 $$;
 
 create or replace function public.qa_ambassador_public_row(r jsonb)
