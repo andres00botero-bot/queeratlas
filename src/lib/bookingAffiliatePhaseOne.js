@@ -3178,6 +3178,13 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6481",city:"oslo",hotelName:"Oslo Guldsmeden",bookingUrl:"https://www.booking.com/hotel/no/carlton-oslo-guldsmeden.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-02"},
   {placeId:"6482",city:"oslo",hotelName:"Revier",bookingUrl:"https://www.booking.com/hotel/no/revier.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-02"},
   {placeId:"6483",city:"oslo",hotelName:"Hotell Bondeheimen",bookingUrl:"https://www.booking.com/hotel/no/hotell-bondeheimen.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-02"},
+  {placeId:"1850",city:"warsaw",hotelName:"PURO Hotel Warszawa Centrum",bookingUrl:"https://www.booking.com/hotel/pl/puro-warszawa-centrum.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-02"},
+  {placeId:"6495",city:"warsaw",hotelName:"Oki Doki Old Town Hostel",bookingUrl:"https://www.booking.com/hotel/pl/oki-doki-old-town-hostel.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-02"},
+  {placeId:"6496",city:"warsaw",hotelName:"Hotel Gromada Warszawa Centrum",bookingUrl:"https://www.booking.com/hotel/pl/gromadawawcentrum.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-02"},
+  {placeId:"6497",city:"warsaw",hotelName:"LoftHotel Sen Pszczoły",bookingUrl:"https://www.booking.com/hotel/pl/lofthotel-sen-pszczoly.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-02"},
+  {placeId:"6498",city:"warsaw",hotelName:"Hotel Bristol, a Luxury Collection Hotel, Warsaw",bookingUrl:"https://www.booking.com/hotel/pl/hotel-bristol-a-luxury-collection-hotel.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-02"},
+  {placeId:"6499",city:"warsaw",hotelName:"Sofitel Warsaw Victoria",bookingUrl:"https://www.booking.com/hotel/pl/sofitelvictoriawarsaw.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-02"},
+  {placeId:"6500",city:"warsaw",hotelName:"InterContinental Warsaw",bookingUrl:"https://www.booking.com/hotel/pl/intercontinentalwarsaw.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-02"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
