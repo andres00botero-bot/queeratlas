@@ -75,7 +75,7 @@ function Gallery({ venue, signedIn }) {
         if (!photo && !editing) return null;
         return <div key={slot} className="min-w-0">
           {photo && <button type="button" className="group block aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-lg outline-offset-2 focus-visible:outline-2 focus-visible:outline-cyan-300" onClick={() => { setPreview(photo); dialog.current?.showModal(); }}>
-            <img src={photo.url} alt={`${venue.name} · ${title} ${slot}`} className="block h-full w-full object-cover motion-safe:transition-transform motion-safe:group-hover:scale-105" />
+            <img src={photo.url} alt={`${venue.name} · ${title} ${slot}`} className="block h-full w-full object-contain motion-safe:transition-opacity group-hover:opacity-85" />
           </button>}
           {editing && <div className="flex flex-wrap gap-x-3 text-sm">
             <label className="inline-flex min-h-11 cursor-pointer items-center text-cyan-100 underline focus-within:ring-2">{photo ? replace : add} {slot}
