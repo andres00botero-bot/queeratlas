@@ -47,10 +47,10 @@ export default function DeferredGlobalChrome() {
           <ScrollToTopButton />
         </footer>
       ) : (
-        <>
+        <footer className="qa-global-navigation">
           <FloatingHomeButton />
           <ScrollToTopButton />
-        </>
+        </footer>
       )}
       {isReady ? (
         <>
