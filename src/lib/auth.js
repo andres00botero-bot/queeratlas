@@ -7,6 +7,7 @@ import { captureOperationalError } from "@/lib/monitoring";
 import { resolveAdminAccess } from "@/lib/adminAccess";
 import { privacyCall, privateAvatar } from "@/lib/memberPrivacy";
 import { prepareMemberImage } from "@/lib/memberImages";
+import { getLocaleFromPathname, toLocalePath } from "@/lib/i18n/localeRouting";
 
 const AuthContext = createContext(null);
 const ALLOWED_POST_LOGIN_PREFIXES = ["/", "/privacy-settings", "/ambassador"];
@@ -181,18 +182,25 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let mounted = true;
 
+    let routingUserId = "";
     const routeAfterLogin = async (userId) => {
-      if (!mounted || activeUserId.current !== userId) return;
+      if (!mounted || activeUserId.current !== userId || routingUserId === userId) return;
+      routingUserId = userId;
       let target = consumePostLoginTarget();
-      if (!target) return;
-      if (target === "/privacy-settings?onboarding=1") {
-        try {
-          const state = await privacyCall("state");
-          if (state?.profile?.joined_at) target = "/";
-        } catch {
-          // The onboarding page can retry if the stored choice is unavailable.
+      const currentPath = window.location.pathname.replace(/^\/(en|es|fr|de|pt)(?=\/|$)/, "") || "/";
+      if (!target && (currentPath.startsWith("/admin") || currentPath.startsWith("/auth") || currentPath.startsWith("/account"))) return;
+      const locale = getLocaleFromPathname(window.location.pathname) || "en";
+      try {
+        const state = await privacyCall("state");
+        if (!state?.profile_complete && !state?.profile?.deletion_requested_at) {
+          target = toLocalePath("/privacy-settings?onboarding=1", locale);
+        } else if (target?.includes("onboarding=1")) {
+          target = toLocalePath("/favorites", locale);
         }
+      } catch {
+        // The global profile gate provides a bounded retry and sign-out action.
       }
+      if (!target) return;
       if (!mounted || activeUserId.current !== userId) return;
       const current = window.location.pathname + window.location.search;
       if (current !== target) window.location.replace(target);
@@ -237,6 +245,7 @@ export function AuthProvider({ children }) {
     hydrate();
 
     const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+        if (!nextSession?.user?.id) routingUserId = "";
       if (activeUserId.current !== (nextSession?.user?.id || "")) setMemberProfile({ ...emptyMemberProfile });
       synchronizeMemberCache(nextSession?.user?.id || "");
       activeUserId.current = nextSession?.user?.id || "";

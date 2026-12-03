@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, Suspense } from "rea
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { MemberPrivacySummary, PrivateMemberProfile } from "@/components/community/MemberPrivacy";
+import { PrivateMemberProfile } from "@/components/community/MemberPrivacy";
 import { privateAvatar } from "@/lib/memberPrivacy";
 import { prepareMemberImage } from "@/lib/memberImages";
 import { BookmarkCheck } from "lucide-react";
@@ -137,6 +137,7 @@ import PageControls from "@/components/ui/PageControls";
 import PageOpeningState from "@/components/ui/PageOpeningState";
 import FavoritesCardSkeleton from "@/components/favorites/FavoritesCardSkeleton";
 import FavoritesMomentumPanel from "@/components/favorites/FavoritesMomentumPanel";
+import { toLocalePath } from "@/lib/i18n/localeRouting";
 import FavoritesProfileHome from "@/components/favorites/FavoritesProfileHome";
 import { useFavoritesStateController } from "@/features/favorites/useFavoritesStateController";
 
@@ -3718,7 +3719,6 @@ function FavoritesPageContent() {
           ) : null}
         </section>
 
-        {isProfileAboutTab && <MemberPrivacySummary />}
         {isProfileAboutTab && !isEditingAbout ? (
           <FavoritesProfileHome
             isReadOnly={isReadOnlyPublicProfileView}
@@ -3778,8 +3778,7 @@ function FavoritesPageContent() {
                 homeCity: memberProfile?.homeCity || "",
                 residentCountry: memberProfile?.residentCountry || "",
               });
-              setIsEditingAbout(true);
-              setIsEditingProfile(true);
+              router.push(toLocalePath("/privacy-settings", locale));
             }}
             onCloseProfile={() => router.push("/community")}
             onFollow={toggleProfileFollow}
@@ -3994,8 +3993,7 @@ function FavoritesPageContent() {
                             homeCity: memberProfile?.homeCity || "",
                             residentCountry: memberProfile?.residentCountry || "",
                           });
-                          setIsEditingAbout(true);
-                          setIsEditingProfile(true);
+                          router.push(toLocalePath("/privacy-settings", locale));
                         }}
                         className="rounded-full border border-white/18 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.1em] text-white transition hover:-translate-y-0.5 hover:border-white/32"
                       >

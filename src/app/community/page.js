@@ -588,6 +588,16 @@ function CommunityPageContent() {
   const [memberSearchWarning, setMemberSearchWarning] = useState("");
   const [memberSearchBusyById, setMemberSearchBusyById] = useState({});
   const [activeCommunityPanel, setActiveCommunityPanel] = useState("home");
+  useEffect(() => {
+    const applyView = () => {
+      const view = new URLSearchParams(window.location.search).get("view");
+      if (["home", "feed", "chat", "jobs", "improve", "discovery"].includes(view)) setActiveCommunityPanel(view);
+    };
+    applyView();
+    window.addEventListener("popstate", applyView);
+    return () => window.removeEventListener("popstate", applyView);
+  }, []);
+
   const [communityFeedMode, setCommunityFeedMode] = useState("all");
   const [reportModal, setReportModal] = useState({
     open: false,

@@ -55,3 +55,4 @@ reports/
 next-env.d.ts
 /.next-privacy-preview/
 /.next-privacy-build/
+/.next-social-v2/

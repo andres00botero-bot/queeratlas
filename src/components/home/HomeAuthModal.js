@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, X } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { memberSocialCopy } from "@/lib/memberSocialCopy";
+import { validSharedAlias } from "@/lib/memberPrivacyModel";
 
 function GoogleMark() {
   return (
@@ -71,7 +73,8 @@ export default function HomeAuthModal({
   postLoginTarget = "/",
   pendingSignupProfileKey,
 }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const socialCopy = memberSocialCopy(locale);
   const dialogRef = useRef(null);
   const needsEmailConfirmation = Boolean(pendingEmailConfirmation);
   const isPasswordResetNotice = authMessage === t(
@@ -171,6 +174,10 @@ export default function HomeAuthModal({
 
     if (!profilePayload.displayName || !email || !password) {
       setAuthMessage(t("auth.signupFieldsRequired", "Display name, email, and password are required."));
+      return;
+    }
+    if (!validSharedAlias(profilePayload.displayName)) {
+      setAuthMessage(socialCopy.aliasHelp);
       return;
     }
     if (!isPasswordStrong(password)) {
@@ -403,7 +410,7 @@ export default function HomeAuthModal({
           ) : authMode === "signup" ? (
             <div className="mt-5">
               <p className="mb-4 rounded-2xl border border-[#2B3949] bg-[#141E2C] p-3 text-sm leading-relaxed text-[#BCC7D2]">
-                {t("auth.privacyIntro", "Your directory profile starts hidden. Use an alias; sharing is a separate choice. Public contributions have their own audience.")} {" "}
+                {socialCopy.signupIntro} {" "}
                 <Link href="/privacy-settings" className="font-medium text-[#80D4C4] underline underline-offset-4">{t("privacy.settings", "Privacy & visibility")}</Link>
               </p>
               <button type="button" onClick={handleGoogleAuth} disabled={authLoading} className="flex min-h-[52px] w-full items-center justify-center gap-3 rounded-2xl border border-[#747775] bg-white px-4 text-sm font-semibold text-[#1f1f1f] shadow-[0_10px_28px_rgba(0,0,0,0.2)] transition hover:bg-[#f7f7f7] disabled:cursor-wait disabled:opacity-65">
