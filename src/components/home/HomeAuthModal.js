@@ -6,6 +6,7 @@ import { Eye, EyeOff, X } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { memberSocialCopy } from "@/lib/memberSocialCopy";
 import { validSharedAlias } from "@/lib/memberPrivacyModel";
+import { authEmailErrorMessage } from "@/lib/authEmailFeedback";
 
 function GoogleMark() {
   return (
@@ -144,7 +145,7 @@ export default function HomeAuthModal({
     setAuthLoading(true);
     writeLocalValue("qa_post_login_target", safePostLoginTarget);
     const { error } = await signInWithEmail(emailInput.trim());
-    setAuthMessage(error ? error.message : t("auth.signInLinkSent", "Sign-in link sent. Check your inbox."));
+    setAuthMessage(error ? authEmailErrorMessage(error, locale) : t("auth.signInLinkSent", "Sign-in link sent. Check your inbox."));
     setAuthLoading(false);
   };
 
@@ -157,7 +158,7 @@ export default function HomeAuthModal({
     setAuthMessage("");
     setAuthLoading(true);
     const { error } = await resetPasswordForEmail(emailInput.trim());
-    setAuthMessage(error ? (error.message || t("auth.couldNotSendPasswordReset", "Could not send password reset email.")) : t("auth.passwordResetEmailSent", "Password reset email sent. Open the link, then set your new password."));
+    setAuthMessage(error ? authEmailErrorMessage(error, locale) : t("auth.passwordResetEmailSent", "Password reset email sent. Open the link, then set your new password."));
     setAuthLoading(false);
   };
 
@@ -546,7 +547,7 @@ export default function HomeAuthModal({
                     setAuthLoading(true);
                     const { error } = await signInWithEmail(pendingEmailConfirmation);
                     if (error) {
-                      setAuthMessage(error.message);
+                      setAuthMessage(authEmailErrorMessage(error, locale));
                     } else {
                       setAuthMessage(t("auth.confirmationEmailSent", "New confirmation email sent. Check inbox + spam."));
                     }

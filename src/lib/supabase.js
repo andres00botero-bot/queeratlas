@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 const RETRY_DELAY_MS = 140;
 const REQUEST_TIMEOUT_MS = 12_000;
 const SUPABASE_UNAVAILABLE_MESSAGE =
-  "Supabase is temporarily unreachable. Please try again shortly or use another network or VPN.";
+  "We couldn't complete your request right now. Please try again shortly.";
 
 function isRetryableFetchError(error) {
   if (!error) return false;
