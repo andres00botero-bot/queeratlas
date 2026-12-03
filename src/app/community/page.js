@@ -20,6 +20,7 @@ import { readLocalJson, writeLocalJson, writeLocalValue } from "@/lib/storage";
 import { resolveAdminAccess } from "@/lib/adminAccess";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { PrivateMemberDirectory } from "@/components/community/MemberPrivacy";
+import CommunityRooms from "@/components/community/CommunityRooms";
 import { PRIVACY_CHANGED } from "@/lib/memberPrivacy";
 import ActionToast from "@/components/ui/ActionToast";
 import PageOpeningState from "@/components/ui/PageOpeningState";
@@ -95,36 +96,6 @@ const JOB_CATEGORIES = ["Venue / nightlife", "Events", "Community org", "Creativ
 const JOB_VISIBLE_BATCH = 8;
 const IDEA_CATEGORIES = ["Feature", "Bug / Fix", "City data", "Safety", "Design"];
 const IDEA_VISIBLE_BATCH = 10;
-const ROOM_CATEGORIES = ["City question", "Tonight", "Solo travel", "Safety", "Recommendations", "Event meetup"];
-const ROOM_FILTERS = [
-  { id: "all", label: "For you" },
-  { id: "city", label: "Cities" },
-  { id: "event", label: "Events" },
-  { id: "ask", label: "Ask locals" },
-];
-const ROOM_KIND_META = {
-  city: {
-    label: "City lounge",
-    kicker: "Drop in",
-    accent: "text-cyan-100",
-    dot: "bg-cyan-200",
-    wash: "bg-[radial-gradient(circle_at_82%_15%,rgba(103,232,249,0.20),transparent_30%),linear-gradient(145deg,rgba(13,29,38,0.96),rgba(7,10,15,0.99))]",
-  },
-  event: {
-    label: "Event room",
-    kicker: "Make a plan",
-    accent: "text-rose-100",
-    dot: "bg-rose-200",
-    wash: "bg-[radial-gradient(circle_at_84%_14%,rgba(251,113,133,0.20),transparent_31%),linear-gradient(145deg,rgba(39,19,28,0.96),rgba(9,9,14,0.99))]",
-  },
-  ask: {
-    label: "Ask locals",
-    kicker: "Local knowledge",
-    accent: "text-emerald-100",
-    dot: "bg-emerald-200",
-    wash: "bg-[radial-gradient(circle_at_84%_14%,rgba(110,231,183,0.18),transparent_31%),linear-gradient(145deg,rgba(14,33,29,0.96),rgba(7,10,13,0.99))]",
-  },
-};
 const REPORT_REASON_OPTIONS = [
   { value: "1", label: "Safety issue" },
   { value: "2", label: "Wrong info" },
@@ -214,6 +185,7 @@ function mapJobRow(row) {
 
 function mapTopicRow(row) {
   return {
+    summary: row.summary || null,
     id: String(row.id),
     name: row.name || "",
     mood: row.mood || "Fresh",
@@ -272,13 +244,7 @@ function pruneTopicMessages(rows = [], max = MAX_MESSAGES_PER_TOPIC) {
 }
 
 function applyTopicPolicy(inputTopics = []) {
-  const cutoff = Date.now() - TOPIC_RETENTION_DAYS * 24 * 60 * 60 * 1000;
   return [...(Array.isArray(inputTopics) ? inputTopics : [])]
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-    .filter((topic) => {
-      const created = new Date(topic.createdAt).getTime();
-      return Number.isFinite(created) ? created >= cutoff : true;
-    })
     .slice(0, MAX_TOPICS);
 }
 
@@ -312,53 +278,6 @@ function timeAgo(value) {
   const days = Math.round(diffHours / 24);
   if (days < 7) return `${days}d ago`;
   return new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-}
-
-function getRoomKind(topic = {}) {
-  const category = String(topic.mood || "").toLowerCase();
-  if (category.includes("event") || category.includes("tonight")) return "event";
-  if (
-    category.includes("question") ||
-    category.includes("safety") ||
-    category.includes("recommend") ||
-    category.includes("helpful") ||
-    category.includes("feedback")
-  ) return "ask";
-  return "city";
-}
-
-function getRoomCity(topic = {}) {
-  const explicitCity = String(topic.city || "").trim();
-  if (explicitCity) return explicitCity;
-  const searchable = `${topic.name || ""} ${topic.description || ""}`.toLowerCase();
-  const citySlug = Object.keys(cityConfig || {}).find((slug) => {
-    const label = formatCityLabel(slug).toLowerCase();
-    return label.length > 2 && searchable.includes(label);
-  });
-  return citySlug ? formatCityLabel(citySlug) : "Across the atlas";
-}
-
-function getRoomActivityLabel(value = "") {
-  if (!value) return "Waiting for a first message";
-  const timestamp = new Date(value).getTime();
-  if (!Number.isFinite(timestamp)) return "Recently active";
-  const ageInHours = Math.max(0, (Date.now() - timestamp) / 36e5);
-  if (ageInHours < 2) return "Active now";
-  if (ageInHours < 24) return "Active today";
-  if (ageInHours < 168) return "Active this week";
-  return "Quiet room";
-}
-
-function formatMessageDay(value = "") {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Conversation";
-  const today = new Date();
-  const startToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
-  const startDate = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-  const difference = Math.round((startToday - startDate) / 86400000);
-  if (difference === 0) return "Today";
-  if (difference === 1) return "Yesterday";
-  return date.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
 }
 
 function addDaysIso(days) {
@@ -535,7 +454,7 @@ function CommunityPageContent() {
     readStored(KEYS.messageArchive, {}),
   );
   const [ideas, setIdeas] = useState(baseIdeas);
-  const [topicId, setTopicId] = useState("t1");
+  const [topicId, setTopicId] = useState("");
   const [showStoryForm, setShowStoryForm] = useState(false);
   const [showGuideForm, setShowGuideForm] = useState(false);
   const [showJobForm, setShowJobForm] = useState(false);
@@ -565,11 +484,6 @@ function CommunityPageContent() {
   const [jobCategoryFilter, setJobCategoryFilter] = useState("all");
   const [jobSearchTerm, setJobSearchTerm] = useState("");
   const [visibleJobCount, setVisibleJobCount] = useState(JOB_VISIBLE_BATCH);
-  const [messageForm, setMessageForm] = useState({ text: "" });
-  const [topicForm, setTopicForm] = useState({ name: "", mood: "City question", description: "" });
-  const [showTopicForm, setShowTopicForm] = useState(false);
-  const [mobileRoomOpen, setMobileRoomOpen] = useState(false);
-  const [roomFilter, setRoomFilter] = useState("all");
   const [ideaForm, setIdeaForm] = useState({ text: "", category: "Feature" });
   const [ideaCategoryFilter, setIdeaCategoryFilter] = useState("all");
   const [ideaSort, setIdeaSort] = useState("top");
@@ -588,6 +502,13 @@ function CommunityPageContent() {
   const [memberSearchWarning, setMemberSearchWarning] = useState("");
   const [memberSearchBusyById, setMemberSearchBusyById] = useState({});
   const [activeCommunityPanel, setActiveCommunityPanel] = useState("home");
+  const selectCommunityPanel = useCallback((panel) => {
+    setActiveCommunityPanel(panel);
+    const url = new URL(window.location.href);
+    url.searchParams.set("view", panel);
+    if (panel !== "chat") { url.searchParams.delete("room"); url.searchParams.delete("thread"); }
+    window.history.pushState({}, "", url);
+  }, []);
   useEffect(() => {
     const applyView = () => {
       const view = new URLSearchParams(window.location.search).get("view");
@@ -614,7 +535,6 @@ function CommunityPageContent() {
   const communityScopeRequestsRef = useRef(new Map());
   const communityPrivacyGeneration = useRef(0);
   const memberSearchSentinelRef = useRef(null);
-  const chatMessagesRef = useRef(null);
   const communityControlsRef = useRef(null);
   const communityControlButtonsRef = useRef({});
 
@@ -694,7 +614,7 @@ function CommunityPageContent() {
     const request = (async () => {
     const privacyGeneration = communityPrivacyGeneration.current;
     const needsFeed = safeScope === "feed";
-    const needsRooms = safeScope === "home" || safeScope === "chat";
+    const needsRooms = safeScope === "home";
     const needsJobs = safeScope === "home" || safeScope === "jobs";
     const needsIdeas = safeScope === "improve";
     const needsLeaderboard = false; // Legacy member ranking must not bypass privacy.
@@ -713,8 +633,8 @@ function CommunityPageContent() {
       needsFeed ? supabase.from("community_stories").select("*").order("created_at", { ascending: false }) : Promise.resolve(skippedResponse),
       needsFeed ? supabase.from("community_guides").select("*").order("created_at", { ascending: false }) : Promise.resolve(skippedResponse),
       needsJobs ? supabase.from("community_jobs").select("*").order("created_at", { ascending: false }) : Promise.resolve(skippedResponse),
-      needsRooms ? supabase.from("community_topics").select("*").order("created_at", { ascending: false }) : Promise.resolve(skippedResponse),
-      needsRooms ? supabase.from("community_messages").select("*").order("created_at", { ascending: true }) : Promise.resolve(skippedResponse),
+      needsRooms ? supabase.rpc("qa_rooms", { action: "list", payload: { filter: "all" } }).then(({ data, error }) => ({ data: (data?.rooms || []).map(room => ({ ...room, summary: room, mood: room.kind === "event" ? "Event meetup" : "City question" })), error })) : Promise.resolve(skippedResponse),
+      Promise.resolve(skippedResponse),
       needsIdeas ? supabase.from("community_ideas").select("*").order("created_at", { ascending: false }) : Promise.resolve(skippedResponse),
       needsLeaderboard ? supabase.from("qa_member_leaderboard").select("*").order("rank", { ascending: true }).limit(200) : Promise.resolve(skippedResponse),
     ]);
@@ -1061,13 +981,6 @@ function CommunityPageContent() {
     return () => observer.disconnect();
   }, [memberSearchLoading, memberSearchHasMore, loadMoreMemberDiscovery]);
 
-  useEffect(() => {
-    if (activeCommunityPanel !== "chat") return;
-    const node = chatMessagesRef.current;
-    if (!node) return;
-    node.scrollTo({ top: node.scrollHeight, behavior: "smooth" });
-  }, [activeCommunityPanel, topicId, messages]);
-
   if (!isReady && !authWaitExpired) {
     return (
       <main className="min-h-screen bg-black text-white flex items-center justify-center px-6">
@@ -1175,47 +1088,14 @@ function CommunityPageContent() {
       return Number(b.votes || 0) - Number(a.votes || 0) || new Date(b.createdAt) - new Date(a.createdAt);
     });
   const displayedIdeas = filteredIdeas.slice(0, visibleIdeaCount);
-  const resolvedTopicId = visibleTopics.some((topic) => topic.id === topicId) ? topicId : visibleTopics[0]?.id;
-  const activeTopic = visibleTopics.find((topic) => topic.id === resolvedTopicId) || null;
-  const activeMessages = activeTopic
-    ? (messages[activeTopic.id] || []).filter((message) => !isBlocked("community-message", message.id))
-    : [];
-  const roomCards = [...visibleTopics]
-    .map((topic) => {
-      const topicMessages = (messages[topic.id] || []).filter((message) => !isBlocked("community-message", message.id));
-      const latestMessage = topicMessages[topicMessages.length - 1];
-      const participants = new Set(
-        [topic.author, ...topicMessages.map((message) => message.author)]
-          .map((value) => normalizeMemberKey(value))
-          .filter(Boolean)
-      ).size;
-      return {
-        ...topic,
-        kind: getRoomKind(topic),
-        cityLabel: getRoomCity(topic),
-        replies: topicMessages.length,
-        participants,
-        latestMessage,
-        latestActivity: latestMessage?.createdAt || topic.createdAt || "",
-      };
-    })
-    .sort((a, b) => {
-      const dateDifference = new Date(b.latestActivity || 0) - new Date(a.latestActivity || 0);
-      return dateDifference || b.replies - a.replies;
-    });
-  const filteredRoomCards = roomFilter === "all" ? roomCards : roomCards.filter((room) => room.kind === roomFilter);
-  const featuredRoom = filteredRoomCards[0] || null;
-  const roomList = filteredRoomCards.slice(1);
-  const activeRoomKind = activeTopic ? getRoomKind(activeTopic) : "city";
-  const activeRoomMeta = ROOM_KIND_META[activeRoomKind];
   const homeTopics = [...visibleTopics]
     .map((topic) => {
       const topicMessages = (messages[topic.id] || []).filter((message) => !isBlocked("community-message", message.id));
       const latestMessage = topicMessages[topicMessages.length - 1];
       return {
         ...topic,
-        replies: topicMessages.length,
-        latestActivity: latestMessage?.createdAt || topic.createdAt || "",
+        replies: topic.summary?.message_count ?? topicMessages.length,
+        latestActivity: topic.summary?.latest_at || latestMessage?.createdAt || topic.createdAt || "",
       };
     })
     .sort((a, b) => {
@@ -1275,62 +1155,6 @@ function CommunityPageContent() {
   })();
 
   const displayedMemberRows = memberSearchRows;
-  const canDeleteTopic = (topic) => {
-    if (!topic) return false;
-    if (isAdmin) return true;
-    if (topic.authorUserId && user?.id && String(topic.authorUserId) === String(user.id)) return true;
-
-    const topicEmail = normalizeMemberKey(topic.authorEmail || "");
-    const memberEmail = normalizeMemberKey(user?.email || "");
-    if (topicEmail && memberEmail && topicEmail === memberEmail) return true;
-
-    const authorKey = normalizeMemberKey(topic.author || "");
-    const memberKey = normalizeMemberKey(memberName || "");
-    const emailAlias = normalizeMemberKey(String(user?.email || "").split("@")[0] || "");
-    return Boolean(authorKey) && (authorKey === memberKey || authorKey === emailAlias);
-  };
-
-  const deleteTopic = async (topic) => {
-    if (!topic || !canDeleteTopic(topic)) {
-      showToast("You can only delete your own topics.", { tone: "warn", duration: 2200 });
-      return;
-    }
-
-    const confirmDelete = window.confirm(
-      `Delete topic "${topic.name}" and all its messages? This cannot be undone.`
-    );
-    if (!confirmDelete) return;
-
-    const topicIdValue = String(topic.id);
-
-    setTopics((current) => current.filter((entry) => String(entry.id) !== topicIdValue));
-    setMessages((current) => {
-      const next = { ...current };
-      delete next[topicIdValue];
-      return next;
-    });
-    setMessageArchive((current) => {
-      const next = { ...current };
-      delete next[topicIdValue];
-      return next;
-    });
-    setTopicId((current) => (String(current) === topicIdValue ? "" : current));
-    setMobileRoomOpen(false);
-
-    const [messagesDeleteRes, topicDeleteRes] = await Promise.all([
-      supabase.from("community_messages").delete().eq("topic_id", topicIdValue),
-      supabase.from("community_topics").delete().eq("id", topicIdValue),
-    ]);
-
-    if (messagesDeleteRes.error || topicDeleteRes.error) {
-      showToast("Topic removed locally. Cloud sync unavailable.", { tone: "info", duration: 2400 });
-      setSyncError("Topic deletion synced locally. Some cloud cleanup may still be pending.");
-      return;
-    }
-
-    showToast("Topic deleted.", { tone: "ok", duration: 2200 });
-  };
-
   const publishStory = async (event) => {
     event.preventDefault();
     if (!storyForm.title || !storyForm.body) {
@@ -1519,92 +1343,6 @@ function CommunityPageContent() {
     }
 
     showToast(nextStatus === "published" ? "Job published." : "Job updated.", { tone: "ok", duration: 2200 });
-  };
-
-  const sendMessage = async (event) => {
-    event.preventDefault();
-    if (!activeTopic || !messageForm.text.trim()) {
-      showToast("Write a message before sending.", { tone: "warn", duration: 2200 });
-      return;
-    }
-    const fallbackItem = { id: createClientId("m"), author: memberName || "Member", text: messageForm.text.trim(), createdAt: new Date().toISOString() };
-    const { data, error } = await supabase
-      .from("community_messages")
-      .insert([{
-        user_id: user.id,
-        topic_id: activeTopic.id,
-        author: memberName || "Member",
-        text: messageForm.text.trim(),
-      }])
-      .select("*")
-      .single();
-
-    if (error || !data) {
-      showToast(locale === "es" ? "No se pudo enviar el mensaje. Inténtalo de nuevo." : "Message was not sent. Please try again.", { tone: "warn", duration: 2200 });
-      return;
-    }
-    const item = error || !data
-      ? fallbackItem
-      : {
-          id: String(data.id),
-          author: data.author || "Member",
-          text: data.text || "",
-          createdAt: data.created_at || new Date().toISOString(),
-        };
-    setMessages((current) => {
-      const topicMessages = [...(current[activeTopic.id] || []), item];
-      const pruned = pruneTopicMessages(topicMessages, MAX_MESSAGES_PER_TOPIC);
-      if (pruned.archived.length > 0) {
-        setMessageArchive((archiveCurrent) => ({
-          ...archiveCurrent,
-          [activeTopic.id]: [...(archiveCurrent[activeTopic.id] || []), ...pruned.archived].slice(-500),
-        }));
-      }
-      return { ...current, [activeTopic.id]: pruned.visible };
-    });
-    setMessageForm({ text: "" });
-    showToast(error ? "Message saved locally. Supabase sync unavailable." : "Message sent.", { tone: error ? "info" : "ok", duration: 1800 });
-  };
-
-  const createTopic = async (event) => {
-    event.preventDefault();
-    if (!topicForm.name || !topicForm.description) {
-      showToast("Topic not created. Add title and description.", { tone: "warn", duration: 2400 });
-      return;
-    }
-    const fallbackItem = {
-      id: createClientId("t"),
-      ...topicForm,
-      author: memberName || "Member",
-      authorUserId: String(user?.id || ""),
-      authorEmail: String(user?.email || ""),
-      createdAt: new Date().toISOString(),
-    };
-    const { data, error } = await insertCommunityRowWithIdentity("community_topics", {
-        name: topicForm.name,
-        mood: topicForm.mood || "Fresh",
-        description: topicForm.description,
-        author: memberName || "Member",
-        user_id: user?.id || null,
-        created_by_email: user?.email || null,
-      });
-
-    const item =
-      error || !data
-        ? fallbackItem
-        : {
-            ...mapTopicRow(data),
-            authorUserId: String(data?.user_id || user?.id || ""),
-            authorEmail: String(data?.created_by_email || user?.email || ""),
-          };
-    setTopics((current) => applyTopicPolicy([item, ...current]));
-    setMessages((current) => ({ ...current, [item.id]: [] }));
-    setMessageArchive((current) => ({ ...current, [item.id]: [] }));
-    setTopicId(item.id);
-    setTopicForm({ name: "", mood: "City question", description: "" });
-    setShowTopicForm(false);
-    setMobileRoomOpen(true);
-    showToast(error ? "Topic saved locally. Supabase sync unavailable." : "Topic created.", { tone: error ? "info" : "ok", duration: 2200 });
   };
 
   const publishIdea = async (event) => {
@@ -1799,15 +1537,15 @@ function CommunityPageContent() {
       <ActionToast toast={toast} />
       <div className="qa-shell relative mx-auto max-w-7xl">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(244,114,182,0.04),transparent_18%),radial-gradient(circle_at_82%_14%,rgba(59,130,246,0.05),transparent_20%),linear-gradient(180deg,rgba(255,255,255,0.015),transparent_30%)]" />
-        <CommunityHero
+        <div className={isChatPanel ? "hidden lg:block" : ""}><CommunityHero
           memberName={memberName}
           onExplore={() => {
-            setActiveCommunityPanel("discovery");
+            selectCommunityPanel("discovery");
             window.requestAnimationFrame(() => {
               document.getElementById("community-discovery-heading")?.scrollIntoView({ behavior: "smooth", block: "start" });
             });
           }}
-        />
+        /></div>
 
         {syncError && (
           <p role="status" aria-live="polite" className="mb-5 rounded-xl border border-amber-200/20 bg-amber-200/10 px-3 py-2 text-xs text-amber-100">
@@ -1817,7 +1555,7 @@ function CommunityPageContent() {
 
         <CommunityNavigation
           activePanel={activeCommunityPanel}
-          onSelect={setActiveCommunityPanel}
+          onSelect={selectCommunityPanel}
           controlsRef={communityControlsRef}
           controlButtonsRef={communityControlButtonsRef}
         />
@@ -1843,10 +1581,10 @@ function CommunityPageContent() {
               <div className="px-5 py-6 sm:px-7 sm:py-7 lg:border-r lg:border-white/[0.08]">
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/42">{t("community.activeRooms", "Active rooms")}</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/42">{t("community.rooms", "Rooms")}</p>
                     <h3 className="mt-2 text-lg font-semibold text-white">{t("community.joinConversation", "Join the conversation")}</h3>
                   </div>
-                  <button type="button" onClick={() => setActiveCommunityPanel("chat")} className="qa-action min-h-11 rounded-full border border-white/12 px-4 py-2 text-xs font-semibold text-white/68 transition hover:border-white/24 hover:text-white">
+                  <button type="button" onClick={() => selectCommunityPanel("chat")} className="qa-action min-h-11 rounded-full border border-white/12 px-4 py-2 text-xs font-semibold text-white/68 transition hover:border-white/24 hover:text-white">
                     {t("community.allRooms", "All rooms")}
                   </button>
                 </div>
@@ -1858,8 +1596,7 @@ function CommunityPageContent() {
                       type="button"
                       onClick={() => {
                         setTopicId(topic.id);
-                        setActiveCommunityPanel("chat");
-                        setMobileRoomOpen(true);
+                        selectCommunityPanel("chat");
                       }}
                       className={`group flex min-h-[104px] w-full items-center justify-between gap-5 py-4 text-left transition hover:bg-white/[0.025] ${index > 0 ? "border-t border-white/[0.08]" : ""}`}
                     >
@@ -1869,7 +1606,7 @@ function CommunityPageContent() {
                           <span className="text-[11px] text-cyan-100/58">{topic.mood}</span>
                         </div>
                         <p className="mt-2 line-clamp-2 text-sm leading-6 text-white/54">{topic.description}</p>
-                        <p className="mt-2 text-xs text-white/38">{t("community.replies", "{count} replies").replace("{count}", topic.replies)}{topic.latestActivity ? ` · ${timeAgo(topic.latestActivity)}` : ""}</p>
+                        <p className="mt-2 text-xs text-white/38">{t("community.messagesCount", "{count} messages").replace("{count}", topic.replies)}{topic.latestActivity ? ` · ${timeAgo(topic.latestActivity)}` : ""}</p>
                       </div>
                       <span aria-hidden="true" className="shrink-0 text-lg text-white/28 transition group-hover:translate-x-1 group-hover:text-cyan-100">→</span>
                     </button>
@@ -1888,7 +1625,7 @@ function CommunityPageContent() {
                     <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/42">{t("community.peopleToKnow", "People to know")}</p>
                     <h3 className="mt-2 text-lg font-semibold text-white">{t("community.acrossAtlas", "Across the atlas")}</h3>
                   </div>
-                  <button type="button" onClick={() => setActiveCommunityPanel("discovery")} className="qa-action min-h-11 rounded-full border border-white/12 px-4 py-2 text-xs font-semibold text-white/68 transition hover:border-white/24 hover:text-white">
+                  <button type="button" onClick={() => selectCommunityPanel("discovery")} className="qa-action min-h-11 rounded-full border border-white/12 px-4 py-2 text-xs font-semibold text-white/68 transition hover:border-white/24 hover:text-white">
                     {t("community.findPeople", "Find people")}
                   </button>
                 </div>
@@ -1931,7 +1668,7 @@ function CommunityPageContent() {
                 <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/38">{t("community.opportunity", "Opportunity")}</p>
                 <h3 className="mt-2 line-clamp-1 text-sm font-semibold text-white">{homeJob?.title || t("community.networkJobs", "Queer jobs across the network")}</h3>
                 <p className="mt-1 line-clamp-1 text-xs text-white/44">{homeJob ? [homeJob.organizationName, homeJob.city, homeJob.locationMode].filter(Boolean).join(" · ") : t("community.discoverRoles", "Discover member-posted roles and collaborations.")}</p>
-                <button type="button" onClick={() => setActiveCommunityPanel("jobs")} className="mt-4 min-h-11 text-xs font-semibold text-cyan-100/76 transition hover:text-cyan-50">{t("community.exploreJobs", "Explore jobs")} →</button>
+                <button type="button" onClick={() => selectCommunityPanel("jobs")} className="mt-4 min-h-11 text-xs font-semibold text-cyan-100/76 transition hover:text-cyan-50">{t("community.exploreJobs", "Explore jobs")} →</button>
               </div>
               <div className="border-t border-white/[0.08] px-5 py-5 sm:border-l sm:border-t-0 sm:px-6">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/38">{t("community.fromVoices", "From Voices")}</p>
@@ -1943,7 +1680,7 @@ function CommunityPageContent() {
                 <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/38">{t("community.homeBuild", "Build with us")}</p>
                 <h3 className="mt-2 line-clamp-1 text-sm font-semibold text-white">{homeIdea?.text || t("community.homeBuildTitle", "Help shape what comes next")}</h3>
                 <p className="mt-1 line-clamp-1 text-xs text-white/44">{t("community.homeBuildIntro", "Suggest, vote, and follow ideas for Queer Atlas.")}</p>
-                <button type="button" onClick={() => setActiveCommunityPanel("improve")} className="mt-4 min-h-11 text-xs font-semibold text-cyan-100/76 transition hover:text-cyan-50">{t("community.openIdeas", "Open ideas")} →</button>
+                <button type="button" onClick={() => selectCommunityPanel("improve")} className="mt-4 min-h-11 text-xs font-semibold text-cyan-100/76 transition hover:text-cyan-50">{t("community.openIdeas", "Open ideas")} →</button>
               </div>
             </div>
           </section>
@@ -2433,254 +2170,7 @@ function CommunityPageContent() {
         </section>
         ) : null}
 
-        {isChatPanel ? (
-          <section
-            aria-labelledby="community-chat-heading"
-            className="qa-community-section qa-community-section-rooms animate-rise-in [&_h2]:!text-left [&_h2]:[hyphens:none] [&_h3]:!text-left [&_h3]:[hyphens:none] [&_p]:!text-left [&_p]:[hyphens:none]"
-          >
-            {!mobileRoomOpen ? (
-              <>
-                <div className="flex flex-col gap-5 border-b border-white/[0.10] pb-7 sm:flex-row sm:items-end sm:justify-between">
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-cyan-100/64">{t("community.rooms", "Rooms")}</p>
-                    <h2 id="community-chat-heading" className="mt-3 max-w-2xl text-3xl font-semibold tracking-[-0.045em] text-white sm:text-4xl">
-                      {t("community.roomsTitle", "Find the conversation that fits the moment.")}
-                    </h2>
-                    <p className="mt-3 max-w-xl text-sm leading-6 text-white/54">
-                      {t("community.roomsIntro", "Drop into a city, make a plan around an event, or ask people who know the place.")}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowTopicForm((current) => !current)}
-                    className="qa-action inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-white/70 bg-white px-5 py-2.5 text-sm font-semibold text-[#080b11] transition hover:bg-cyan-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-100 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-                  >
-                    <span aria-hidden="true">＋</span>
-                    <span>{showTopicForm ? t("community.close", "Close") : t("community.startConversation", "Start a conversation")}</span>
-                  </button>
-                </div>
-
-                {showTopicForm ? (
-                  <form id="community-topic-form" onSubmit={createTopic} className="mt-6 rounded-[26px] border border-white/[0.11] bg-white/[0.035] p-5 sm:p-6">
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                      <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/42">{t("community.newConversation", "New conversation")}</p>
-                        <h3 className="mt-2 text-xl font-semibold tracking-[-0.03em] text-white">{t("community.roomPurpose", "Give the room one clear purpose.")}</h3>
-                      </div>
-                      <p className="text-xs text-white/38">{t("community.roomTypes", "City, event, or local question")}</p>
-                    </div>
-                    <div className="mt-5 grid gap-3 lg:grid-cols-[1fr_0.62fr]">
-                      <Field value={topicForm.name} onChange={(event) => setTopicForm((current) => ({ ...current, name: event.target.value }))} placeholder={t("community.roomTitle", "Room title")} />
-                      <select value={topicForm.mood} onChange={(event) => setTopicForm((current) => ({ ...current, mood: event.target.value }))} aria-label={t("community.roomCategory", "Room category")} className="min-h-12 w-full rounded-xl border border-white/14 bg-[#11151e] px-4 text-sm text-white outline-none transition focus:border-cyan-200/45">
-                        {ROOM_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
-                      </select>
-                      <div className="lg:col-span-2">
-                        <Field value={topicForm.description} onChange={(event) => setTopicForm((current) => ({ ...current, description: event.target.value }))} placeholder={t("community.roomPrompt", "What should people discuss here?")} area />
-                      </div>
-                      <button type="submit" className="qa-action min-h-11 rounded-xl border border-white/70 bg-white px-5 py-3 text-sm font-semibold text-[#080b11] transition hover:bg-cyan-50 lg:col-start-2">{t("community.createRoom", "Create room")}</button>
-                    </div>
-                  </form>
-                ) : null}
-
-                <div className="mt-7 flex gap-2 overflow-x-auto pb-2" aria-label={t("community.filterRooms", "Filter rooms")}>
-                  {ROOM_FILTERS.map((filter) => {
-                    const active = roomFilter === filter.id;
-                    const count = filter.id === "all" ? roomCards.length : roomCards.filter((room) => room.kind === filter.id).length;
-                    return (
-                      <button
-                        key={filter.id}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => setRoomFilter(filter.id)}
-                        className={`qa-action min-h-11 shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-100 ${active ? "border-cyan-100/42 bg-cyan-100/[0.12] text-cyan-50" : "border-white/[0.11] bg-white/[0.025] text-white/52 hover:border-white/22 hover:text-white/80"}`}
-                      >
-                        {filter.label} <span className="ml-1 text-white/34">{count}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {featuredRoom ? (
-                  <div className="mt-5 grid gap-7 xl:grid-cols-[minmax(0,1.18fr)_minmax(20rem,0.82fr)] xl:items-start">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setTopicId(featuredRoom.id);
-                        setMobileRoomOpen(true);
-                      }}
-                      className={`group relative min-h-[286px] overflow-hidden rounded-[26px] border border-white/[0.11] p-5 text-left shadow-[0_30px_90px_rgba(0,0,0,0.28)] transition hover:-translate-y-0.5 hover:border-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-100 sm:min-h-[330px] sm:rounded-[30px] sm:p-8 ${ROOM_KIND_META[featuredRoom.kind].wash}`}
-                    >
-                      <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border border-white/[0.07]" />
-                      <div className="pointer-events-none absolute -right-7 -top-9 h-40 w-40 rounded-full border border-white/[0.06]" />
-                      <div className="relative flex h-full min-h-[244px] flex-col justify-between sm:min-h-[266px]">
-                        <div className="flex items-center justify-between gap-4">
-                          <span className={`text-[10px] font-semibold uppercase tracking-[0.2em] ${ROOM_KIND_META[featuredRoom.kind].accent}`}>{ROOM_KIND_META[featuredRoom.kind].kicker}</span>
-                          <span className="inline-flex items-center gap-2 text-[11px] text-white/46"><span className={`h-1.5 w-1.5 rounded-full ${ROOM_KIND_META[featuredRoom.kind].dot}`} />{featuredRoom.latestActivity ? timeAgo(featuredRoom.latestActivity) : "New"}</span>
-                        </div>
-                        <div className="max-w-xl py-8 sm:py-10">
-                          <p className="text-xs font-medium text-white/48">{ROOM_KIND_META[featuredRoom.kind].label} · {featuredRoom.cityLabel}</p>
-                          <h3 className="mt-3 text-2xl font-semibold leading-tight tracking-[-0.04em] text-white sm:text-4xl">{featuredRoom.name}</h3>
-                          <p className="mt-4 max-w-lg text-sm leading-6 text-white/60">{featuredRoom.description}</p>
-                        </div>
-                        <div className="flex items-center justify-between gap-4 border-t border-white/[0.09] pt-5">
-                          <span className="text-xs text-white/42">{getRoomActivityLabel(featuredRoom.latestActivity)} · {featuredRoom.participants || 0} {featuredRoom.participants === 1 ? "voice" : "voices"}</span>
-                          <span className="inline-flex items-center gap-3 text-sm font-semibold text-white">{t("community.enterRoom", "Enter room")} <span aria-hidden="true" className="transition group-hover:translate-x-1">→</span></span>
-                        </div>
-                      </div>
-                    </button>
-
-                    <div>
-                      <div className="flex items-end justify-between gap-4 border-b border-white/[0.10] pb-4">
-                        <div>
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">{t("community.explore", "Explore")}</p>
-                          <h3 className="mt-2 text-xl font-semibold tracking-[-0.03em] text-white">{t("community.moreRooms", "More rooms")}</h3>
-                        </div>
-                        <span className="text-xs text-white/34">{t("community.roomsFound", "{count} found").replace("{count}", filteredRoomCards.length)}</span>
-                      </div>
-                      <div className="divide-y divide-white/[0.09]">
-                        {roomList.map((room) => (
-                          <button
-                            key={room.id}
-                            type="button"
-                            onClick={() => {
-                              setTopicId(room.id);
-                              setMobileRoomOpen(true);
-                            }}
-                            className="group flex min-h-[112px] w-full items-center gap-4 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-100"
-                          >
-                            <span className={`h-10 w-1 shrink-0 rounded-full opacity-75 ${ROOM_KIND_META[room.kind].dot}`} />
-                            <span className="min-w-0 flex-1">
-                              <span className={`block text-[10px] font-semibold uppercase tracking-[0.16em] ${ROOM_KIND_META[room.kind].accent}`}>{ROOM_KIND_META[room.kind].label}</span>
-                              <span className="mt-1.5 block truncate text-sm font-semibold text-white/86 transition group-hover:text-white">{room.name}</span>
-                              <span className="mt-1.5 block truncate text-xs text-white/38">{room.cityLabel} · {getRoomActivityLabel(room.latestActivity)}</span>
-                              {room.latestMessage?.text ? <span className="mt-1 block line-clamp-1 text-xs text-white/48">“{room.latestMessage.text}”</span> : null}
-                            </span>
-                            <span aria-hidden="true" className="text-white/24 transition group-hover:translate-x-1 group-hover:text-white/68">→</span>
-                          </button>
-                        ))}
-                        {roomList.length === 0 ? <p className="py-8 text-sm leading-6 text-white/44">{t("community.onlyRoomHint", "This is the only room in this view. Start a conversation or choose another filter.")}</p> : null}
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="mt-6 border-y border-dashed border-white/[0.13] py-12 text-center">
-                    <p className="text-base font-semibold text-white/72">{t("community.noRooms", "No rooms in this view yet.")}</p>
-                    <p className="mt-2 text-sm text-white/42">{t("community.noRoomsHint", "Start the first focused conversation.")}</p>
-                  </div>
-                )}
-
-                <div className="mt-10 grid gap-5 border-t border-white/[0.10] pt-7 md:grid-cols-3">
-                  {[
-                    ["city", "City lounges", "Ongoing local conversation without sharing anyone's exact position."],
-                    ["event", "Event rooms", "Make plans around a real event and keep the conversation in context."],
-                    ["ask", "Ask locals", "Useful questions and answers that are easier to find again."],
-                  ].map(([kind, title, description]) => (
-                    <button key={kind} type="button" onClick={() => setRoomFilter(kind)} className="group min-h-[116px] border-l border-white/[0.11] pl-5 text-left transition hover:border-white/26 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-100">
-                      <span className={`text-[10px] font-semibold uppercase tracking-[0.18em] ${ROOM_KIND_META[kind].accent}`}>{ROOM_KIND_META[kind].kicker}</span>
-                      <span className="mt-2 block text-base font-semibold text-white/82 group-hover:text-white">{title}</span>
-                      <span className="mt-2 block text-xs leading-5 text-white/42">{description}</span>
-                    </button>
-                  ))}
-                </div>
-              </>
-            ) : activeTopic ? (
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setMobileRoomOpen(false)}
-                  className="qa-action inline-flex min-h-11 items-center gap-2 rounded-full border border-white/[0.12] px-4 py-2 text-xs font-semibold text-white/60 transition hover:border-white/24 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-100"
-                >
-                  <span aria-hidden="true">←</span> {t("community.allRooms", "All rooms")}
-                </button>
-
-                <div className={`relative mt-5 overflow-hidden rounded-[30px] border border-white/[0.11] px-5 py-7 shadow-[0_30px_90px_rgba(0,0,0,0.28)] sm:px-8 sm:py-9 ${activeRoomMeta.wash}`}>
-                  <div className="pointer-events-none absolute -right-14 -top-24 h-72 w-72 rounded-full border border-white/[0.07]" />
-                  <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                    <div className="max-w-3xl">
-                      <div className="flex flex-wrap items-center gap-3">
-                        <span className={`inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] ${activeRoomMeta.accent}`}><span className={`h-1.5 w-1.5 rounded-full ${activeRoomMeta.dot}`} />{activeRoomMeta.label}</span>
-                        <span className="text-xs text-white/38">{getRoomCity(activeTopic)}</span>
-                      </div>
-                      <h2 id="community-chat-heading" className="mt-4 text-3xl font-semibold leading-tight tracking-[-0.045em] text-white sm:text-5xl">{activeTopic.name}</h2>
-                      <p className="mt-4 max-w-2xl text-sm leading-6 text-white/58 sm:text-base">{activeTopic.description}</p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span className="inline-flex min-h-11 items-center rounded-full border border-white/[0.11] bg-black/15 px-4 text-xs text-white/52">{t("community.messagesCount", "{count} messages").replace("{count}", activeMessages.length)}</span>
-                      {canDeleteTopic(activeTopic) ? (
-                        <button type="button" onClick={() => deleteTopic(activeTopic)} className="qa-action min-h-11 rounded-full border border-rose-200/15 px-4 text-xs font-semibold text-rose-100/60 transition hover:border-rose-200/30 hover:text-rose-100">{t("community.deleteRoom", "Delete room")}</button>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mx-auto mt-6 max-w-3xl">
-                  <div className="flex items-start gap-3 border-b border-white/[0.09] pb-5">
-                    <span aria-hidden="true" className="mt-0.5 text-sm text-emerald-200/72">◇</span>
-                    <p className="text-xs leading-5 text-white/44">
-                      {activeRoomKind === "event" ? "Coordinate the plan, not people's live locations. Share only what feels safe." : activeRoomKind === "ask" ? "Keep answers practical and kind. Helpful local context should be easy to find again." : "A low-pressure city conversation. Never share another person's identifying information."}
-                    </p>
-                  </div>
-
-                  <div ref={chatMessagesRef} className="min-h-[20rem] space-y-4 py-7">
-                    {activeMessages.length === 0 ? (
-                      <div className="py-12 text-center">
-                        <p className="text-base font-semibold text-white/70">{t("community.roomQuiet", "The room is quiet.")}</p>
-                        <p className="mt-2 text-sm text-white/42">{t("community.roomQuietIntro", "Start with one useful question or plan.")}</p>
-                      </div>
-                    ) : null}
-                    {activeMessages.map((message, messageIndex) => {
-                      const isMine = message.author === (memberName || "Member");
-                      const rankMeta = getAuthorIdentityMeta(message.author);
-                      const messageDay = formatMessageDay(message.createdAt);
-                      const previousMessageDay = messageIndex > 0 ? formatMessageDay(activeMessages[messageIndex - 1]?.createdAt) : "";
-                      return (
-                        <div key={message.id}>
-                          {messageDay !== previousMessageDay ? (
-                            <div className="mb-4 flex items-center gap-3" aria-label={messageDay}>
-                              <span className="h-px flex-1 bg-white/[0.07]" />
-                              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/28">{messageDay}</span>
-                              <span className="h-px flex-1 bg-white/[0.07]" />
-                            </div>
-                          ) : null}
-                          <div className={`flex gap-3 ${isMine ? "justify-end" : "justify-start"}`}>
-                            {!isMine ? <div className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.055] text-xs font-semibold text-white/68 shadow-[0_8px_22px_rgba(0,0,0,0.2)]">{message.author.slice(0, 1).toUpperCase()}</div> : null}
-                            <div className={`max-w-[88%] rounded-[22px] border px-4 py-3.5 sm:max-w-[76%] ${isMine ? "border-cyan-100/20 bg-[linear-gradient(145deg,rgba(103,232,249,0.12),rgba(103,232,249,0.055))]" : "border-white/[0.09] bg-white/[0.035]"}`}>
-                              <div className="flex flex-wrap items-center justify-between gap-4">
-                                <p className="text-[11px] font-semibold text-white/68"><span className="inline-flex items-center gap-1.5">{rankMeta?.icon ? <span className={rankMeta.iconClass} title={rankMeta.label}>{rankMeta.icon}</span> : null}<span>{isMine ? t("community.you", "You") : message.author}</span></span></p>
-                                <span className="text-[10px] text-white/32">{timeAgo(message.createdAt)}</span>
-                              </div>
-                              <p className="mt-2 text-sm leading-6 text-white/78">{message.text}</p>
-                              <button type="button" onClick={() => reportContent({ targetType: "community-message", targetId: message.id, title: activeTopic.name || t("community.message", "Community message") })} className="mt-2 min-h-8 text-[10px] font-semibold uppercase tracking-[0.1em] text-white/28 transition hover:text-white/68">{t("community.report", "Report")}</button>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  <div className="border-t border-white/[0.10] pb-2 pt-5">
-                    <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
-                      {(activeRoomKind === "event"
-                        ? ["Anyone else going solo?", "Where should we meet?", "What time are people arriving?"]
-                        : activeRoomKind === "ask"
-                          ? ["Any local context?", "What should visitors know?", "Is this still current?"]
-                          : ["What feels good this week?", "Any low-key recommendations?", "How is the city tonight?"]
-                      ).map((preset) => (
-                        <button key={preset} type="button" onClick={() => setMessageForm({ text: preset })} className="qa-action min-h-10 shrink-0 rounded-full border border-white/10 px-3.5 text-[11px] text-white/48 transition hover:border-white/20 hover:text-white/76">{preset}</button>
-                      ))}
-                    </div>
-                    <form onSubmit={sendMessage} className="grid gap-2.5 sm:grid-cols-[1fr_auto]">
-                      <Field value={messageForm.text} onChange={(event) => setMessageForm({ text: event.target.value })} placeholder={activeRoomKind === "event" ? t("community.addPlan", "Add to the plan") : activeRoomKind === "ask" ? t("community.shareLocalKnowledge", "Share local knowledge") : t("community.writeMessage", "Write a message")} />
-                      <button type="submit" className="qa-action min-h-12 rounded-xl border border-white/70 bg-white px-6 py-3 text-sm font-semibold text-[#080b11] transition hover:bg-cyan-50">{t("community.send", "Send")}</button>
-                    </form>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="py-16 text-center"><p className="text-sm text-white/48">{t("community.roomUnavailable", "This room is no longer available.")}</p></div>
-            )}
-          </section>
-        ) : null}
+        {isChatPanel ? <CommunityRooms initialRoomId={topicId || undefined} onReport={reportContent} isContentBlocked={isBlocked} /> : null}
 
         {isImprovePanel ? (
           <section aria-labelledby="community-ideas-heading" className="qa-community-section qa-community-section-build animate-rise-in [&_h2]:!text-left [&_h2]:[hyphens:none] [&_h3]:!text-left [&_h3]:[hyphens:none] [&_p]:!text-left [&_p]:[hyphens:none]">
