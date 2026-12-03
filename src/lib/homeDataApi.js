@@ -10,6 +10,7 @@ import { upcomingPublicEvents } from "@/features/events/eventScope";
 import { getAtlasInventory } from "@/lib/atlasMetrics";
 import { getPublishedNews } from "@/lib/publicNewsData";
 import { getIntentEvidenceBits } from "@/lib/searchIntent";
+import { createPendingLoad } from "./pendingLoad.js";
 
 const HOME_DATA_REVALIDATE_SECONDS = 60;
 const INITIAL_EVENT_LIMIT = 80;
@@ -143,7 +144,7 @@ function compareNewsRecency(a, b) {
   return String(b.id || "").localeCompare(String(a.id || ""));
 }
 
-export async function fetchHomeDataPayload() {
+async function loadHomeDataPayload() {
   const [eventsRes, globalRes, placesRes, newsRes, atlasInventory] = await Promise.all([
     fetchEventRows(supabase),
     supabase
@@ -189,6 +190,14 @@ export async function fetchHomeDataPayload() {
     metrics,
     partialData,
   };
+}
+
+// HTML projection and API requests can overlap. Share only the pending work;
+// completed responses retain the existing cache and freshness policies.
+const loadPendingHomeData = createPendingLoad(loadHomeDataPayload);
+
+export function fetchHomeDataPayload() {
+  return loadPendingHomeData();
 }
 
 function pickFields(row, fields) {

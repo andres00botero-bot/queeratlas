@@ -10,6 +10,7 @@ import {
   normalizeVibeTags,
 } from "./vibeTaxonomy";
 import { hasVenueIntel } from "./venueIntel";
+import { createRefreshQueue } from "./refreshQueue";
 
 const PLACE_SELECT_FIELDS_WITH_LEGACY_ID =
   "id, legacy_seed_id, name, type, city, lat, lng, description, vibe, vibe_tags, legacy_vibe_user_set, hours, link, location, venue_intel, seo_indexable, seo_quality_status";
@@ -252,6 +253,8 @@ export function usePlaces(city, { enabled = true } = {}) {
       const statsRes = await fetchPlacesQueryWithFallback({
         select: "*",
         filters: city ? { city } : undefined,
+        // Direct places and reviews have already been loaded above.
+        fallbackToPlaces: false,
       });
       statsRows =
         statsRes?.source === "places_with_stats" && Array.isArray(statsRes?.data)
@@ -480,28 +483,36 @@ export function usePlaces(city, { enabled = true } = {}) {
       });
       return undefined;
     }
-    queueMicrotask(() => {
-      fetchPlaces();
+    const queuedRefresh = createRefreshQueue(async () => {
+      try { await fetchPlaces(); }
+      catch (error) {
+        captureOperationalError("places_refresh_fail", toOperationalError(error), {
+          city: String(city || ""),
+        });
+      }
     });
+    const refresh = () => { void queuedRefresh(); };
+    queueMicrotask(refresh);
 
     const channel = supabase
       .channel("realtime-places")
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "places" },
-        () => fetchPlaces()
+        refresh
       )
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "reviews" },
-        () => fetchPlaces()
+        refresh
       )
       .subscribe();
 
     return () => {
+      queuedRefresh.stop();
       supabase.removeChannel(channel);
     };
-  }, [enabled, fetchPlaces]);
+  }, [city, enabled, fetchPlaces]);
 
   /* ---------------- ADD PLACE ---------------- */
   const addPlace = useCallback(async (place) => {

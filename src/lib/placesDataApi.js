@@ -157,8 +157,12 @@ export async function fetchPlacesQueryWithFallback({
   select = "*",
   options,
   filters,
+  fallbackToPlaces = true,
 } = {}) {
   if (skipPlacesWithStatsView) {
+    if (!fallbackToPlaces) {
+      return { data: [], error: null, count: null, source: "unavailable" };
+    }
     let placesRes = await selectPlaceRows(client, "places", select, options, filters);
     if (placesRes?.error && select !== "*" && isMissingColumnSelectionError(placesRes.error)) {
       placesRes = await selectPlaceRows(client, "places", "*", options, filters);
@@ -196,6 +200,9 @@ export async function fetchPlacesQueryWithFallback({
   }
 
   skipPlacesWithStatsView = true;
+  if (!fallbackToPlaces) {
+    return { data: [], error: null, count: null, source: "unavailable" };
+  }
   let placesRes = await selectPlaceRows(client, "places", select, options, filters);
   if (placesRes?.error && select !== "*" && isMissingColumnSelectionError(placesRes.error)) {
     placesRes = await selectPlaceRows(client, "places", "*", options, filters);
