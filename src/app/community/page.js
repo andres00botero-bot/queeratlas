@@ -21,6 +21,7 @@ import { resolveAdminAccess } from "@/lib/adminAccess";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { PrivateMemberDirectory } from "@/components/community/MemberPrivacy";
 import CommunityRooms from "@/components/community/CommunityRooms";
+import CommunityHome from "@/components/community/CommunityHome";
 import { PRIVACY_CHANGED } from "@/lib/memberPrivacy";
 import ActionToast from "@/components/ui/ActionToast";
 import PageOpeningState from "@/components/ui/PageOpeningState";
@@ -614,8 +615,8 @@ function CommunityPageContent() {
     const request = (async () => {
     const privacyGeneration = communityPrivacyGeneration.current;
     const needsFeed = safeScope === "feed";
-    const needsRooms = safeScope === "home";
-    const needsJobs = safeScope === "home" || safeScope === "jobs";
+    const needsRooms = false; // Community Home is a navigation hub; Rooms loads its own data.
+    const needsJobs = safeScope === "jobs";
     const needsIdeas = safeScope === "improve";
     const needsLeaderboard = false; // Legacy member ranking must not bypass privacy.
     setSyncError("");
@@ -1560,131 +1561,7 @@ function CommunityPageContent() {
           controlButtonsRef={communityControlButtonsRef}
         />
 
-        {isHomePanel ? (
-          <section
-            aria-labelledby="community-home-heading"
-            className="qa-community-section qa-community-section-home animate-rise-in mb-6 overflow-hidden rounded-[28px] border border-white/[0.10] bg-[linear-gradient(155deg,rgba(15,19,28,0.97),rgba(7,9,14,0.99))] shadow-[0_28px_90px_rgba(0,0,0,0.32)] [&_h2]:!text-left [&_h2]:[hyphens:none] [&_h3]:!text-left [&_h3]:[hyphens:none] [&_p]:!text-left [&_p]:[hyphens:none] sm:rounded-[32px]"
-          >
-            <div className="border-b border-white/[0.08] px-5 py-6 sm:px-7 sm:py-7 lg:flex lg:items-end lg:justify-between lg:gap-8">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-cyan-100/62">{t("community.yourCommunity", "Your community")}</p>
-                <h2 id="community-home-heading" className="mt-2 text-2xl font-semibold tracking-[-0.035em] text-white sm:text-3xl">
-                  {t("community.homeTitle", "Start with what is moving now.")}
-                </h2>
-              </div>
-              <p className="mt-3 max-w-md text-sm leading-6 text-white/52 lg:mt-0">
-                {t("community.homeIntro", "Conversations, people, and opportunities selected from across the member network.")}
-              </p>
-            </div>
-
-            <div className="grid lg:grid-cols-[1.18fr_0.82fr]">
-              <div className="px-5 py-6 sm:px-7 sm:py-7 lg:border-r lg:border-white/[0.08]">
-                <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/42">{t("community.rooms", "Rooms")}</p>
-                    <h3 className="mt-2 text-lg font-semibold text-white">{t("community.joinConversation", "Join the conversation")}</h3>
-                  </div>
-                  <button type="button" onClick={() => selectCommunityPanel("chat")} className="qa-action min-h-11 rounded-full border border-white/12 px-4 py-2 text-xs font-semibold text-white/68 transition hover:border-white/24 hover:text-white">
-                    {t("community.allRooms", "All rooms")}
-                  </button>
-                </div>
-
-                <div className="mt-5 border-y border-white/[0.08]">
-                  {homeTopics.map((topic, index) => (
-                    <button
-                      key={topic.id}
-                      type="button"
-                      onClick={() => {
-                        setTopicId(topic.id);
-                        selectCommunityPanel("chat");
-                      }}
-                      className={`group flex min-h-[104px] w-full items-center justify-between gap-5 py-4 text-left transition hover:bg-white/[0.025] ${index > 0 ? "border-t border-white/[0.08]" : ""}`}
-                    >
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2.5">
-                          <h3 className="text-base font-semibold text-white transition group-hover:text-cyan-50">{topic.name}</h3>
-                          <span className="text-[11px] text-cyan-100/58">{topic.mood}</span>
-                        </div>
-                        <p className="mt-2 line-clamp-2 text-sm leading-6 text-white/54">{topic.description}</p>
-                        <p className="mt-2 text-xs text-white/38">{t("community.messagesCount", "{count} messages").replace("{count}", topic.replies)}{topic.latestActivity ? ` · ${timeAgo(topic.latestActivity)}` : ""}</p>
-                      </div>
-                      <span aria-hidden="true" className="shrink-0 text-lg text-white/28 transition group-hover:translate-x-1 group-hover:text-cyan-100">→</span>
-                    </button>
-                  ))}
-                  {homeTopics.length === 0 ? (
-                    <div className="py-8">
-                      <p className="text-sm text-white/52">{t("community.noActiveRooms", "No active rooms yet. Start the first conversation.")}</p>
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-
-              <div className="border-t border-white/[0.08] px-5 py-6 sm:px-7 sm:py-7 lg:border-t-0">
-                <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/42">{t("community.peopleToKnow", "People to know")}</p>
-                    <h3 className="mt-2 text-lg font-semibold text-white">{t("community.acrossAtlas", "Across the atlas")}</h3>
-                  </div>
-                  <button type="button" onClick={() => selectCommunityPanel("discovery")} className="qa-action min-h-11 rounded-full border border-white/12 px-4 py-2 text-xs font-semibold text-white/68 transition hover:border-white/24 hover:text-white">
-                    {t("community.findPeople", "Find people")}
-                  </button>
-                </div>
-
-                <div className="mt-5 divide-y divide-white/[0.08] border-y border-white/[0.08]">
-                  {homeMembers.map((entry) => {
-                    const avatarUrl = resolveAvatarUrlFromProfile(entry);
-                    const initials = String(entry.display_name || "Member").split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("") || "M";
-                    const memberContext = [entry.home_city ? formatCityLabel(entry.home_city) : "", entry.mutual_count > 0 ? `${entry.mutual_count} mutual` : ""].filter(Boolean).join(" · ");
-                    return (
-                      <div key={entry.user_id} className="flex min-h-[72px] items-center gap-3 py-3">
-                        <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/12 bg-white/[0.06] text-xs font-semibold text-white/78">
-                          {avatarUrl ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={avatarUrl} alt={`${entry.display_name || "Queer Atlas member"} profile photo`} className="h-full w-full object-cover" />
-                          ) : initials}
-                          {entry.is_online ? <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-[#0c1018] bg-emerald-300" aria-label="Active now" /> : null}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <p className="truncate text-sm font-semibold text-white">{entry.display_name}</p>
-                            {entry.trusted_contributor ? <span className="text-[10px] font-semibold text-cyan-100/66">{t("community.trusted", "Trusted")}</span> : null}
-                          </div>
-                          <p className="mt-1 truncate text-xs text-white/44">{memberContext || "Queer Atlas member"}</p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                  {homeMembers.length === 0 ? (
-                    <div className="py-8">
-                      <p className="text-sm text-white/52">{t("community.memberRecommendations", "Member recommendations will appear here.")}</p>
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-
-            <div className="grid border-t border-white/[0.08] sm:grid-cols-3">
-              <div className="px-5 py-5 sm:px-6">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/38">{t("community.opportunity", "Opportunity")}</p>
-                <h3 className="mt-2 line-clamp-1 text-sm font-semibold text-white">{homeJob?.title || t("community.networkJobs", "Queer jobs across the network")}</h3>
-                <p className="mt-1 line-clamp-1 text-xs text-white/44">{homeJob ? [homeJob.organizationName, homeJob.city, homeJob.locationMode].filter(Boolean).join(" · ") : t("community.discoverRoles", "Discover member-posted roles and collaborations.")}</p>
-                <button type="button" onClick={() => selectCommunityPanel("jobs")} className="mt-4 min-h-11 text-xs font-semibold text-cyan-100/76 transition hover:text-cyan-50">{t("community.exploreJobs", "Explore jobs")} →</button>
-              </div>
-              <div className="border-t border-white/[0.08] px-5 py-5 sm:border-l sm:border-t-0 sm:px-6">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/38">{t("community.fromVoices", "From Voices")}</p>
-                <h3 className="mt-2 line-clamp-1 text-sm font-semibold text-white">{homeVoice?.payload?.title || t("community.communityStories", "Stories from the community")}</h3>
-                <p className="mt-1 line-clamp-1 text-xs text-white/44">{t("community.localPerspective", "Local perspective, personal stories, and member guides.")}</p>
-                <Link href="/now/voices" className="mt-4 inline-flex min-h-11 items-center text-xs font-semibold text-cyan-100/76 transition hover:text-cyan-50">{t("community.readVoices", "Read Voices")} →</Link>
-              </div>
-              <div className="border-t border-white/[0.08] px-5 py-5 sm:border-l sm:border-t-0 sm:px-6">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/38">{t("community.homeBuild", "Build with us")}</p>
-                <h3 className="mt-2 line-clamp-1 text-sm font-semibold text-white">{homeIdea?.text || t("community.homeBuildTitle", "Help shape what comes next")}</h3>
-                <p className="mt-1 line-clamp-1 text-xs text-white/44">{t("community.homeBuildIntro", "Suggest, vote, and follow ideas for Queer Atlas.")}</p>
-                <button type="button" onClick={() => selectCommunityPanel("improve")} className="mt-4 min-h-11 text-xs font-semibold text-cyan-100/76 transition hover:text-cyan-50">{t("community.openIdeas", "Open ideas")} →</button>
-              </div>
-            </div>
-          </section>
-        ) : null}
+        {isHomePanel ? <CommunityHome onNavigate={selectCommunityPanel} /> : null}
 
         {isDiscoveryPanel ? <PrivateMemberDirectory /> : null}
 
