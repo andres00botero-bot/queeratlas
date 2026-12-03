@@ -45,9 +45,12 @@ export default async function MemberPrivacyDesignPreview({ searchParams }) {
     preview.profile = { user_id: "design-preview", social_version: 0 };
   }
   const samplePeople = [
-    {user_id:"preview-fox",alias:"AtlasFox",bio:"Art, coffee and new city walks. Happy to trade favourite places.",discovery_city:"Barcelona",shared_pronouns:"they/them",interests:["Live music","Museums","Coffee"],relationship:"none",ambassador_roles:["city"]},
+    {user_id:"preview-fox",alias:"AtlasFox",bio:"Art, coffee and new city walks. Happy to trade favourite places.",discovery_city:"Barcelona",shared_pronouns:"they/them",interests:["Live music","Museums","Coffee"],relationship:"none",ambassador_roles:["city"],ambassador_scopes:[{role:"city",city:"barcelona"}]},
     {user_id:"preview-luna",alias:"Luna",bio:"Small music venues, independent bookshops and good food.",discovery_city:"",shared_pronouns:"she/her",interests:["Books","Food"],relationship:"pending_received"},
     {user_id:"preview-river",alias:"River",bio:"Always up for a gallery recommendation.",discovery_city:"Copenhagen",shared_pronouns:"they/them",interests:["Art","Travel"],relationship:"friend"},
+    {user_id:"preview-milo",alias:"Milo",bio:"Ask me about our club nights.",relationship:"none",ambassador_roles:["venue"],ambassador_scopes:[{role:"venue",city:"malmo",venue_name:"Demo venue"}]},
+    {user_id:"preview-admin",alias:"Admin",relationship:"none",is_support:true},
+    {user_id:"preview-editorial",alias:"Queer Atlas Editorials",relationship:"none",is_support:true},
   ];
   return (
     <main className="min-h-screen bg-[radial-gradient(ellipse_at_90%_0%,#302043_0%,transparent_45%),linear-gradient(160deg,#131626,#0d0e18_70%)] px-4 py-8 pb-28 text-white sm:px-6">

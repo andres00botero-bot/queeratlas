@@ -262,9 +262,22 @@ export function PrivateMemberDirectory({ previewState, previewRows } = {}) {
   const { user, state, error, isLoading, refresh } = useMemberState(previewState);
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("");
-  const [criteria, setCriteria] = useState({ query: "", city: "" });
+  const [criteria, setCriteria] = useState({ query: "", city: "", category: "all" });
   const [storedRows, setRows] = useState([]);
-  const rows = previewMode ? previewRows || [] : storedRows;
+  const [resultCriteria, setResultCriteria] = useState(null);
+  const matchesPreview = profile => {
+    const friend = relationshipFor(profile, state?.contacts) === "friend";
+    const roles = profile.ambassador_roles || [];
+    const category = criteria.category;
+    return (!criteria.query || profile.alias.toLowerCase().includes(criteria.query.toLowerCase()))
+      && (!criteria.city || profile.discovery_city?.toLowerCase() === criteria.city.toLowerCase())
+      && (category === "all" || (category === "friends" && friend)
+        || (category === "support" && profile.is_support)
+        || (["city", "venue"].includes(category) && roles.includes(category))
+        || (category === "other" && !friend && !profile.is_support && !roles.some(role => ["city", "venue"].includes(role))));
+  };
+  const currentResults = JSON.stringify(resultCriteria) === JSON.stringify(criteria);
+  const rows = previewMode ? (previewRows || []).filter(matchesPreview) : currentResults ? storedRows : [];
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -281,14 +294,15 @@ export function PrivateMemberDirectory({ previewState, previewRows } = {}) {
     setLoading(true);
     setFailed(false);
     try {
-      const data = await privacyCall("search", { query_text: filters.query, city: filters.city, page: nextPage });
+      const data = await privacyCall("search_people", { query_text: filters.query, city: filters.city, page: nextPage, category: filters.category });
       if (request !== sequence.current) return;
       const next = Array.isArray(data) ? data.filter(row => row?.user_id && row.alias) : [];
+      setResultCriteria(filters);
       setRows(previous => nextPage === 0 ? next : [...new Map([...previous, ...next].map(row => [row.user_id, row])).values()]);
       setPage(nextPage);
       setHasMore(nextPage < 49 && Array.isArray(data) && data.length === PAGE_SIZE);
     } catch {
-      if (request === sequence.current) { setFailed(true); if (nextPage === 0) setRows([]); }
+      if (request === sequence.current) { setResultCriteria(filters); setFailed(true); if (nextPage === 0) setRows([]); }
     } finally {
       if (request === sequence.current) setLoading(false);
     }
@@ -332,6 +346,8 @@ export function PrivateMemberDirectory({ previewState, previewRows } = {}) {
   };
   const local = path => toLocalePath(path, locale);
   const incoming = (state?.contacts || []).filter(item => item.state === "pending" && item.incoming);
+  const filters = [["all", copy.allFilter], ["friends", copy.friendsFilter], ["city", copy.cityFilter], ["venue", copy.venueFilter], ["other", copy.otherFilter], ["support", copy.supportFilter]];
+  const searching = loading || (!previewMode && !currentResults);
 
   if (selected) return <PrivateMemberProfile key={selected} target={selected} previewState={previewState} previewProfile={previewMode ? rows.find(row => row.user_id === selected) : undefined} onBack={() => { setSelected(""); void refresh(); }} />;
   return (
@@ -349,19 +365,22 @@ export function PrivateMemberDirectory({ previewState, previewRows } = {}) {
         <div className={panel}><p className="text-sm leading-6 text-slate-200">{copy.complete}</p><Link className={`${primary} mt-4`} href={local("/privacy-settings?onboarding=1")}>{copy.settings}</Link></div>
       ) : <>
         {incoming.length > 0 && <section className={panel}><h3 className="flex items-center gap-2 text-lg font-semibold"><Users size={18} className="text-fuchsia-200" aria-hidden="true" />{copy.requests}</h3><div className="mt-3 divide-y divide-white/10">{incoming.map(item => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><button type="button" className="min-h-11 text-left font-semibold text-cyan-100 hover:underline" onClick={() => setSelected(item.user_id)}>{item.alias}</button><ConnectionActions relationship="pending_received" copy={copy} busy={Boolean(requesting)} onAction={action => void contact(item.user_id, action)} /></div>)}</div></section>}
-        <form className="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.65fr)_auto]" onSubmit={event => { event.preventDefault(); setCriteria({ query: query.trim(), city: city.trim() }); }}>
+        <div role="group" aria-label={copy.filterLabel} className="flex max-w-full gap-2 overflow-x-auto rounded-2xl border border-white/10 bg-[#181626] p-2 pb-3">
+          {filters.map(([value, label]) => <button key={value} type="button" aria-pressed={criteria.category === value} onClick={() => { setFailed(false); setCriteria({ query: query.trim(), city: city.trim(), category: value }); }} className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ${criteria.category === value ? "border-cyan-200 bg-cyan-200 text-[#111724]" : "border-white/10 bg-white/[0.03] text-slate-200 hover:border-fuchsia-200/50 hover:bg-fuchsia-200/10"}`}>{label}</button>)}
+        </div>
+        <form className="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.65fr)_auto]" onSubmit={event => { event.preventDefault(); setFailed(false); setCriteria(current => ({ ...current, query: query.trim(), city: city.trim() })); }}>
           <label className="block text-sm font-medium text-slate-200">{copy.search}<input className={field} value={query} maxLength={80} onChange={event => setQuery(event.target.value)} autoComplete="off" /></label>
           <label className="block text-sm font-medium text-slate-200">{copy.city}<input className={field} value={city} placeholder={copy.cityHint} maxLength={80} onChange={event => setCity(event.target.value)} autoComplete="off" /></label>
           <button type="submit" className={`${primary} min-h-12`} disabled={loading}><Search size={17} aria-hidden="true" />{copy.searchButton}</button>
         </form>
-        {[{ title: copy.yourFriends, members: rows.filter(profile => relationshipFor(profile, state.contacts) === "friend") }, { title: copy.otherMembers, members: rows.filter(profile => relationshipFor(profile, state.contacts) !== "friend") }].filter(group => group.members.length).map(group => <section key={group.title} className="space-y-4">
-        <h3 className="qa-display text-xl font-semibold text-white">{group.title} <span className="ml-2 text-sm font-normal text-slate-400">{group.members.length}</span></h3>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {group.members.map(profile => <article key={profile.user_id} className="flex min-w-0 flex-col rounded-3xl border border-white/10 bg-gradient-to-br from-[#242033] to-[#181b2a] p-5">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-busy={searching}>
+          {rows.map(profile => <article key={profile.user_id} className="flex min-w-0 flex-col rounded-3xl border border-white/10 bg-gradient-to-br from-[#242033] to-[#181b2a] p-5">
             <button type="button" className="flex w-full items-center gap-4 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-200" onClick={() => setSelected(profile.user_id)}>
               <MemberAvatar path={profile.avatar_path} alias={profile.alias} preview={previewMode} />
               <div className="min-w-0 flex-1"><MemberName profile={profile} />{profile.shared_pronouns && <p className="mt-1 text-xs text-fuchsia-100">{profile.shared_pronouns}</p>}</div>
             </button>
+            {profile.is_support && <span className="mt-3 self-start rounded-full border border-cyan-200/25 bg-cyan-200/10 px-3 py-1 text-xs font-semibold text-cyan-100">{copy.supportFilter}</span>}
+            {profile.ambassador_scopes?.length > 0 && <ul className="mt-3 space-y-1 text-xs leading-5 text-fuchsia-100">{profile.ambassador_scopes.filter(scope => scope.role === "city" ? scope.city : scope.venue_name).map((scope, index) => <li key={`${scope.role}-${index}`}>{scope.role === "city" ? "CA" : "VA"} · <span className={scope.role === "city" ? "capitalize" : ""}>{scope.role === "city" ? scope.city.replaceAll("-", " ") : scope.venue_name}</span></li>)}</ul>}
             {profile.discovery_city && <p className="mt-4 flex items-center gap-2 text-sm text-cyan-100"><MapPin size={14} className="shrink-0" aria-hidden="true" />{profile.discovery_city}</p>}
             {profile.bio && <p className="mt-3 line-clamp-3 break-words text-sm leading-6 text-slate-300">{profile.bio}</p>}
             <div className="mt-4"><Interests values={profile.interests} limit={4} /></div>
@@ -374,10 +393,10 @@ export function PrivateMemberDirectory({ previewState, previewRows } = {}) {
             </div>
           </article>)}
         </div>
-        </section>)}
-        <p role="status" aria-live="polite" className="text-sm text-slate-300">{loading ? copy.loading : failed ? copy.error : !rows.length ? copy.empty : ""}</p>
+        <p role="status" aria-live="polite" className="text-sm text-slate-300">{searching ? copy.loading : failed ? copy.error : !rows.length ? copy.emptyFiltered : ""}</p>
+        {!searching && !failed && !rows.length && <button type="button" className={secondary} onClick={() => { setQuery(""); setCity(""); setCriteria({ query: "", city: "", category: "all" }); }}>{copy.resetFilters}</button>}
         {failed && <button type="button" className={secondary} onClick={() => void search(criteria, rows.length ? page + 1 : 0)}>{copy.retry}</button>}
-        {hasMore && !failed && <button type="button" className={secondary} disabled={loading} onClick={() => void search(criteria, page + 1)}>{copy.more}<ArrowRight size={16} aria-hidden="true" /></button>}
+        {hasMore && currentResults && !failed && <button type="button" className={secondary} disabled={loading} onClick={() => void search(criteria, page + 1)}>{copy.more}<ArrowRight size={16} aria-hidden="true" /></button>}
       </>}
       <p role="status" aria-live="polite" className="text-sm text-cyan-100">{notice}</p>
     </section>

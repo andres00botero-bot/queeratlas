@@ -16,6 +16,8 @@ await db.exec(`
   alter table qa_dm_thread_state add column last_read_at timestamptz;
   create table qa_admin_users(email text);
   create table qa_ambassador_assignments(user_id uuid,role text,status text,starts_at timestamptz,ends_at timestamptz);
+  alter table qa_ambassador_assignments add column city text, add column venue_id bigint;
+  create table places(id bigint primary key,name text,seo_indexable boolean,seo_quality_status text);
 `);
 await db.exec(await read("supabase/member-privacy-v1.sql"));
 await db.exec(await read("supabase/admin-direct-messaging-v1.sql"));
@@ -24,6 +26,8 @@ await db.exec(await read("supabase/member-social-v2.sql"));
 await db.exec(await read("supabase/member-social-v2.sql"));
 await db.exec(await read("supabase/member-social-discovery-v2.sql"));
 await db.exec(await read("supabase/member-social-discovery-v2.sql"));
+await db.exec(await read("supabase/member-people-categories-v2.sql"));
+await db.exec(await read("supabase/member-people-categories-v2.sql"));
 
 const alice = "10000000-0000-0000-0000-000000000001";
 const bob = "10000000-0000-0000-0000-000000000002";
@@ -149,7 +153,49 @@ try {
     assert.equal((await rpc("qa_privacy_messages", [alice])).rows.length, 1);
     await assert.rejects(() => rpc("qa_privacy_send", [alice, "reply before profile setup"]), /unavailable/);
   });
+  const editorial = "10000000-0000-0000-0000-000000000005";
+  await db.exec(`
+    insert into auth.users(id,email,email_confirmed_at) values('${editorial}','queeratlas.editorial@outlook.com',now());
+    insert into qa_member_privacy(user_id,alias) values('${editorial}','Atlas Editorial'),('${admin}','Admin') on conflict(user_id) do update set alias=excluded.alias;
+    insert into places(id,name,seo_indexable,seo_quality_status) values(1,'Public venue',true,'published'),(2,'Private draft venue',false,'draft');
+    insert into qa_ambassador_assignments(user_id,role,city,venue_id,status,starts_at,ends_at) values
+      ('${bob}','venue','copenhagen',1,'active',now()-interval '1 day',null),
+      ('${bob}','venue','copenhagen',1,'active',now()-interval '1 day',null),
+      ('${bob}','venue','copenhagen',2,'active',now()-interval '1 day',null),
+      ('${bob}','city','berlin',null,'active',now()-interval '1 year',now()-interval '1 day'),
+      ('${legacy}','city','copenhagen',null,'active',now()-interval '1 day',null),
+      ('${editorial}','city','berlin',null,'active',now()+interval '1 day',null);
+    update qa_member_contacts set state='accepted'
+      where least(requester,recipient)=least('${alice}'::uuid,'${bob}'::uuid)
+        and greatest(requester,recipient)=greatest('${alice}'::uuid,'${bob}'::uuid);
+    insert into auth.users(id,email_confirmed_at)
+      select ('20000000-0000-0000-0000-'||lpad(n::text,12,'0'))::uuid,now() from generate_series(1,51) n;
+    insert into qa_member_privacy(user_id,alias)
+      select ('20000000-0000-0000-0000-'||lpad(n::text,12,'0'))::uuid,'Aardvark '||lpad(n::text,3,'0') from generate_series(1,51) n;
+    update qa_member_privacy set alias='Admin' where user_id='20000000-0000-0000-0000-000000000001';
+  `);
+  await asUser(alice, async () => {
+    const search = async (category, query = "", city = "", page = 0) => (await rpc("qa_privacy_search_people", [query,city,page,category])).rows.map(row => row.value);
+    assert.deepEqual((await search("friends")).map(row => row.user_id), [bob]);
+    assert.deepEqual((await search("city")).map(row => row.user_id), [legacy]);
+    const venues = await search("venue");
+    assert.deepEqual(venues.map(row => row.user_id), [bob]);
+    assert(venues[0].ambassador_scopes.some(scope => scope.venue_name === "Public venue"));
+    assert(!JSON.stringify(venues[0]).includes("Private draft venue"));
+    assert.deepEqual((await search("support")).map(row => row.alias), ["Admin", "Atlas Editorial"]);
+    assert((await search("support")).every(row => row.is_support === true));
+    assert.equal((await search("other")).length, 50);
+    assert.equal((await search("other", "", "", 1)).length, 1);
+    assert((await search("other")).every(row => ![bob,legacy,admin,editorial].includes(row.user_id)));
+    assert.equal((await search("venue", "AtlasBob")).length, 1);
+    assert.equal((await search("venue", "missing")).length, 0);
+    assert.equal((await search("city", "", "Copenhagen")).length, 1); // public ambassador city
+    assert.equal((await search("city", "", "Berlin")).length, 0); // hidden/unshared home city and expired role
+    assert.equal((await search("other", "Admin"))[0].is_support, false); // names cannot impersonate Support
+    await assert.rejects(() => search("invalid"), /invalid_search/);
+  });
   await db.exec("set role anon");
+  await assert.rejects(() => rpc("qa_privacy_search_people", ["","",0,"all"]), /permission denied/);
   await assert.rejects(() => rpc("qa_privacy_profile", [alice]), /permission denied/);
   await db.exec("reset role");
   console.log("Member social v2 PostgreSQL checks passed.");

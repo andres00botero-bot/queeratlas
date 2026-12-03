@@ -12,7 +12,15 @@ export function memberPeopleCopy(locale) {
   const base = memberPrivacyCopy(locale);
   const sections = { en: ["Your friends", "Other members"], es: ["Tus amistades", "Otros miembros"], fr: ["Vos amis", "Autres membres"], de: ["Deine Freunde", "Weitere Mitglieder"], pt: ["Os teus amigos", "Outros membros"] };
   const [yourFriends, otherMembers] = sections[locale] || sections.en;
-  return { ...base, retry: base.refresh, ...(people[locale] || people.en), yourFriends, otherMembers };
+  const filters = {
+    en: ["All", "Friends", "City Ambassadors", "Venue Ambassadors", "Other members", "Filter members", "No members match these filters.", "Show all members"],
+    es: ["Todos", "Amistades", "City Ambassadors", "Venue Ambassadors", "Otros miembros", "Filtrar miembros", "Ningún miembro coincide con estos filtros.", "Ver todos los miembros"],
+    fr: ["Tous", "Amis", "City Ambassadors", "Venue Ambassadors", "Autres membres", "Filtrer les membres", "Aucun membre ne correspond à ces filtres.", "Voir tous les membres"],
+    de: ["Alle", "Freunde", "City Ambassadors", "Venue Ambassadors", "Weitere Mitglieder", "Mitglieder filtern", "Keine Mitglieder entsprechen diesen Filtern.", "Alle Mitglieder anzeigen"],
+    pt: ["Todos", "Amigos", "City Ambassadors", "Venue Ambassadors", "Outros membros", "Filtrar membros", "Nenhum membro corresponde a estes filtros.", "Ver todos os membros"],
+  };
+  const [allFilter, friendsFilter, cityFilter, venueFilter, otherFilter, filterLabel, emptyFiltered, resetFilters] = filters[locale] || filters.en;
+  return { ...base, retry: base.refresh, ...(people[locale] || people.en), yourFriends, otherMembers, allFilter, friendsFilter, cityFilter, venueFilter, otherFilter, supportFilter: "Support", filterLabel, emptyFiltered, resetFilters };
 }
 
 const requests = {
