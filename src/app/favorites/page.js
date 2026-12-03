@@ -1,153 +1,51 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, Suspense } from "react";
-import dynamic from "next/dynamic";
+
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { PrivateMemberProfile } from "@/components/community/MemberPrivacy";
 import { privateAvatar } from "@/lib/memberPrivacy";
 import { prepareMemberImage } from "@/lib/memberImages";
-import { BookmarkCheck } from "lucide-react";
+
 import CalendarMonthExperience from "@/features/favorites/calendar/CalendarMonthExperience";
-import TripPlansHome from "@/features/favorites/trips/TripPlansHome";
+
 import "../signal-motion.css";
 import { supabase } from "@/lib/supabase";
-import { mergeSeedEventsAsync } from "@/lib/seedMerge";
+
 import { useAuth } from "@/lib/auth";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { cityCoreConfig as cityConfig } from "@/lib/cityCore";
-import { fetchPlacesForAtlas } from "@/lib/placesDataApi";
+import { fetchFavoriteItems } from "@/lib/favoriteItemsData";
 import { addReport, subscribeBlockedItems, syncBlockedItemsFromCloud } from "@/lib/moderation";
 import { getMemberProfile } from "@/lib/memberProfile";
 import { getMemberTitleMeta } from "@/lib/communityRanking";
 import { readLocalJson, writeLocalJson, writeLocalValue } from "@/lib/storage";
-import { trackKpiEvent } from "@/lib/analytics";
+
 import { useActionToast } from "@/lib/useActionToast";
 import { showActionFeedback } from "@/lib/actionFeedback";
-import { LIVE_VIBE_OPTIONS, isMissingTableError as isMissingLiveVibeTableError } from "@/lib/liveVibe";
-import { useMapboxStylesheet } from "@/lib/useMapboxStylesheet";
-import { evaluateMapInitReadiness, shouldTriggerMapFallback } from "@/lib/mapInitGuard";
-import { loadMapboxGl } from "@/lib/mapboxGlLoader";
+
 import { resolvePrimaryVibeKey, resolvePrimaryVibeLabel } from "@/lib/vibeDisplay";
-import { formatVibeTagLabel, normalizeVibeTags } from "@/lib/vibeTaxonomy";
+
 import { cityPath, citySelectionPath } from "@/lib/cityRouting";
-import {
-  formatCheckinTime,
-  formatCityLabel,
-  formatDate,
-  formatSavedTime,
-  formatWeekRange,
-  geocodeCheckinFromCityAndLabel,
-  isWithinDays,
-  mapCheckinRow,
-  mapPlanRow,
-  normalizeCityKey,
-  normalizeLooseText,
-  isMissingTableError,
-  stopQuickContext,
-  timeAgo,
-} from "@/features/favorites/favoritesPageUtils";
-import {
-  ADDED_STORAGE_KEY,
-  CHECKINS_STORAGE_KEY,
-  FAVORITES_STORAGE_KEY,
-  PLAN_STORAGE_KEY,
-} from "@/features/favorites/favoritesStateDefaults";
-import {
-  buildCheckinMapEmbedUrl,
-  buildFollowingCheckinMarkers,
-  buildOpenStreetMapStaticUrl,
-  buildStaticMapUrl,
-  filterRecentCheckins,
-  getCheckinCities,
-  normalizeInvalidCheckinCity,
-  pickDefaultCheckinCity,
-  pickDefaultCheckinCountry,
-  getSelectedCheckin,
-  getSelectedCityEvents,
-  getSelectedCityPlaces,
-  resolveCheckinMapCenter,
-} from "@/features/favorites/logic/checkinSelectors";
-import {
-  buildEditCheckinFormPatch,
-  buildNextCheckin,
-  mergeSavedCheckinIntoList,
-  resolveDirectPlaceDbId,
-  resolvePlaceDbIdFromLookupRows,
-} from "@/features/favorites/logic/favoritesCheckins";
-import {
-  addFavoriteLocalState,
-  addFollowingUserIdLocalState,
-  buildAddedEntriesFromFavoriteRows,
-  buildFavoriteIdsFromRows,
-  buildLocalAddedEntries,
-  buildQuickCheckinPayload,
-  computeMissingFavorites,
-  mergeFavoriteIds,
-  normalizeFavoriteIds,
-  removeFavoriteLocalState,
-  removeFollowingLocalState,
-  removePlanLocalState,
-} from "@/features/favorites/logic/favoritesMutations";
-import {
-  buildProfileFormState,
-  hasProfileFormChanges,
-  resolveGreetingByHour,
-  resolveMemberDisplayName,
-  selectStoredProfile,
-} from "@/features/favorites/logic/favoritesProfile";
-import {
-  buildBlockedLookup,
-  hasTrustNetworkMissingTables,
-  mergeTrustMembersWithProfileRows,
-  normalizeCheckins,
-  normalizeTrustNetworkRows,
-  normalizeFollowingTargetIds,
-} from "@/features/favorites/logic/favoritesNetwork";
-import {
-  buildCityCountryLookup,
-  buildCityLabelLookup,
-  computeAllCities,
-  computeCheckinCityOptions,
-  computeCheckinCountryOptions,
-  computeRecentCheckins,
-  computeRecentSaves,
-  computeSavedEvents,
-  computeSavedPlaces,
-  computeThisWeekAdds,
-  computeTopVibe,
-} from "@/features/favorites/logic/favoritesSummary";
-import {
-  computeContributionCountsFromCollections,
-  computeFollowingProfiles,
-  computeMomentumMilestones,
-  computePlannerCities,
-} from "@/features/favorites/logic/favoritesInsights";
-import {
-  buildCheckinMarkerById,
-  buildCheckinMarkers,
-  resolveCheckinFocusCoordinates,
-} from "@/features/favorites/checkinMapGuards";
-import {
-  FAVORITES_CHECKIN_LIST_SCROLL_CLASS,
-} from "@/features/favorites/favoritesUiConstants";
+import { formatCityLabel, formatDate, normalizeCityKey, isMissingTableError } from "@/features/favorites/favoritesPageUtils";
+import { ADDED_STORAGE_KEY, FAVORITES_STORAGE_KEY } from "@/features/favorites/favoritesStateDefaults";
+
+import { addFollowingUserIdLocalState, buildAddedEntriesFromFavoriteRows, buildFavoriteIdsFromRows, buildLocalAddedEntries, computeMissingFavorites, mergeFavoriteIds, normalizeFavoriteIds, removeFavoriteLocalState, removeFollowingLocalState } from "@/features/favorites/logic/favoritesMutations";
+import { buildProfileFormState, resolveGreetingByHour, resolveMemberDisplayName, selectStoredProfile } from "@/features/favorites/logic/favoritesProfile";
+import { buildBlockedLookup, hasTrustNetworkMissingTables, mergeTrustMembersWithProfileRows, normalizeTrustNetworkRows, normalizeFollowingTargetIds } from "@/features/favorites/logic/favoritesNetwork";
+import { buildCityLabelLookup, computeAllCities, computeRecentSaves, computeSavedEvents, computeSavedPlaces, computeTopVibe } from "@/features/favorites/logic/favoritesSummary";
+import { computeContributionCountsFromCollections, computeFollowingProfiles } from "@/features/favorites/logic/favoritesInsights";
+
 import ActionToast from "@/components/ui/ActionToast";
 import BrandMark from "@/components/ui/BrandMark";
 import PageControls from "@/components/ui/PageControls";
 import PageOpeningState from "@/components/ui/PageOpeningState";
-import FavoritesCardSkeleton from "@/components/favorites/FavoritesCardSkeleton";
-import FavoritesMomentumPanel from "@/components/favorites/FavoritesMomentumPanel";
+
 import { toLocalePath } from "@/lib/i18n/localeRouting";
 import FavoritesProfileHome from "@/components/favorites/FavoritesProfileHome";
 import { useFavoritesStateController } from "@/features/favorites/useFavoritesStateController";
 
-const TripPlannerV2 = dynamic(() => import("@/components/planner/TripPlannerV2"), {
-  loading: () => <FavoritesCardSkeleton />,
-});
-
-const CHECKIN_VIBE_COOLDOWN_MS = 30 * 1000;
-const PREMIUM_CHECKIN_SELECT_CLASS =
-  "w-full rounded-2xl border border-white/12 bg-[#15101b] px-3.5 py-2.5 text-sm font-medium text-white outline-none shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_12px_30px_rgba(0,0,0,0.18)] transition hover:border-white/22 hover:bg-[#1b1423] focus:border-fuchsia-200/50 focus:ring-2 focus:ring-fuchsia-200/16 [&_option]:bg-[#15101b] [&_option]:text-white";
 const FAVORITES_PROFILE_EXTRAS_STORAGE_KEY = "qa_favorites_profile_extras_v1";
 const FAVORITES_PROFILE_MEMORIES_STORAGE_KEY = "qa_favorites_profile_memories_v1";
 const FAVORITES_PERSONAL_CALENDAR_STORAGE_KEY = "qa_favorites_personal_calendar_v1";
@@ -233,11 +131,6 @@ function isAvatarColumnMissingError(error) {
     message.includes("avatar_url") ||
     message.includes("avatar_path");
   return mentionsAvatarField && (message.includes("does not exist") || message.includes("schema cache"));
-}
-
-function normalizeCheckinPrivacy(value) {
-  const normalized = String(value || "private");
-  return normalized === "friends" ? "private" : normalized;
 }
 
 function isProfileMemoriesTableMissingError(error) {
@@ -395,47 +288,8 @@ function FavoritesPageContent() {
     memberAvatar: "",
     tab: "",
   });
-  const isMapboxStylesReady = useMapboxStylesheet();
-  const {
-    isReady, setIsReady,
-    memberName, setMemberName,
-    isEditingProfile, setIsEditingProfile,
-    profileForm, setProfileForm,
-    favorites, setFavorites,
-    added, setAdded,
-    places, setPlaces,
-    events, setEvents,
-    isAtlasLoading, setIsAtlasLoading,
-    atlasLoadError, setAtlasLoadError,
-    plans, setPlans,
-    expandedPlanId, setExpandedPlanId,
-    blockedItems, setBlockedItems,
-    syncWarning, setSyncWarning,
-    memberRank, setMemberRank,
-    networkMembers, setNetworkMembers,
-    followingUserIds, setFollowingUserIds,
-    followingFeedRows, setFollowingFeedRows,
-    setNetworkLoading,
-    setNetworkWarning,
-    nowTs, setNowTs,
-    checkins, setCheckins,
-    checkinsWarning, setCheckinsWarning,
-    isSavingCheckin, setIsSavingCheckin,
-    pendingCheckinVibe, setPendingCheckinVibe,
-    isSubmittingCheckinVibe, setIsSubmittingCheckinVibe,
-    checkinVibeCooldownUntil, setCheckinVibeCooldownUntil,
-    checkinMapLoadFailed, setCheckinMapLoadFailed,
-    checkinStaticFallbackFailed, setCheckinStaticFallbackFailed,
-    editingCheckinId, setEditingCheckinId,
-    selectedCheckinId, setSelectedCheckinId,
-    checkinViewFilter, setCheckinViewFilter,
-    checkinMapContainerRef,
-    checkinMapCardRef,
-    checkinFormRef,
-    checkinMapRef,
-    checkinMapMarkersRef,
-    checkinForm, setCheckinForm,
-  } = useFavoritesStateController();
+
+  const { isReady, setIsReady, memberName, setMemberName, setIsEditingProfile, profileForm, setProfileForm, favorites, setFavorites, added, setAdded, places, setPlaces, events, setEvents, isAtlasLoading, setIsAtlasLoading, atlasLoadError, setAtlasLoadError, blockedItems, setBlockedItems, syncWarning, setSyncWarning, memberRank, setMemberRank, networkMembers, setNetworkMembers, followingUserIds, setFollowingUserIds, followingFeedRows, setFollowingFeedRows, setNetworkLoading, setNetworkWarning, nowTs, setNowTs } = useFavoritesStateController();
   const {
     isMember,
     isLoading: isAuthLoading,
@@ -446,16 +300,9 @@ function FavoritesPageContent() {
     updateMemberAvatar,
   } = useAuth();
   const { toast, showToast } = useActionToast();
-  const [activeFavoritesIntent, setActiveFavoritesIntent] = useState("go_out_tonight");
-  const [tripWorkspaceMode, setTripWorkspaceMode] = useState("home");
-  const [pendingTripItem, setPendingTripItem] = useState(null);
-  const handledTripAddRef = useRef("");
-  const [showSecondaryPanels, setShowSecondaryPanels] = useState(false);
+
   const [activeProfileTab, setActiveProfileTab] = useState("about");
-  const [myMapView, setMyMapView] = useState("saved");
-  const [selectedTripMapId, setSelectedTripMapId] = useState(null);
-  const [isCheckinComposerOpen, setIsCheckinComposerOpen] = useState(false);
-  const [checkinMapReadyTick, setCheckinMapReadyTick] = useState(0);
+
   const [calendarReminderByEventId, setCalendarReminderByEventId] = useState(() =>
     readLocalJson(FAVORITES_CALENDAR_REMINDER_STORAGE_KEY, {})
   );
@@ -478,7 +325,7 @@ function FavoritesPageContent() {
   const [calendarPushState, setCalendarPushState] = useState("idle");
   const [calendarItemForm, setCalendarItemForm] = useState(() => ({
     title: "",
-    type: "plan",
+    type: "personal",
     date: formatCalendarDateKey(new Date()),
     time: "",
     city: "",
@@ -546,13 +393,12 @@ function FavoritesPageContent() {
     topics: 0,
     total: 0,
   });
-  const tonightSectionRef = useRef(null);
-  const tripSectionRef = useRef(null);
+
   const favoritesControlsRef = useRef(null);
   const favoritesControlButtonsRef = useRef({});
   const avatarFileInputRef = useRef(null);
   const memoryFileInputRef = useRef(null);
-  const mapboxGlRef = useRef(null);
+
   const viewedMemberId = String(profileRouteParams.member || "").trim();
   const viewedMemberNameParam = String(profileRouteParams.memberName || "").trim();
   const viewedMemberAvatarParam = String(profileRouteParams.memberAvatar || "").trim();
@@ -870,132 +716,45 @@ function FavoritesPageContent() {
     };
   }, [currentUserId, isMember, isReady, loadOwnContributionCounts]);
 
-  const loadMemberCollections = useCallback(async (userId, localFavorites, localPlans) => {
-    const [favoritesRes, plansRes] = await Promise.all([
-      supabase
-        .from("member_favorites")
-        .select("favorite_id, created_at")
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false }),
-      supabase
-        .from("member_plans")
-        .select("*")
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false }),
-    ]);
-
-    if (favoritesRes.error || plansRes.error) {
+  const loadMemberCollections = useCallback(async (userId, localFavorites) => {
+    const { data, error } = await supabase.from("member_favorites").select("favorite_id, created_at").eq("user_id", userId).order("created_at", { ascending: false });
+    const localIds = normalizeFavoriteIds(localFavorites);
+    if (error) {
       setSyncWarning("Cloud sync unavailable. Using local data.");
-      const localFavoriteIds = normalizeFavoriteIds(localFavorites);
-      setFavorites(localFavoriteIds);
-      setAdded(buildLocalAddedEntries(localFavoriteIds));
-      setPlans(localPlans || []);
-      return;
+      setFavorites(localIds);
+      setAdded(buildLocalAddedEntries(localIds));
+      return localIds;
     }
-
-    const remoteFavorites = buildFavoriteIdsFromRows(favoritesRes.data || []);
-    const remoteAdded = buildAddedEntriesFromFavoriteRows(favoritesRes.data || []);
-    const remotePlans = (plansRes.data || []).map(mapPlanRow);
-
-    const localFavsNormalized = normalizeFavoriteIds(localFavorites);
-    const missingFavorites = computeMissingFavorites({
-      localFavoriteIds: localFavsNormalized,
-      remoteFavoriteIds: remoteFavorites,
-    });
-
-    if (missingFavorites.length > 0) {
-      await supabase.from("member_favorites").insert(
-        missingFavorites.map((id) => ({
-          user_id: userId,
-          favorite_id: id,
-        }))
-      );
+    const remoteIds = buildFavoriteIdsFromRows(data || []);
+    const remoteAdded = buildAddedEntriesFromFavoriteRows(data || []);
+    const missingFavorites = computeMissingFavorites({ localFavoriteIds: localIds, remoteFavoriteIds: remoteIds });
+    if (missingFavorites.length) {
+      const { error: syncError } = await supabase.from("member_favorites").insert(missingFavorites.map((id) => ({ user_id: userId, favorite_id: id })));
+      if (syncError) setSyncWarning("Some favorites could not be synced. Your local saves are still available.");
     }
+    const merged = mergeFavoriteIds(remoteIds, localIds);
+    const addedEntries = [...remoteAdded, ...buildLocalAddedEntries(missingFavorites)];
+    setFavorites(merged);
+    setAdded(addedEntries);
+    writeLocalJson(FAVORITES_STORAGE_KEY, merged);
+    writeLocalJson(ADDED_STORAGE_KEY, addedEntries);
+    return merged;
+  }, [setAdded, setFavorites, setSyncWarning]);
 
-    if ((localPlans || []).length > 0 && remotePlans.length === 0) {
-      await supabase.from("member_plans").insert(
-        localPlans.map((plan) => ({
-          user_id: userId,
-          client_id: String(plan.id || `plan-${Date.now()}`),
-          title: plan.title || "",
-          city: plan.city || "",
-          date: plan.date || null,
-          place_ids: (plan.placeIds || []).map(String),
-          event_ids: (plan.eventIds || []).map(String),
-          stops: Array.isArray(plan.stops) ? plan.stops : [],
-          note: plan.note || "",
-        }))
-      );
-    }
-
-    const mergedFavorites = mergeFavoriteIds(remoteFavorites, localFavsNormalized);
-    setFavorites(mergedFavorites);
-    setAdded(
-      remoteAdded.length > 0
-        ? remoteAdded
-        : buildLocalAddedEntries(mergedFavorites)
-    );
-    setPlans(remotePlans.length > 0 ? remotePlans : localPlans || []);
-
-    writeLocalJson(FAVORITES_STORAGE_KEY, mergedFavorites);
-    writeLocalJson(ADDED_STORAGE_KEY, remoteAdded);
-    writeLocalJson(PLAN_STORAGE_KEY, remotePlans.length > 0 ? remotePlans : localPlans || []);
-  }, [setAdded, setFavorites, setPlans, setSyncWarning]);
-
-  const loadAtlasData = useCallback(async () => {
+  const loadAtlasData = useCallback(async (favoriteIds = []) => {
     setIsAtlasLoading(true);
     setAtlasLoadError("");
-
-    const [placesRes, { data: eventsData, error: eventsError }] = await Promise.all([
-      fetchPlacesForAtlas(),
-      supabase.from("events").select("*"),
-    ]);
-    const placesData = placesRes?.data || [];
-    const placesError = placesRes?.error || null;
-
-    if (placesError || eventsError) {
-      setAtlasLoadError("Could not load some live atlas data. Showing available signal.");
+    try {
+      const result = await fetchFavoriteItems(favoriteIds);
+      setPlaces(result.places);
+      setEvents(result.events);
+      if (result.error) setAtlasLoadError("Some saved items could not be loaded. Please try again.");
+    } catch {
+      setAtlasLoadError("Your saved items could not be loaded. Please try again.");
+    } finally {
+      setIsAtlasLoading(false);
     }
-
-    setPlaces(placesData);
-    setEvents(await mergeSeedEventsAsync(eventsData || []));
-    setIsAtlasLoading(false);
   }, [setAtlasLoadError, setEvents, setIsAtlasLoading, setPlaces]);
-
-  const loadCheckins = useCallback(async () => {
-    const localRows = readLocalJson(CHECKINS_STORAGE_KEY, []);
-    const localMapped = normalizeCheckins(localRows, mapCheckinRow);
-    if (localMapped.length > 0) {
-      setCheckins(localMapped);
-    }
-
-    if (!user?.id) {
-      setCheckins(localMapped);
-      return;
-    }
-
-    const { data, error } = await supabase
-      .from("qa_member_checkins")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("checked_in_at", { ascending: false })
-      .limit(300);
-
-    if (error) {
-      if (isMissingTableError(error)) {
-        setCheckinsWarning("Check-ins are not enabled yet. Run the latest Supabase SQL.");
-      } else {
-        setCheckinsWarning("Cloud check-ins unavailable. Showing local check-ins.");
-      }
-      setCheckins(localMapped);
-      return;
-    }
-
-    const mapped = normalizeCheckins(data, mapCheckinRow);
-    setCheckins(mapped);
-    writeLocalJson(CHECKINS_STORAGE_KEY, mapped);
-    setCheckinsWarning("");
-  }, [setCheckins, setCheckinsWarning, user]);
 
   const blocked = useMemo(() => {
     return buildBlockedLookup(blockedItems);
@@ -1042,7 +801,8 @@ function FavoritesPageContent() {
         localStorage.getItem("qa_name") ||
         "";
       const storedFavorites = readLocalJson(FAVORITES_STORAGE_KEY, []);
-      const storedPlans = readLocalJson(PLAN_STORAGE_KEY, []);
+      localStorage.removeItem("qa_trip_plans");
+      localStorage.removeItem("qa_member_checkins");
       const storedProfile = selectStoredProfile({
         memberProfile,
         fallbackProfile: getMemberProfile(),
@@ -1056,35 +816,23 @@ function FavoritesPageContent() {
           fallbackName,
         })
       );
+      let loadedFavoriteIds = storedFavorites;
       if (user?.id) {
-        await loadMemberCollections(user.id, storedFavorites, storedPlans);
+        loadedFavoriteIds = await loadMemberCollections(user.id, storedFavorites);
       } else {
         setFavorites((storedFavorites || []).map((item) => String(item)));
         setAdded(readLocalJson(ADDED_STORAGE_KEY, []));
-        setPlans(storedPlans);
       }
 
       setIsReady(true);
       queueMicrotask(async () => {
-        await Promise.all([loadAtlasData(), loadCheckins()]);
+        await loadAtlasData(loadedFavoriteIds);
       });
     });
     return () => {
       active = false;
     };
-  }, [authMemberName, isAuthLoading, isMember, loadAtlasData, loadCheckins, loadMemberCollections, memberProfile, router, setAdded, setFavorites, setIsReady, setMemberName, setPlans, setProfileForm, setSyncWarning, user?.id]);
-
-  useEffect(() => {
-    if (!isReady || !isMember) return;
-    writeLocalJson(PLAN_STORAGE_KEY, plans);
-  }, [isReady, isMember, plans]);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setNowTs(Date.now());
-    }, 60000);
-    return () => window.clearInterval(timer);
-  }, [setNowTs]);
+  }, [authMemberName, isAuthLoading, isMember, loadAtlasData, loadMemberCollections, memberProfile, router, setAdded, setFavorites, setIsReady, setMemberName, setProfileForm, setSyncWarning, user?.id]);
 
   useEffect(() => {
     if (!isReady || !isMember || !user?.id) return;
@@ -1566,6 +1314,11 @@ function FavoritesPageContent() {
     () => calendarEvents.filter((event) => calendarGoingByEventId?.[String(event.id || "")]).length,
     [calendarEvents, calendarGoingByEventId]
   );
+  useEffect(() => {
+    if (activeProfileTab !== "calendar") return;
+    const timer = window.setInterval(() => setNowTs(Date.now()), 60000);
+    return () => window.clearInterval(timer);
+  }, [activeProfileTab, setNowTs]);
   const todayDateKey = useMemo(() => {
     const referenceTs = Number(nowTs || 0);
     return new Date(referenceTs).toISOString().slice(0, 10);
@@ -1578,34 +1331,7 @@ function FavoritesPageContent() {
       }),
     [calendarEvents, todayDateKey]
   );
-  const upcomingCalendarEvents = useMemo(
-    () =>
-      calendarEvents.filter((event) => {
-        const eventDateKey = event.calendarDate.toISOString().slice(0, 10);
-        return eventDateKey > todayDateKey;
-      }),
-    [calendarEvents, todayDateKey]
-  );
-  const planCalendarEntries = useMemo(() => {
-    return (plans || [])
-      .map((plan) => {
-        const dateKey = getCalendarDateKey(plan?.date);
-        if (!dateKey) return null;
-        return {
-          id: `plan-${String(plan.id || dateKey)}`,
-          sourceId: String(plan.id || ""),
-          kind: "plan",
-          title: plan.title || "Saved trip plan",
-          city: plan.city || "",
-          dateKey,
-          time: "",
-          reminderMode: "off",
-          stopsCount: Array.isArray(plan.stops) ? plan.stops.length : 0,
-          raw: plan,
-        };
-      })
-      .filter(Boolean);
-  }, [plans]);
+
   const personalCalendarEntries = useMemo(() => {
     return (personalCalendarItems || [])
       .map((item) => ({
@@ -1636,12 +1362,12 @@ function FavoritesPageContent() {
       status: calendarGoingByEventId?.[String(event.id || "")] ? "going" : "saved",
       raw: event,
     }));
-    return [...eventEntries, ...planCalendarEntries, ...personalCalendarEntries].sort((a, b) => {
+    return [...eventEntries, ...personalCalendarEntries].sort((a, b) => {
       const dateCompare = String(a.dateKey || "").localeCompare(String(b.dateKey || ""));
       if (dateCompare !== 0) return dateCompare;
       return String(a.time || "99:99").localeCompare(String(b.time || "99:99"));
     });
-  }, [calendarEvents, calendarGoingByEventId, calendarReminderByEventId, personalCalendarEntries, planCalendarEntries]);
+  }, [calendarEvents, calendarGoingByEventId, calendarReminderByEventId, personalCalendarEntries]);
   const calendarEntriesByDate = useMemo(() => {
     const lookup = new Map();
     unifiedCalendarEntries.forEach((entry) => {
@@ -1660,10 +1386,7 @@ function FavoritesPageContent() {
     () => calendarEntriesByDate.get(selectedCalendarDateKey) || [],
     [calendarEntriesByDate, selectedCalendarDateKey]
   );
-  const reminderCalendarEntries = useMemo(
-    () => unifiedCalendarEntries.filter((entry) => String(entry.reminderMode || "off") !== "off"),
-    [unifiedCalendarEntries]
-  );
+
   const calendarAgendaGroups = useMemo(() => {
     const groups = new Map();
     unifiedCalendarEntries
@@ -1689,14 +1412,6 @@ function FavoritesPageContent() {
 
   const totalPlaces = savedPlaces.length;
   const totalEvents = savedEvents.length;
-  const cityCountryLookup = useMemo(() => {
-    return buildCityCountryLookup({
-      cityConfig,
-      places,
-      events,
-      normalizeCityKey,
-    });
-  }, [events, places]);
 
   const cityLabelLookup = useMemo(() => {
     return buildCityLabelLookup({
@@ -1714,62 +1429,7 @@ function FavoritesPageContent() {
   );
   const totalCities = allCities.length;
 
-  const checkinCountryOptions = useMemo(() => {
-    return computeCheckinCountryOptions({
-      cityCountryLookup,
-      residentCountry: memberProfile?.residentCountry || "",
-    });
-  }, [cityCountryLookup, memberProfile?.residentCountry]);
-
-  const checkinCityOptions = useMemo(() => {
-    return computeCheckinCityOptions({
-      cityCountryLookup,
-      cityLabelLookup,
-      selectedCountry: checkinForm.country || "",
-      formatCityLabel,
-    });
-  }, [checkinForm.country, cityCountryLookup, cityLabelLookup]);
-
-  useEffect(() => {
-    const nextCountry = pickDefaultCheckinCountry({
-      currentCountry: checkinForm.country,
-      residentCountry: memberProfile?.residentCountry,
-      homeCity: memberProfile?.homeCity,
-      cityCountryLookup,
-      normalizeCityKey,
-      checkinCountryOptions,
-    });
-    if (nextCountry === null) return;
-    setCheckinForm((current) => ({ ...current, country: String(nextCountry) }));
-  }, [checkinCountryOptions, checkinForm.country, cityCountryLookup, memberProfile?.homeCity, memberProfile?.residentCountry, setCheckinForm]);
-
-  useEffect(() => {
-    const nextCity = pickDefaultCheckinCity({
-      currentCity: checkinForm.city,
-      homeCity: memberProfile?.homeCity,
-      checkinCityOptions,
-      formatCityLabel,
-    });
-    if (nextCity === null) return;
-    setCheckinForm((current) => ({ ...current, city: String(nextCity) }));
-  }, [checkinCityOptions, checkinForm.city, memberProfile?.homeCity, setCheckinForm]);
-
-  useEffect(() => {
-    const normalizedCity = normalizeInvalidCheckinCity({
-      currentCity: checkinForm.city,
-      checkinCityOptions,
-    });
-    if (normalizedCity === null) return;
-    setCheckinForm((current) => ({
-      ...current,
-      city: normalizedCity,
-      sourceId: "",
-      label: "",
-      address: "",
-    }));
-  }, [checkinCityOptions, checkinForm.city, setCheckinForm]);
-
-  const { topVibeKey, topVibe } = useMemo(
+  const { topVibe } = useMemo(
     () => computeTopVibe({ savedPlaces, resolvePrimaryVibeKey, resolvePrimaryVibeLabel }),
     [savedPlaces]
   );
@@ -1777,357 +1437,6 @@ function FavoritesPageContent() {
     () => computeRecentSaves({ added, events, places }),
     [added, events, places]
   );
-  const thisWeekAdds = useMemo(() => computeThisWeekAdds(added), [added]);
-
-  const recentCheckins = useMemo(
-    () => computeRecentCheckins(checkins, 10),
-    [checkins]
-  );
-
-  const filteredRecentCheckins = useMemo(() => {
-    return filterRecentCheckins(recentCheckins, checkinViewFilter);
-  }, [checkinViewFilter, recentCheckins]);
-
-  const checkinCities = useMemo(
-    () => getCheckinCities(checkins),
-    [checkins]
-  );
-  const savedPlaceCities = useMemo(() => {
-    return new Set((savedPlaces || []).map((place) => normalizeCityKey(place?.city)).filter(Boolean)).size;
-  }, [savedPlaces]);
-
-  const selectedCheckinCityKey = useMemo(() => normalizeCityKey(checkinForm.city), [checkinForm.city]);
-
-  const selectedCityPlaces = useMemo(
-    () => getSelectedCityPlaces({ places, selectedCheckinCityKey, normalizeCityKey }),
-    [places, selectedCheckinCityKey]
-  );
-
-  const selectedCityEvents = useMemo(
-    () => getSelectedCityEvents({ events, selectedCheckinCityKey, normalizeCityKey }),
-    [events, selectedCheckinCityKey]
-  );
-
-  const savedPlaceMapMarkers = useMemo(() => {
-    return (savedPlaces || [])
-      .filter((place) => Number.isFinite(Number(place?.lat)) && Number.isFinite(Number(place?.lng)))
-      .map((place) => ({
-        id: `saved-${String(place.id || "")}`,
-        label: String(place.name || "Saved place"),
-        city: String(place.city || ""),
-        country: "",
-        checkedInAt: String(place.addedAt || place.updatedAt || ""),
-        markerLat: Number(place.lat),
-        markerLng: Number(place.lng),
-      }));
-  }, [savedPlaces]);
-
-  const selectedMapTrip = useMemo(
-    () => (plans || []).find((plan) => String(plan.id) === String(selectedTripMapId)) || plans?.[0] || null,
-    [plans, selectedTripMapId]
-  );
-
-  const tripMapMarkers = useMemo(() => {
-    if (!selectedMapTrip) return [];
-    return (selectedMapTrip.stops || []).flatMap((stop, index) => {
-      const source = stop.type === "event"
-        ? (events || []).find((item) => String(item.id) === String(stop.id))
-        : (places || []).find((item) => String(item.id) === String(stop.id));
-      const lat = Number(source?.lat ?? source?.latitude);
-      const lng = Number(source?.lng ?? source?.longitude ?? source?.lon);
-      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return [];
-      return [{
-        id: `trip-${selectedMapTrip.id}-${index}`,
-        sourceId: stop.id,
-        sourceType: stop.type,
-        label: stop.name || source?.name || "Trip stop",
-        city: stop.city || selectedMapTrip.city || "",
-        markerLat: lat,
-        markerLng: lng,
-        tripStopNumber: index + 1,
-        time: stop.time || null,
-      }];
-    });
-  }, [events, places, selectedMapTrip]);
-
-  const checkinMarkers = useMemo(
-    () => (
-      myMapView === "saved"
-        ? savedPlaceMapMarkers
-        : myMapView === "trips"
-          ? tripMapMarkers
-          : buildCheckinMarkers({
-            checkins: filteredRecentCheckins,
-            atlasPlaces: places,
-            atlasEvents: events,
-            savedPlaces,
-            savedEvents,
-          })
-    ),
-    [events, filteredRecentCheckins, myMapView, places, savedEvents, savedPlaceMapMarkers, savedPlaces, tripMapMarkers]
-  );
-
-  const followingCheckinMarkers = useMemo(
-    () => buildFollowingCheckinMarkers([]),
-    []
-  );
-
-  const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || "";
-
-  const interactiveCheckinPoints = useMemo(() => {
-    const mine = checkinMarkers.map((item) => ({
-      ...item,
-      markerId: `mine-${String(item.id)}`,
-      markerKind: myMapView === "saved" ? "saved" : myMapView === "trips" ? "trip" : "mine",
-    }));
-    const friends = followingCheckinMarkers.map((item) => ({
-      ...item,
-      markerId: `friend-${String(item.id)}`,
-      markerKind: "friend",
-    }));
-    return [...mine, ...friends];
-  }, [checkinMarkers, followingCheckinMarkers, myMapView]);
-
-  const selectedCheckin = useMemo(() => {
-    return getSelectedCheckin(checkinMarkers, selectedCheckinId);
-  }, [checkinMarkers, selectedCheckinId]);
-
-  const checkinMarkerById = useMemo(() => buildCheckinMarkerById(checkinMarkers), [checkinMarkers]);
-
-  const checkinMapCenter = useMemo(() => {
-    return resolveCheckinMapCenter({
-      checkinMarkers,
-      followingCheckinMarkers,
-      savedPlaces,
-      savedEvents,
-    });
-  }, [checkinMarkers, followingCheckinMarkers, savedEvents, savedPlaces]);
-
-  const staticMapUrl = useMemo(() => {
-    return buildStaticMapUrl({
-      checkinMapCenter,
-      checkinMarkers,
-      followingCheckinMarkers,
-      token: process.env.NEXT_PUBLIC_MAPBOX_TOKEN,
-    });
-  }, [checkinMapCenter, checkinMarkers, followingCheckinMarkers]);
-
-  const checkinMapEmbedUrl = useMemo(() => {
-    return buildCheckinMapEmbedUrl(checkinMapCenter);
-  }, [checkinMapCenter]);
-
-  const openStreetMapStaticUrl = useMemo(() => {
-    return buildOpenStreetMapStaticUrl(checkinMapCenter);
-  }, [checkinMapCenter]);
-
-  useEffect(() => {
-    setSelectedCheckinId(null);
-  }, [myMapView, setSelectedCheckinId]);
-
-  useEffect(() => {
-    const isMapTabActive = activeProfileTab === "map";
-    let isCancelled = false;
-    if (!isMapTabActive) {
-      if (checkinMapRef.current) {
-        checkinMapMarkersRef.current.forEach((marker) => marker.remove());
-        checkinMapMarkersRef.current = [];
-        checkinMapRef.current.remove();
-        checkinMapRef.current = null;
-      }
-      return;
-    }
-    let map = null;
-
-    (async () => {
-      try {
-        const mapboxgl = await loadMapboxGl();
-        if (isCancelled) return;
-        mapboxGlRef.current = mapboxgl;
-
-        const readiness = evaluateMapInitReadiness({
-          mapboxgl,
-          isMapboxStylesReady,
-          mapboxToken,
-          container: checkinMapContainerRef.current,
-          mapInstance: checkinMapRef.current,
-          requireWebGl: true,
-        });
-        if (!readiness.ready) {
-          if (shouldTriggerMapFallback(readiness.reason)) {
-            setCheckinMapLoadFailed(true);
-          }
-          return;
-        }
-
-        mapboxgl.accessToken = mapboxToken;
-        const center = checkinMapCenter
-          ? [Number(checkinMapCenter.lng), Number(checkinMapCenter.lat)]
-          : [11, 20];
-        const zoom = checkinMapCenter ? 4.2 : 2;
-        map = new mapboxgl.Map({
-          container: checkinMapContainerRef.current,
-          style: "mapbox://styles/mapbox/dark-v11",
-          center,
-          zoom,
-          projection: "mercator",
-          attributionControl: false,
-        });
-        map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "top-right");
-        map.on("load", () => {
-          if (isCancelled) return;
-          map.resize();
-          setCheckinMapReadyTick((tick) => tick + 1);
-        });
-        checkinMapRef.current = map;
-      } catch {
-        if (!isCancelled) {
-          setCheckinMapLoadFailed(true);
-        }
-      }
-    })();
-
-    return () => {
-      isCancelled = true;
-      checkinMapMarkersRef.current.forEach((marker) => marker.remove());
-      checkinMapMarkersRef.current = [];
-      if (map) {
-        map.remove();
-      }
-      checkinMapRef.current = null;
-    };
-  }, [
-    checkinMapCenter,
-    checkinMapContainerRef,
-    setCheckinMapLoadFailed,
-    checkinMapMarkersRef,
-    checkinMapRef,
-    activeProfileTab,
-    isMapboxStylesReady,
-    mapboxToken,
-  ]);
-
-  useEffect(() => {
-    const isMapTabActive = activeProfileTab === "map";
-    if (!isMapTabActive) return;
-    const map = checkinMapRef.current;
-    if (!map) return;
-    const raf = window.requestAnimationFrame(() => {
-      map.resize();
-    });
-    return () => window.cancelAnimationFrame(raf);
-  }, [activeProfileTab, checkinMapRef, myMapView]);
-
-  useEffect(() => {
-    const map = checkinMapRef.current;
-    const mapboxgl = mapboxGlRef.current;
-    if (!map || !mapboxgl) return;
-
-    checkinMapMarkersRef.current.forEach((marker) => marker.remove());
-    checkinMapMarkersRef.current = [];
-    const isMapStyleReady = map.isStyleLoaded();
-    if (isMapStyleReady && map.getLayer("qa-trip-route")) map.removeLayer("qa-trip-route");
-    if (isMapStyleReady && map.getSource("qa-trip-route")) map.removeSource("qa-trip-route");
-
-    if (!interactiveCheckinPoints.length) {
-      if (checkinMapCenter) {
-        map.flyTo({
-          center: [Number(checkinMapCenter.lng), Number(checkinMapCenter.lat)],
-          zoom: Math.max(map.getZoom(), 4.2),
-          essential: true,
-        });
-      }
-      return;
-    }
-
-    const bounds = new mapboxgl.LngLatBounds();
-    interactiveCheckinPoints.forEach((point) => {
-      const lat = Number(point.markerLat);
-      const lng = Number(point.markerLng);
-      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
-
-      const markerEl = document.createElement("button");
-      markerEl.type = "button";
-      markerEl.style.width = point.markerKind === "trip" ? "28px" : "14px";
-      markerEl.style.height = point.markerKind === "trip" ? "28px" : "14px";
-      markerEl.style.borderRadius = "9999px";
-      markerEl.style.border = "2px solid rgba(255,255,255,0.85)";
-      markerEl.style.background =
-        point.markerKind === "trip"
-          ? "#f5a9c6"
-          : point.markerKind === "saved"
-          ? "#34d399"
-          : point.markerKind === "friend"
-            ? "#fbbf24"
-            : "#f472b6";
-      markerEl.style.boxShadow =
-        point.markerKind === "saved"
-          ? "0 0 0 2px rgba(0,0,0,0.42), 0 0 18px rgba(52,211,153,0.42)"
-          : "0 0 0 2px rgba(0,0,0,0.42), 0 0 18px rgba(244,114,182,0.36)";
-      markerEl.style.cursor = "pointer";
-      if (point.markerKind === "trip") {
-        markerEl.textContent = String(point.tripStopNumber || "");
-        markerEl.style.color = "#24131d";
-        markerEl.style.fontSize = "11px";
-        markerEl.style.fontWeight = "800";
-      }
-      markerEl.style.transform = String(selectedCheckinId) === String(point.id) ? "scale(1.2)" : "scale(1)";
-      markerEl.title = String(point.label || point.ownerName || "Check-in");
-      markerEl.addEventListener("click", () => {
-        if (["mine", "saved", "trip"].includes(point.markerKind)) {
-          setSelectedCheckinId(String(point.id || ""));
-        }
-        map.flyTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 12), essential: true });
-      });
-
-      const marker = new mapboxgl.Marker({ element: markerEl, anchor: "center" })
-        .setLngLat([lng, lat])
-        .addTo(map);
-      checkinMapMarkersRef.current.push(marker);
-      bounds.extend([lng, lat]);
-    });
-
-    const tripCoordinates = interactiveCheckinPoints
-      .filter((point) => point.markerKind === "trip")
-      .sort((a, b) => Number(a.tripStopNumber) - Number(b.tripStopNumber))
-      .map((point) => [Number(point.markerLng), Number(point.markerLat)])
-      .filter(([lng, lat]) => Number.isFinite(lng) && Number.isFinite(lat));
-    if (isMapStyleReady && tripCoordinates.length > 1 && !map.getSource("qa-trip-route")) {
-      map.addSource("qa-trip-route", {
-        type: "geojson",
-        data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: tripCoordinates } },
-      });
-      map.addLayer({
-        id: "qa-trip-route",
-        type: "line",
-        source: "qa-trip-route",
-        layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": "#f5a9c6", "line-width": 3, "line-opacity": 0.72, "line-dasharray": [1.5, 1.2] },
-      });
-    }
-
-    if (!bounds.isEmpty()) {
-      if (selectedCheckinId) {
-        const selected = interactiveCheckinPoints.find((item) => String(item.id) === String(selectedCheckinId));
-        if (selected && Number.isFinite(Number(selected.markerLat)) && Number.isFinite(Number(selected.markerLng))) {
-          map.flyTo({
-            center: [Number(selected.markerLng), Number(selected.markerLat)],
-            zoom: Math.max(map.getZoom(), 12),
-            essential: true,
-          });
-          return;
-        }
-      }
-      map.fitBounds(bounds, { padding: 44, maxZoom: 11, duration: 650 });
-    }
-  }, [checkinMapCenter, checkinMapMarkersRef, checkinMapRef, interactiveCheckinPoints, selectedCheckinId, setSelectedCheckinId, checkinMapReadyTick]);
-
-  useEffect(() => {
-    setCheckinMapLoadFailed(false);
-  }, [setCheckinMapLoadFailed, staticMapUrl]);
-
-  useEffect(() => {
-    setCheckinStaticFallbackFailed(false);
-  }, [openStreetMapStaticUrl, setCheckinStaticFallbackFailed]);
 
   const followingIdSet = useMemo(
     () => new Set((followingUserIds || []).map((id) => String(id))),
@@ -2141,31 +1450,6 @@ function FavoritesPageContent() {
       networkMembers,
     });
   }, [activeProfileTab, followingFeedRows, followingUserIds, networkMembers]);
-  const momentumMilestones = useMemo(() => {
-    return computeMomentumMilestones({
-      checkins,
-      totalPlaces,
-      normalizeCityKey,
-    });
-  }, [checkins, totalPlaces]);
-
-  const saveProfile = async (event) => {
-    event.preventDefault();
-    const sanitizedExtras = sanitizeProfileExtras(profileExtras);
-    const result = await updateMemberProfile({
-      ...profileForm,
-      ...sanitizedExtras,
-    });
-    setProfileExtras(sanitizedExtras);
-    writeLocalJson(FAVORITES_PROFILE_EXTRAS_STORAGE_KEY, sanitizedExtras);
-    setMemberName(profileForm.displayName || authMemberName || "Explorer");
-    if (result?.ok) {
-      showToast("Profile updated.", { tone: "ok", duration: 2200 });
-    } else {
-      showToast("Profile saved locally. Cloud sync unavailable.", { tone: "info", duration: 2400 });
-    }
-    setIsEditingProfile(false);
-  };
 
   const saveAboutProfile = async (event) => {
     event.preventDefault();
@@ -2400,7 +1684,6 @@ function FavoritesPageContent() {
     });
   };
 
-  const hasProfileChanges = hasProfileFormChanges(profileForm, memberProfile || {});
   const greeting = resolveGreetingByHour();
   const displayName = resolveMemberDisplayName(memberName);
   const viewedDisplayName = String(viewedProfile?.displayName || viewedMemberNameParam || "Member").trim() || "Member";
@@ -2525,14 +1808,13 @@ function FavoritesPageContent() {
     const ensure = (city) => {
       const key = String(city || "").trim();
       if (!key) return null;
-      if (!byCity.has(key)) byCity.set(key, { city: key, saved: 0, visited: 0, trips: 0 });
+      if (!byCity.has(key)) byCity.set(key, { city: key, saved: 0 });
       return byCity.get(key);
     };
     savedPlaces.forEach((place) => { const item = ensure(place.city); if (item) item.saved += 1; });
-    checkins.forEach((checkin) => { const item = ensure(checkin.city); if (item) item.visited += 1; });
-    plans.forEach((plan) => { const item = ensure(plan.city); if (item) item.trips += 1; });
-    return [...byCity.values()].sort((a, b) => (b.saved + b.visited + b.trips) - (a.saved + a.visited + a.trips)).slice(0, 3);
-  }, [checkins, plans, savedPlaces]);
+
+    return [...byCity.values()].sort((a, b) => b.saved - a.saved).slice(0, 3);
+  }, [savedPlaces]);
   const shouldRenderAvatarImage = Boolean(effectiveAvatarUrl) && !profileAvatarLoadFailed;
   const profileTabs = useMemo(
     () =>
@@ -2540,8 +1822,8 @@ function FavoritesPageContent() {
         ? [{ id: "about", label: t("favorites.profileHome", "Profile Home") }]
         : [
             { id: "about", label: t("favorites.profile", "Profile") },
-            { id: "map", label: t("favorites.myMap", "My map") },
-            { id: "trips", label: t("favorites.planTrip", "Plan a trip") },
+
+            { id: "saved", label: t("favorites.saved", "Saved") },
             { id: "calendar", label: t("favorites.myCalendar", "My Calendar") },
           ],
     [isReadOnlyPublicProfileView, t]
@@ -2554,51 +1836,12 @@ function FavoritesPageContent() {
       setActiveProfileTab(firstTabId);
     });
   }, [profileTabs]);
-  const plannerCities = useMemo(() => {
-    const configCities = Object.values(cityConfig).map((item) => item.title?.replace("Queer ", "")).filter(Boolean);
-    return computePlannerCities({ configCities, places, events });
-  }, [events, places]);
-  const isGoOutTonightIntent = activeFavoritesIntent === "go_out_tonight";
-  const isPlanTripIntent = activeFavoritesIntent === "plan_a_trip";
-  const isProfileAboutTab = activeProfileTab === "about";
-  const isProfileActivityTab = false;
-  const isProfileMapTab = activeProfileTab === "map";
-  const isProfileTripsTab = activeProfileTab === "trips";
-  const isProfileCalendarTab = activeProfileTab === "calendar";
-  const isCompactCheckinSection = showSecondaryPanels && !isGoOutTonightIntent;
-  const isCompactTripSection = showSecondaryPanels && !isPlanTripIntent;
-  const showCheckinSection = isProfileMapTab;
-  const showTripSection = isProfileTripsTab;
-  const showCalendarSection = isProfileCalendarTab;
-  const primaryIntentCtaLabel = isGoOutTonightIntent
-    ? "Start check-in now"
-    : "Open trip planner";
 
-  const openIntentView = useCallback(
-    (nextIntent) => {
-      const nextTab =
-        nextIntent === "plan_a_trip"
-          ? "trips"
-          : "map";
-      setActiveProfileTab(nextTab);
-      if (nextIntent === "plan_a_trip") {
-        setTripWorkspaceMode("home");
-      }
-      if (nextIntent === "go_out_tonight") {
-        setMyMapView("checkins");
-      }
-      setActiveFavoritesIntent(nextIntent);
-      setShowSecondaryPanels(false);
-      const targetRef =
-        nextIntent === "go_out_tonight"
-          ? tonightSectionRef
-          : tripSectionRef;
-      window.setTimeout(() => {
-        targetRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 20);
-    },
-    []
-  );
+  const isProfileAboutTab = activeProfileTab === "about";
+
+  const isProfileCalendarTab = activeProfileTab === "calendar";
+
+  const showCalendarSection = isProfileCalendarTab;
 
   const openMemberProfileFromFriend = useCallback((friend) => {
     const friendUserId = String(friend?.userId || friend?.user_id || "").trim();
@@ -2622,18 +1865,6 @@ function FavoritesPageContent() {
       favoritesControlsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 40);
   }, [router]);
-
-  const focusSavedPlaceOnMap = useCallback((place) => {
-    if (!place) return;
-    const markerId = `saved-${String(place.id || "")}`;
-    setSelectedCheckinId(markerId);
-    const lat = Number(place.lat);
-    const lng = Number(place.lng);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
-    const map = checkinMapRef.current;
-    if (!map) return;
-    map.flyTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 12), essential: true });
-  }, [checkinMapRef, setSelectedCheckinId]);
 
   useEffect(() => {
     writeLocalJson(FAVORITES_CALENDAR_REMINDER_STORAGE_KEY, calendarReminderByEventId || {});
@@ -2695,48 +1926,6 @@ function FavoritesPageContent() {
     }
 
     showActionFeedback(showToast, "favoriteRemoved", { label });
-  };
-
-  const addFavoriteFromNetwork = async (favoriteId, label = "Item") => {
-    const nextState = addFavoriteLocalState({
-      favorites,
-      added,
-      favoriteId,
-      nowIso: new Date().toISOString(),
-    });
-    if (!nextState.isValid) return;
-    const normalized = String(favoriteId || "");
-    if (nextState.alreadySaved) {
-      showActionFeedback(showToast, "favoriteAlreadySaved", { label });
-      return;
-    }
-
-    setFavorites(nextState.favorites);
-    writeLocalJson(FAVORITES_STORAGE_KEY, nextState.favorites);
-    setAdded(nextState.added);
-    writeLocalJson(ADDED_STORAGE_KEY, nextState.added);
-
-    if (user?.id) {
-      const { error } = await supabase
-        .from("member_favorites")
-        .insert([
-          {
-            user_id: user.id,
-            favorite_id: normalized,
-          },
-        ]);
-
-      if (error) {
-        setSyncWarning("Saved locally. Cloud sync unavailable.");
-      }
-    }
-
-    showActionFeedback(showToast, "favoriteSaved", { label });
-    trackKpiEvent("favorite_saved", {
-      targetType: normalized.startsWith("event-") ? "event" : "place",
-      targetId: normalized,
-      memberKey: String(user?.email || memberName || "").trim().toLowerCase(),
-    });
   };
 
   const setCalendarReminderMode = useCallback((eventId, mode) => {
@@ -2816,18 +2005,9 @@ function FavoritesPageContent() {
   }, [calendarGoingByEventId, showToast]);
 
   const openCalendarEntryOnMap = useCallback((entry) => {
-    if (!entry?.city) {
-      showToast("This plan does not have a map location yet.", { tone: "info", duration: 1900 });
-      return;
-    }
-    if (entry.kind === "event") {
-      router.push(citySelectionPath(entry.city, { eventId: entry.sourceId }));
-      return;
-    }
-    setMyMapView("saved");
-    setActiveProfileTab("map");
-    showToast("Opened My Map for this city.", { tone: "info", duration: 1500 });
-  }, [router, showToast]);
+    if (!entry?.city) return;
+    router.push(entry.kind === "event" ? citySelectionPath(entry.city, { eventId: entry.sourceId }) : cityPath(entry.city));
+  }, [router]);
 
   const openCalendarDirections = useCallback((entry) => {
     const raw = entry?.raw || {};
@@ -2884,42 +2064,6 @@ function FavoritesPageContent() {
       showToast("Push reminders could not be enabled yet.", { tone: "warn", duration: 2200 });
     }
   }, [showToast, user]);
-
-  const addCalendarEventToTrip = useCallback(async (entry) => {
-    if (!entry || entry.kind !== "event") return;
-    const matchingPlan = (plans || []).find((plan) => normalizeCityKey(plan?.city) === normalizeCityKey(entry.city));
-    if (!matchingPlan) {
-      setActiveProfileTab("trips");
-      setTripWorkspaceMode("builder");
-      showToast(`Create a ${formatCityLabel(entry.city || "city")} trip first, then add this event.`, { tone: "info", duration: 2400 });
-      window.setTimeout(() => tripSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
-      return;
-    }
-    const eventId = String(entry.sourceId || "");
-    if ((matchingPlan.eventIds || []).map(String).includes(eventId)) {
-      setActiveProfileTab("trips");
-      setTripWorkspaceMode("home");
-      setExpandedPlanId(matchingPlan.id);
-      showToast("This event is already in your trip.", { tone: "info", duration: 1700 });
-      return;
-    }
-    const nextEventIds = [...(matchingPlan.eventIds || []), eventId];
-    const nextStops = [...(matchingPlan.stops || []), {
-      type: "event",
-      id: eventId,
-      name: entry.title,
-      city: entry.city,
-      time: entry.time || null,
-      dayLabel: entry.dateKey,
-    }];
-    setPlans((current) => current.map((plan) => String(plan.id) === String(matchingPlan.id) ? { ...plan, eventIds: nextEventIds, stops: nextStops } : plan));
-    if (user?.id) {
-      const { error } = await supabase.from("member_plans").update({ event_ids: nextEventIds, stops: nextStops }).eq("user_id", user.id).eq("client_id", String(matchingPlan.id));
-      if (error) setSyncWarning("Event added locally. Cloud sync unavailable.");
-    }
-    setCalendarGoingByEventId((current) => ({ ...(current || {}), [eventId]: true }));
-    showToast(`Added to ${matchingPlan.title || "your trip"}.`, { tone: "ok", duration: 1900 });
-  }, [plans, setExpandedPlanId, setPlans, setSyncWarning, showToast, user]);
 
   const moveCalendarMonth = useCallback((offset) => {
     setCalendarMonthKey((current) => {
@@ -2990,303 +2134,6 @@ function FavoritesPageContent() {
       duration: 1400,
     });
   }, [showToast]);
-
-  const resolveCheckinPlaceDbId = useCallback(async (entry) => {
-    const directPlaceId = resolveDirectPlaceDbId(entry?.placeId);
-    if (directPlaceId) return directPlaceId;
-
-    const cityValue = String(entry?.city || "").trim();
-    const labelValue = String(entry?.label || "").trim();
-    if (!cityValue || !labelValue) return null;
-
-    const lookup = await supabase
-      .from("places")
-      .select("id, city, name")
-      .ilike("name", labelValue)
-      .limit(20);
-
-    return resolvePlaceDbIdFromLookupRows({
-      rows: Array.isArray(lookup?.data) ? lookup.data : [],
-      city: cityValue,
-    });
-  }, []);
-
-  const submitCheckinVibe = useCallback(async (signalKey) => {
-    if (!pendingCheckinVibe?.placeDbId) return;
-    if (!user?.id) {
-      showToast("Join as member to share live vibe.", { tone: "info", duration: 2200 });
-      return;
-    }
-
-    const now = Date.now();
-    if (now < Number(checkinVibeCooldownUntil || 0)) {
-      const secondsLeft = Math.ceil((Number(checkinVibeCooldownUntil) - now) / 1000);
-      showToast(`Hold for ${secondsLeft}s before sending another vibe tap.`, {
-        tone: "info",
-        duration: 1800,
-      });
-      return;
-    }
-
-    setIsSubmittingCheckinVibe(true);
-    try {
-      const nowIso = new Date().toISOString();
-      const { error } = await supabase
-        .from("qa_place_vibe_signals")
-        .upsert(
-          [{
-            place_id: pendingCheckinVibe.placeDbId,
-            user_id: user.id,
-            signal_key: signalKey,
-            created_at: nowIso,
-          }],
-          { onConflict: "place_id,user_id" }
-        );
-
-      if (error) {
-        if (isMissingLiveVibeTableError(error)) {
-          showToast("Live vibe table missing. Run the latest Supabase SQL.", {
-            tone: "warn",
-            duration: 2600,
-          });
-          return;
-        }
-        showToast("Could not save live vibe right now.", { tone: "warn", duration: 2200 });
-        return;
-      }
-
-      setCheckinVibeCooldownUntil(Date.now() + CHECKIN_VIBE_COOLDOWN_MS);
-      showToast("Live vibe shared.", { tone: "ok", duration: 1600 });
-      setPendingCheckinVibe(null);
-      setIsCheckinComposerOpen(false);
-    } finally {
-      setIsSubmittingCheckinVibe(false);
-    }
-  }, [checkinVibeCooldownUntil, pendingCheckinVibe, setCheckinVibeCooldownUntil, setIsSubmittingCheckinVibe, setPendingCheckinVibe, showToast, user?.id]);
-
-  const submitCheckin = async (payload) => {
-    const editingId = String(payload?.id || "").trim();
-    const isEditing = Boolean(editingId);
-    const countryValue = String(payload?.country || "").trim();
-    const cityValue = String(payload?.city || "").trim();
-    const labelValue = String(payload?.label || "").trim();
-    const addressValue = String(payload?.address || "").trim();
-    if (!cityValue || !labelValue) {
-      showToast("City and venue/event are required for check-in.", { tone: "warn", duration: 2400 });
-      return;
-    }
-
-    const modeValue = String(payload?.mode || "trip");
-    const privacyValue = normalizeCheckinPrivacy(payload?.privacy);
-    const latValue = Number(payload?.lat);
-    const lngValue = Number(payload?.lng);
-    let resolvedCoords =
-      Number.isFinite(latValue) && Number.isFinite(lngValue)
-        ? { lat: latValue, lng: lngValue }
-        : null;
-
-    if (!resolvedCoords) {
-      const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || "";
-      resolvedCoords = await geocodeCheckinFromCityAndLabel({
-        city: cityValue,
-        country: countryValue,
-        label: labelValue,
-        address: addressValue,
-        token,
-      });
-    }
-
-    const nextCheckin = buildNextCheckin({
-      payload,
-      resolvedCoords,
-      isEditing,
-      editingId,
-    });
-
-    setIsSavingCheckin(true);
-    try {
-      let savedRow = nextCheckin;
-      if (user?.id) {
-        const writePayload = {
-          user_id: user.id,
-          mode: modeValue,
-          privacy: privacyValue,
-          country: countryValue || null,
-          city: cityValue,
-          label: labelValue,
-          address: addressValue || null,
-          note: nextCheckin.note || null,
-          place_id: nextCheckin.placeId || null,
-          event_id: nextCheckin.eventId || null,
-          lat: nextCheckin.lat,
-          lng: nextCheckin.lng,
-          checked_in_at: nextCheckin.checkedInAt,
-        };
-        const query = isEditing
-          ? supabase
-              .from("qa_member_checkins")
-              .update(writePayload)
-              .eq("id", editingId)
-              .eq("user_id", user.id)
-              .select("*")
-              .single()
-          : supabase
-              .from("qa_member_checkins")
-              .insert([writePayload])
-              .select("*")
-              .single();
-
-        const { data, error } = await query;
-
-        if (error) {
-          if (isMissingTableError(error)) {
-            setCheckinsWarning("Check-ins are not enabled yet. Run the latest Supabase SQL.");
-            showToast("Saved locally. Enable check-ins SQL for cloud sync.", { tone: "info", duration: 2800 });
-          } else {
-            setCheckinsWarning("Cloud check-in unavailable. Saved locally.");
-            showToast("Saved locally. Cloud check-in unavailable.", { tone: "info", duration: 2600 });
-          }
-        } else if (data) {
-          savedRow = mapCheckinRow(data);
-          setCheckinsWarning("");
-        }
-      } else {
-        showToast("Saved locally. Join as member to sync check-ins across devices.", { tone: "info", duration: 2800 });
-      }
-
-      setCheckins((current) => {
-        const merged = mergeSavedCheckinIntoList({
-          current,
-          savedRow,
-          isEditing,
-          limit: 300,
-        });
-        writeLocalJson(CHECKINS_STORAGE_KEY, merged);
-        return merged;
-      });
-
-      trackKpiEvent("checkin_saved", {
-        city: cityValue,
-        targetType: "checkin",
-        targetId: String(savedRow.id || ""),
-        memberKey: String(user?.email || memberName || "").trim().toLowerCase(),
-      });
-      showActionFeedback(showToast, isEditing ? "checkinUpdated" : "checkinSaved");
-      setSelectedCheckinId(String(savedRow.id || ""));
-      if (isEditing) {
-        setEditingCheckinId("");
-        setPendingCheckinVibe(null);
-        setIsCheckinComposerOpen(false);
-      } else if (user?.id) {
-        try {
-          const placeDbId = await resolveCheckinPlaceDbId(savedRow);
-          if (placeDbId) {
-            setPendingCheckinVibe({
-              placeDbId,
-              label: String(savedRow.label || ""),
-              city: String(savedRow.city || ""),
-            });
-          } else {
-            setPendingCheckinVibe(null);
-            setIsCheckinComposerOpen(false);
-          }
-        } catch {
-          setPendingCheckinVibe(null);
-          setIsCheckinComposerOpen(false);
-        }
-      } else {
-        setIsCheckinComposerOpen(false);
-      }
-    } finally {
-      setIsSavingCheckin(false);
-    }
-  };
-
-  const startEditCheckin = (entry) => {
-    if (!entry?.id) return;
-    setEditingCheckinId(String(entry.id));
-    setSelectedCheckinId(String(entry.id));
-    setIsCheckinComposerOpen(true);
-    setCheckinForm((current) => ({
-      ...current,
-      ...buildEditCheckinFormPatch({
-        entry,
-        currentCountry: current.country,
-        cityCountryLookup,
-        normalizeCityKey,
-        formatCityLabel,
-      }),
-    }));
-  };
-
-  const cancelEditCheckin = () => {
-    setEditingCheckinId("");
-    setIsCheckinComposerOpen(false);
-  };
-
-  const deleteCheckin = async (entry) => {
-    const id = String(entry?.id || "");
-    if (!id) return;
-
-    if (user?.id && !id.startsWith("local-")) {
-      const { error } = await supabase
-        .from("qa_member_checkins")
-        .delete()
-        .eq("id", id)
-        .eq("user_id", user.id);
-      if (error) {
-        showToast("Could not delete check-in in cloud. Try again.", { tone: "warn", duration: 2500 });
-        return;
-      }
-    }
-
-    setCheckins((current) => {
-      const next = current.filter((item) => String(item.id) !== id);
-      writeLocalJson(CHECKINS_STORAGE_KEY, next);
-      return next;
-    });
-    if (editingCheckinId === id) {
-      setEditingCheckinId("");
-    }
-    if (selectedCheckinId === id) {
-      setSelectedCheckinId("");
-    }
-    showActionFeedback(showToast, "checkinDeleted");
-  };
-
-  const focusCheckinOnMap = useCallback(
-    (entry) => {
-      if (!entry?.id) return;
-      setSelectedCheckinId(String(entry.id));
-
-      const map = checkinMapRef.current;
-      const target = resolveCheckinFocusCoordinates(entry, checkinMarkerById);
-      if (map && target) {
-        map.flyTo({
-          center: [target.lng, target.lat],
-          zoom: Math.max(map.getZoom(), 12.5),
-          essential: true,
-        });
-      }
-
-      const isMobile = typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches;
-      if (isMobile) {
-        checkinMapCardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    },
-    [checkinMapCardRef, checkinMapRef, checkinMarkerById, setSelectedCheckinId]
-  );
-
-  const quickCheckinFromItem = async (item, itemType = "place") => {
-    const payload = buildQuickCheckinPayload({
-      item,
-      itemType,
-      cityCountryLookup,
-      normalizeCityKey,
-    });
-    if (!payload) return;
-    await submitCheckin(payload);
-  };
 
   const toggleFollowMember = async (targetUserId) => {
     const normalizedTarget = String(targetUserId || "");
@@ -3367,286 +2214,12 @@ function FavoritesPageContent() {
     showToast("Report sent. Thanks for keeping the atlas safe.", { tone: "info", duration: 2400 });
   };
 
-  const removePlan = async (planId) => {
-    setPlans((current) => removePlanLocalState({ plans: current, planId }).plans);
-    setExpandedPlanId((current) => removePlanLocalState({ expandedPlanId: current, planId }).expandedPlanId);
-
-    if (user?.id) {
-      const { error } = await supabase
-        .from("member_plans")
-        .delete()
-        .eq("user_id", user.id)
-        .eq("client_id", String(planId));
-
-      if (error) {
-        setSyncWarning("Plan removed locally. Cloud sync unavailable.");
-      }
-    }
-  };
-
-  const updatePlan = async (planId, patch) => {
-    const safeStops = Array.isArray(patch?.stops) ? patch.stops : [];
-    const nextPlaceIds = [...new Set(safeStops.filter((stop) => stop.type === "place").map((stop) => String(stop.id)))];
-    const nextEventIds = [...new Set(safeStops.filter((stop) => stop.type === "event").map((stop) => String(stop.id)))];
-    const safePatch = {
-      title: String(patch?.title || "").trim() || "Untitled trip",
-      date: String(patch?.date || "").trim() || null,
-      note: String(patch?.note || "").trim(),
-      stops: safeStops,
-      placeIds: nextPlaceIds,
-      eventIds: nextEventIds,
-    };
-
-    setPlans((current) =>
-      current.map((plan) =>
-        String(plan.id) === String(planId) ? { ...plan, ...safePatch } : plan
-      )
-    );
-
-    if (user?.id) {
-      const { error } = await supabase
-        .from("member_plans")
-        .update({
-          title: safePatch.title,
-          date: safePatch.date,
-          note: safePatch.note,
-          stops: safePatch.stops,
-          place_ids: nextPlaceIds,
-          event_ids: nextEventIds,
-        })
-        .eq("user_id", user.id)
-        .eq("client_id", String(planId));
-
-      if (error) {
-        setSyncWarning("Trip updated locally. Cloud sync unavailable.");
-        return true;
-      }
-    }
-
-    if (patch?.feedback !== false) {
-      showToast("Trip updated.", { tone: "ok", duration: 1600 });
-    }
-    return true;
-  };
-
-  const addItemToPlan = async (plan, item, itemType) => {
-    const normalizedType = itemType === "event" ? "event" : "place";
-    const itemId = String(item?.id || "");
-    if (!plan || !itemId) return;
-    const alreadyAdded = (plan.stops || []).some(
-      (stop) => stop.type === normalizedType && String(stop.id) === itemId
-    );
-    if (alreadyAdded) {
-      setPendingTripItem(null);
-      setActiveProfileTab("trips");
-      setTripWorkspaceMode("home");
-      setExpandedPlanId(plan.id);
-      showToast("Already in this trip.", { tone: "info", duration: 1700 });
-      return;
-    }
-
-    const nextStop = {
-      type: normalizedType,
-      id: itemId,
-      name: String(item?.name || "Saved stop"),
-      city: String(item?.city || plan.city || ""),
-      time: String(item?.time || "").trim() || null,
-      dayLabel: normalizedType === "event" ? String(item?.date || "").slice(0, 10) || null : null,
-    };
-    await updatePlan(plan.id, {
-      ...plan,
-      stops: [...(plan.stops || []), nextStop],
-      feedback: false,
-    });
-    setPendingTripItem(null);
-    showToast(`Added to ${plan.title || "your trip"}.`, { tone: "ok", duration: 1800 });
-  };
-
-  const addSavedItemToTrip = (item, itemType = "place") => {
-    const matchingPlans = (plans || []).filter(
-      (plan) => normalizeCityKey(plan?.city) === normalizeCityKey(item?.city)
-    );
-    if (matchingPlans.length === 0) {
-      setActiveProfileTab("trips");
-      setTripWorkspaceMode("builder");
-      showToast(`Create a ${formatCityLabel(item?.city || "city")} trip first.`, { tone: "info", duration: 2200 });
-      window.setTimeout(() => tripSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
-      return;
-    }
-    if (matchingPlans.length === 1) {
-      addItemToPlan(matchingPlans[0], item, itemType);
-      return;
-    }
-    setPendingTripItem({ item, itemType, matchingPlans });
-  };
-
-  useEffect(() => {
-    if (typeof window === "undefined" || isAtlasLoading) return;
-    const params = new URLSearchParams(window.location.search);
-    const itemType = params.get("trip_add_type") === "event" ? "event" : "place";
-    const itemId = String(params.get("trip_add_id") || "").trim();
-    if (!itemId) return;
-    const requestKey = `${itemType}-${itemId}`;
-    if (handledTripAddRef.current === requestKey) return;
-    const source = itemType === "event"
-      ? (events || []).find((item) => String(item.id) === itemId)
-      : (places || []).find((item) => String(item.id) === itemId);
-    if (!source) return;
-    handledTripAddRef.current = requestKey;
-    queueMicrotask(() => addSavedItemToTrip(source, itemType));
-    params.delete("trip_add_type");
-    params.delete("trip_add_id");
-    params.delete("trip_add_city");
-    const nextSearch = params.toString();
-    window.history.replaceState({}, "", `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}`);
-    // addSavedItemToTrip intentionally runs once for the URL handoff.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [events, isAtlasLoading, places, plans]);
-
-  const openPlannerStopOnMap = (stop) => {
-    if (!stop?.city || !stop?.id) return;
-    if (stop.itemType === "event") {
-      router.push(citySelectionPath(stop.city, { eventId: stop.id }));
-      return;
-    }
-    router.push(citySelectionPath(stop.city, { placeId: stop.id }));
-  };
-
-  const saveV2Plan = async (payload) => {
-    const cityName = String(payload?.city || "").trim();
-    const itineraryDays = Array.isArray(payload?.itinerary) ? payload.itinerary : [];
-    if (!cityName || itineraryDays.length === 0) return false;
-
-    const flatStops = itineraryDays
-      .flatMap((day) =>
-        (day?.stops || []).map((stop) => ({
-          type: stop.itemType === "event" ? "event" : "place",
-          id: stop.id,
-          name: stop.name,
-          city: stop.city || cityName,
-          time: stop.time || null,
-          slotLabel: stop.slotLabel || null,
-          dayLabel: day.dayLabel || null,
-          reason: stop.reason || null,
-          trustScore: Number.isFinite(Number(stop.trustScore)) ? Number(stop.trustScore) : null,
-          trustReason: String(stop.trustReason || "").trim() || null,
-        }))
-      )
-      .filter((stop) => stop?.id);
-
-    if (flatStops.length === 0) {
-      showToast("No stops to save yet. Build itinerary first.", { tone: "warn", duration: 2200 });
-      return false;
-    }
-
-    const uniquePlaceIds = [...new Set(flatStops.filter((s) => s.type === "place").map((s) => String(s.id)))];
-    const uniqueEventIds = [...new Set(flatStops.filter((s) => s.type === "event").map((s) => String(s.id)))];
-
-    const selectedVibeTags = normalizeVibeTags(
-      Array.isArray(payload?.vibeTags) && payload.vibeTags.length > 0
-        ? payload.vibeTags
-        : [payload?.vibe || "mixed"],
-      { max: 3 }
-    );
-    const vibeLabel = selectedVibeTags.length > 0
-      ? selectedVibeTags.map((tag) => formatVibeTagLabel(tag) || tag).join(" + ")
-      : "Mixed";
-    const title = `${cityName} - ${String(payload?.horizon || "trip").replaceAll("_", " ")} - ${vibeLabel}`;
-    const note = `V2 plan - variant: ${payload?.variant || "custom"} - vibes: ${selectedVibeTags.join(", ") || "mixed"} - budget: ${payload?.budget || "balanced"} - energy: ${payload?.energy || 70} - solo-safe: ${payload?.soloSafe ? "on" : "off"}`;
-
-    const draftPlan = {
-      id: `plan-v2-${Date.now()}`,
-      title: String(payload?.planTitle || "").trim() || title,
-      city: cityName,
-      date: String(payload?.planDate || "").trim() || null,
-      placeIds: uniquePlaceIds,
-      eventIds: uniqueEventIds,
-      stops: flatStops,
-      note: String(payload?.note || "").trim() || note,
-      createdAt: new Date().toISOString(),
-    };
-
-    let savedPlan = draftPlan;
-    if (user?.id) {
-      const { data, error } = await supabase
-        .from("member_plans")
-        .insert([{
-          user_id: user.id,
-          client_id: draftPlan.id,
-          title: draftPlan.title,
-          city: draftPlan.city,
-          date: draftPlan.date,
-          place_ids: draftPlan.placeIds,
-          event_ids: draftPlan.eventIds,
-          stops: draftPlan.stops,
-          note: draftPlan.note,
-        }])
-        .select("*")
-        .single();
-
-      if (error || !data) {
-        setSyncWarning("Plan saved locally. Cloud sync unavailable.");
-      } else {
-        savedPlan = mapPlanRow(data);
-      }
-    }
-
-    setPlans((current) => [savedPlan, ...current]);
-    setExpandedPlanId(savedPlan.id);
-    setTripWorkspaceMode("home");
-    trackKpiEvent("plan_saved", {
-      city: cityName,
-      targetType: "plan",
-      targetId: String(savedPlan.id || ""),
-      memberKey: String(user?.email || memberName || "").trim().toLowerCase(),
-    });
-    showToast("Plan saved.", { tone: "ok", duration: 2200 });
-    return true;
-  };
-
-  const saveBlankPlan = async ({ city, planDate, horizon }) => {
-    const cityName = String(city || "").trim();
-    if (!cityName) return false;
-    const draftPlan = {
-      id: `plan-blank-${Date.now()}`,
-      title: `${cityName} trip`,
-      city: cityName,
-      date: String(planDate || "").trim() || null,
-      placeIds: [],
-      eventIds: [],
-      stops: [],
-      note: `Blank ${String(horizon || "trip").replaceAll("_", " ")} plan`,
-      createdAt: new Date().toISOString(),
-    };
-    let savedPlan = draftPlan;
-    if (user?.id) {
-      const { data, error } = await supabase.from("member_plans").insert([{
-        user_id: user.id,
-        client_id: draftPlan.id,
-        title: draftPlan.title,
-        city: draftPlan.city,
-        date: draftPlan.date,
-        place_ids: [],
-        event_ids: [],
-        stops: [],
-        note: draftPlan.note,
-      }]).select("*").single();
-      if (error || !data) setSyncWarning("Trip created locally. Cloud sync unavailable.");
-      else savedPlan = mapPlanRow(data);
-    }
-    setPlans((current) => [savedPlan, ...current]);
-    setExpandedPlanId(savedPlan.id);
-    setTripWorkspaceMode("home");
-    showToast("Blank trip created. Add your first stop when you are ready.", { tone: "ok", duration: 2200 });
-    return true;
-  };
-
   if (!isReady || !isMember) {
     return (
       <main className="min-h-screen bg-black text-white flex items-center justify-center px-6">
         <PageOpeningState
           title={t("favorites.opening", "Opening your atlas...")}
-          subtitle={t("favorites.openingSubtitle", "Loading favorites, plans, and member profile signal.")}
+          subtitle={t("favorites.openingProfileSubtitle", "Loading your profile, favorites and calendar.")}
           tone="amber"
         />
       </main>
@@ -3657,7 +2230,7 @@ function FavoritesPageContent() {
     <main className="qa-page min-h-screen bg-[#07080c] px-4 py-6 pb-8 text-white sm:px-6 sm:py-8 sm:pb-12">
       <ActionToast toast={toast} />
       <div className="qa-shell relative">
-        <section className={`qa-panel qa-premium-card relative mb-4 overflow-hidden rounded-[24px] border border-white/10 bg-[#0d1528] p-5 shadow-[0_20px_54px_rgba(0,0,0,0.28)] sm:mb-5 sm:rounded-[28px] sm:p-7 ${isProfileMapTab ? (isReadOnlyPublicProfileView ? "hidden" : "border-0 !bg-transparent !p-0 !shadow-none [&>div:not(:last-child)]:hidden") : ""}`}>
+        <section className="qa-panel qa-premium-card relative mb-4 overflow-hidden rounded-[24px] border border-white/10 bg-[#0d1528] p-5 shadow-[0_20px_54px_rgba(0,0,0,0.28)] sm:mb-5 sm:rounded-[28px] sm:p-7">
           <div className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-[#88d9d4]/[0.09] blur-3xl" />
           <div className="pointer-events-none absolute inset-x-8 bottom-0 h-px bg-gradient-to-r from-transparent via-[#f5a9c6]/45 to-transparent" />
           <div className="relative z-10 max-w-4xl">
@@ -3671,7 +2244,7 @@ function FavoritesPageContent() {
             <p className="qa-lead mt-3 max-w-2xl text-sm text-white/60 sm:mt-4 sm:text-base">
               {isReadOnlyPublicProfileView
                 ? t("favorites.publicSignal", "Public queer signal across identity, vibe, and contributor presence.")
-                : t("favorites.intro", "Your saved queer map across cities, places, and events. This is where discovery becomes direction.")}
+                : t("favorites.profileIntro", "Your profile, saved places and events, and personal calendar.")}
             </p>
             {!isReadOnlyPublicProfileView && isAtlasLoading && (
               <div className="mt-4 max-w-sm animate-pulse" aria-hidden="true">
@@ -3683,7 +2256,7 @@ function FavoritesPageContent() {
                 <span>{atlasLoadError}</span>
                 <button
                   type="button"
-                  onClick={loadAtlasData}
+                  onClick={() => loadAtlasData(favorites)}
                   className="rounded-full border border-rose-200/25 bg-rose-200/10 px-3 py-1 text-[11px] text-rose-100 transition hover:border-rose-200/40"
                 >
                   {t("favorites.retry", "Retry")}
@@ -3708,8 +2281,7 @@ function FavoritesPageContent() {
                 mobileLayout="fit"
                 mobileLabelsById={{
                   about: t("favorites.profile", "Profile"),
-                  map: t("favorites.map", "Map"),
-                  trips: t("favorites.trips", "Trips"),
+                  saved: t("favorites.saved", "Saved"),
                   calendar: t("favorites.calendar", "Calendar"),
                 }}
                 activeId={activeProfileTab}
@@ -3747,9 +2319,8 @@ function FavoritesPageContent() {
                   { label: "Friends", value: effectiveProfileFriends.length },
                 ]
               : [
-                  { label: "Saved", value: totalPlaces + totalEvents, onClick: () => { setMyMapView("saved"); setActiveProfileTab("map"); } },
-                  { label: t("favorites.visited", "Visited"), value: checkins.length, onClick: () => { setMyMapView("checkins"); setActiveProfileTab("map"); } },
-                  { label: "Cities", value: totalCities, onClick: () => setActiveProfileTab("map") },
+                  { label: "Saved", value: totalPlaces + totalEvents, onClick: () => setActiveProfileTab("saved") },
+                  { label: "Cities", value: totalCities, onClick: () => router.push("/cities") },
                   { label: "Friends", value: effectiveProfileFriends.length },
                 ]}
             recentSaves={recentSaves}
@@ -3770,7 +2341,7 @@ function FavoritesPageContent() {
             onRemoveMoment={removeProfileMemory}
             onOpenFriend={openMemberProfileFromFriend}
             onOpenRecentSave={(item) => router.push(citySelectionPath(item.city, item.type === "event" ? { eventId: item.id } : { placeId: item.id }))}
-            onAddRecentSaveToTrip={(item) => addSavedItemToTrip(item, item.type === "event" ? "event" : "place")}
+
             onEditProfile={() => {
               setProfileForm({
                 displayName: memberProfile?.displayName || authMemberName || memberName,
@@ -4431,1011 +3002,23 @@ function FavoritesPageContent() {
         </section>
         ) : null}
 
-        {isProfileActivityTab ? (
-        <section className="qa-premium-card mb-6 rounded-[28px] border border-white/12 bg-[linear-gradient(180deg,rgba(14,16,20,0.96),rgba(8,8,10,0.99))] p-4 shadow-[0_16px_40px_rgba(0,0,0,0.3)] sm:rounded-[30px] sm:p-5 sm:shadow-[0_24px_72px_rgba(0,0,0,0.38)]">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-xs uppercase tracking-[0.24em] text-cyan-100/72">{locale === "pt" ? "Centro de controlo" : "Mission control"}</p>
-              <h2 className="mt-2 text-xl font-semibold tracking-[-0.02em] text-white sm:text-2xl">
-                What do you want now?
-              </h2>
+        {activeProfileTab === "saved" ? (
+          <section className="qa-panel mb-6 rounded-[24px] border border-white/10 bg-[#171525] p-5 sm:p-7" aria-labelledby="saved-items-heading">
+            <h2 id="saved-items-heading" className="text-2xl font-semibold tracking-[-0.03em] text-white">{t("favorites.saved", "Saved")}</h2>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {[...savedPlaces.map((item) => ({ ...item, savedType: "place" })), ...savedEvents.map((item) => ({ ...item, savedType: "event" }))].map((item) => (
+                <article key={item.savedType + item.id} className="rounded-[18px] border border-white/10 bg-white/[0.035] p-4">
+                  <Link href={citySelectionPath(item.city, item.savedType === "event" ? { eventId: item.id } : { placeId: item.id })} className="block rounded-lg focus-visible:outline-2 focus-visible:outline-cyan-100">
+                    <p className="text-xs text-cyan-100/70">{formatCityLabel(item.city)}</p>
+                    <h3 className="mt-2 text-lg font-semibold text-white">{item.name}</h3>
+                    {item.date ? <p className="mt-2 text-xs text-white/55">{formatDate(item.date)}</p> : null}
+                  </Link>
+                  <button type="button" onClick={() => removeFavorite(item.savedType === "event" ? "event-" + item.id : item.id)} className="mt-4 min-h-10 rounded-full border border-white/15 px-4 text-xs text-white/65 transition hover:border-rose-200/40 hover:text-rose-100">{t("favorites.remove", "Remove")}</button>
+                </article>
+              ))}
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setShowSecondaryPanels((current) => !current)}
-                className="rounded-full border border-white/14 bg-white/7 px-4 py-2 text-xs uppercase tracking-[0.12em] text-white/78 transition hover:border-white/26"
-              >
-                {showSecondaryPanels ? "Focus mode" : "Show all panels"}
-              </button>
-              <button
-                type="button"
-                onClick={() => openIntentView(activeFavoritesIntent)}
-                className="rounded-full border border-cyan-200/28 bg-cyan-200/12 px-4 py-2 text-xs uppercase tracking-[0.12em] text-cyan-100 transition hover:border-cyan-200/44"
-              >
-                {primaryIntentCtaLabel}
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
-            {[
-              { id: "go_out_tonight", label: "Check in now", hint: "Venue/event check-ins, live energy." },
-              { id: "plan_a_trip", label: "Plan a trip", hint: "Route, stops, save flow." },
-            ].map((intent) => {
-              const isActive = activeFavoritesIntent === intent.id;
-              return (
-                <button
-                  key={intent.id}
-                  type="button"
-                  onClick={() => openIntentView(intent.id)}
-                  className={`rounded-2xl border px-3.5 py-3 text-left transition ${
-                    isActive
-                      ? "border-cyan-200/34 bg-cyan-200/12 shadow-[0_0_0_1px_rgba(34,211,238,0.22)]"
-                      : "border-white/10 bg-white/[0.03] hover:border-white/20"
-                  }`}
-                >
-                  <p className="text-sm font-semibold text-white">{intent.label}</p>
-                  <p className="mt-1 text-xs text-white/58">{intent.hint}</p>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="mt-3 flex flex-wrap items-center gap-2.5 rounded-2xl border border-white/12 bg-white/[0.03] px-3 py-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-cyan-200/26 bg-cyan-200/12 text-xs font-semibold text-cyan-100">
-              {displayInitials}
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-white">{displayName}</p>
-              <p className="truncate text-[11px] text-white/58">
-                {memberProfile?.homeCity ? memberProfile.homeCity : "Home city not set"}
-                {" | "}
-                {topVibe}
-              </p>
-            </div>
-            {memberRank?.title ? (
-              <span className={`ml-auto inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] ${memberTitleMeta.className}`}>
-                <span>{memberTitleMeta.icon}</span>
-                {memberTitleMeta.label}
-              </span>
-            ) : null}
-          </div>
-
-          <div className="mt-3 rounded-2xl border border-white/12 bg-black/25 px-3.5 py-2.5 text-xs text-white/70">
-            {isGoOutTonightIntent && checkins.length === 0 ? (
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span>{locale === "pt" ? "Ainda não há check-ins. Comece num local ou evento." : "No check-ins yet. Start with one venue or event check-in."}</span>
-                <button
-                  type="button"
-                  onClick={() => tonightSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                  className="rounded-full border border-fuchsia-200/30 bg-fuchsia-200/12 px-3 py-1 text-[11px] uppercase tracking-[0.11em] text-fuchsia-100 transition hover:border-fuchsia-200/45"
-                >
-                  Start here
-                </button>
-              </div>
-            ) : null}
-            {isGoOutTonightIntent && checkins.length > 0 && checkins.length <= 3 ? (
-              <span>{locale === "pt" ? "Fluxo rápido: faça check-in, escolha o ambiente e vá para os lugares guardados." : "Quick flow: check in, tap vibe, and jump to saved places."}</span>
-            ) : null}
-            {isGoOutTonightIntent && checkins.length > 3 ? (
-              <span>{locale === "pt" ? "Modo compacto: use filtros e a lista para gerir os seus check-ins ativos." : "Compact mode: use filters and list scroll to manage your active check-ins."}</span>
-            ) : null}
-            {isPlanTripIntent && plans.length === 0 ? (
-              <span>{locale === "pt" ? "Ainda não há planos guardados. Crie o seu primeiro itinerário de uma vez." : "No plans saved yet. Build your first itinerary in one pass."}</span>
-            ) : null}
-            {isPlanTripIntent && plans.length > 0 ? (
-              <span>{plans.length} saved plans ready. Open one and continue from the latest stop.</span>
-            ) : null}
-          </div>
-
-          <div className="mt-3 flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.12em] text-white/56">
-            <span className="rounded-full border border-white/12 bg-white/6 px-2.5 py-1">{locale === "pt" ? "Guardado" : "Saved"}</span>
-            <span className="text-white/35">-&gt;</span>
-            <span className="rounded-full border border-white/12 bg-white/6 px-2.5 py-1">{locale === "pt" ? "Sinal" : "Signal"}</span>
-            <span className="text-white/35">-&gt;</span>
-            <span className="rounded-full border border-white/12 bg-white/6 px-2.5 py-1">{locale === "pt" ? "Rota" : "Route"}</span>
-            <span className="text-white/35">-&gt;</span>
-            <span className="rounded-full border border-white/12 bg-white/6 px-2.5 py-1">{locale === "pt" ? "Partilhar / Encontrar" : "Share / Meet"}</span>
-          </div>
-          {!showSecondaryPanels ? (
-            <p className="mt-2 text-[11px] text-white/48">
-              Focus mode on: only your active intent panel is visible.
-            </p>
-          ) : null}
-        </section>
-        ) : null}
-
-
-        {showCheckinSection ? (
-        isCompactCheckinSection ? (
-        <section className="qa-premium-card mb-4 rounded-[24px] border border-white/10 bg-[linear-gradient(180deg,rgba(20,14,22,0.94),rgba(10,10,10,0.98))] p-3.5 shadow-[0_12px_30px_rgba(0,0,0,0.28)] sm:shadow-[0_18px_44px_rgba(0,0,0,0.34)]">
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.16em] text-fuchsia-100/72">{t("favorites.myMap", "My map")}</p>
-              <p className="mt-1 text-sm text-white/82">
-                {myMapView === "checkins" ? `${checkins.length} check-ins` : `${savedPlaces.length} saved places`} | {checkinCities.length} cities
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => openIntentView("go_out_tonight")}
-              className="rounded-full border border-fuchsia-200/28 bg-fuchsia-200/12 px-3 py-1.5 text-[11px] uppercase tracking-[0.11em] text-fuchsia-100 transition hover:border-fuchsia-200/44"
-            >
-              Open full
-            </button>
-          </div>
-        </section>
-        ) : (
-        <section
-          ref={tonightSectionRef}
-          className="qa-atlas-section mb-6"
-        >
-          <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-rose-100/72">{t("favorites.myQueerAtlas", "My queer atlas")}</p>
-              <h2 className="qa-h2 mt-2 text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl">
-                {t("favorites.myMap", "My map")}
-              </h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-violet-50/68">
-                {t("favorites.mapIntro", "See what you saved, what is becoming a trip, and the places you have made your own.")}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-violet-50/58 sm:justify-end">
-              <span><strong className="font-semibold text-white">{savedPlaces.length}</strong> saved</span>
-              <span aria-hidden="true">·</span>
-              <span><strong className="font-semibold text-white">{goingEventCount}</strong> going</span>
-              <span aria-hidden="true">·</span>
-              <span><strong className="font-semibold text-white">{checkins.length}</strong> visited</span>
-            </div>
-          </div>
-          <div className="mb-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-            {[
-              { id: "saved", label: t("favorites.mapSavedLabel", "Saved places"), hint: t("favorites.mapSavedHint", "Places you saved"), count: savedPlaces.length, tone: "cyan" },
-              { id: "trips", label: t("favorites.mapTripsLabel", "Trip plans"), hint: t("favorites.mapTripsHint", "Places in your trips"), count: plans.length, tone: "sand" },
-              { id: "going", label: t("favorites.mapGoingLabel", "Events you're going to"), hint: t("favorites.mapGoingHint", "Open your calendar"), count: goingEventCount, tone: "pink" },
-              { id: "checkins", label: t("favorites.mapCheckinsLabel", "Check-ins"), hint: t("favorites.mapVisitedHint", "Places you checked in at"), count: checkins.length, tone: "violet" },
-            ].map((view) => {
-              const isActive = myMapView === view.id;
-              return (
-                <button
-                  key={view.id}
-                  type="button"
-                  onClick={() => {
-                    if (view.id === "going") {
-                      setActiveProfileTab("calendar");
-                      return;
-                    }
-                    setMyMapView(view.id);
-                  }}
-                  aria-pressed={view.id === "going" ? activeProfileTab === "calendar" : isActive}
-                  className={`group relative min-h-[74px] overflow-hidden rounded-[20px] border px-3.5 py-3 text-left transition sm:min-w-[146px] sm:flex-1 ${
-                    isActive
-                      ? view.tone === "violet"
-                        ? "border-[#d7c0ff]/70 bg-[linear-gradient(135deg,rgba(215,192,255,0.96),rgba(183,166,255,0.92))] text-[#1e1838] shadow-[0_12px_28px_rgba(135,102,210,0.3)]"
-                        : view.id === "trips"
-                          ? "border-[#f5d99a]/70 bg-[linear-gradient(135deg,rgba(245,217,154,0.98),rgba(216,182,120,0.94))] text-[#352512] shadow-[0_12px_28px_rgba(216,182,120,0.22)]"
-                          : "border-[#88d9d4]/70 bg-[linear-gradient(135deg,rgba(136,217,212,0.98),rgba(178,234,220,0.92))] text-[#10302e] shadow-[0_12px_28px_rgba(80,185,177,0.22)]"
-                      : view.id === "going"
-                        ? "border-[#f5a9c6]/26 bg-[linear-gradient(135deg,rgba(245,169,198,0.13),rgba(255,255,255,0.04))] text-[#ffe6f0] hover:border-[#f5a9c6]/54 hover:bg-[#f5a9c6]/16"
-                        : "border-white/12 bg-white/[0.055] text-violet-50/82 hover:border-white/22 hover:bg-white/[0.10]"
-                  }`}
-                >
-                  <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] opacity-70">{view.label}</span>
-                  <span className="mt-1 flex items-end justify-between gap-2"><span className="text-sm font-semibold leading-none">{view.hint}</span><span className="text-xl font-semibold leading-none">{view.count}</span></span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div>
-          <div className="grid gap-3 xl:grid-cols-[minmax(0,1.38fr)_minmax(19rem,0.62fr)]">
-            <div
-              ref={checkinMapCardRef}
-              className={`relative rounded-[28px] border bg-[radial-gradient(circle_at_10%_0%,rgba(139,92,246,0.15),transparent_32%),linear-gradient(155deg,#26213f,#171c2e)] p-2 shadow-[0_24px_66px_rgba(10,8,25,0.36)] transition sm:p-3 ${
-                selectedCheckin
-                  ? myMapView === "saved"
-                    ? "border-[#88d9d4]/52"
-                    : myMapView === "trips"
-                      ? "border-[#f5d99a]/52"
-                      : "border-[#d7c0ff]/52"
-                  : "border-white/14"
-              }`}
-            >
-              {selectedCheckin ? (
-                <div className="mb-2 inline-flex max-w-[calc(100%-7rem)] items-center gap-2 rounded-full bg-white/14 px-3 py-1.5 text-[11px] text-white/88 backdrop-blur-xl">
-                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-fuchsia-200 shadow-[0_0_14px_rgba(244,114,182,0.85)]" />
-                  <span className="truncate">
-                    Selected: {selectedCheckin.label || "Place"} | {selectedCheckin.city || "City"}
-                  </span>
-                </div>
-              ) : null}
-              <div className="qa-profile-map-canvas relative overflow-hidden rounded-[22px] border border-white/12 bg-[#342c3c] shadow-[inset_0_1px_0_rgba(255,255,255,0.10)]">
-                {mapboxToken && !checkinMapLoadFailed ? (
-                  <div
-                    ref={checkinMapContainerRef}
-                    className="h-[360px] w-full overflow-hidden bg-[#342c3c] sm:h-[430px] xl:h-[570px]"
-                  />
-                ) : checkinMapEmbedUrl ? (
-                  <iframe
-                    title="Your check-in map"
-                    src={checkinMapEmbedUrl}
-                    className="h-[360px] w-full bg-[#342c3c] brightness-110 saturate-[0.72] sm:h-[430px] xl:h-[570px]"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  />
-                ) : staticMapUrl && !checkinMapLoadFailed ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={staticMapUrl}
-                    alt="Your check-in map"
-                    onError={() => setCheckinMapLoadFailed(true)}
-                    className="h-[360px] w-full bg-[#342c3c] object-contain brightness-110 saturate-[0.72] sm:h-[430px] xl:h-[570px]"
-                  />
-                ) : openStreetMapStaticUrl && !checkinStaticFallbackFailed ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={openStreetMapStaticUrl}
-                    alt="Your check-in map fallback"
-                    onError={() => setCheckinStaticFallbackFailed(true)}
-                    className="h-[360px] w-full bg-[#342c3c] object-contain brightness-110 saturate-[0.72] sm:h-[430px] xl:h-[570px]"
-                  />
-                ) : (
-                  <div className="flex h-[360px] items-center justify-center bg-[radial-gradient(circle_at_24%_18%,rgba(244,114,182,0.16),transparent_34%),radial-gradient(circle_at_82%_76%,rgba(52,211,153,0.09),transparent_36%),linear-gradient(145deg,#3a293f,#252b36)] px-7 text-center text-sm text-white/68 sm:h-[430px] xl:h-[570px]">
-                    <span><strong className="block text-lg font-semibold text-white">{t("favorites.mapEmptyTitle", "Your queer world starts here ✦")}</strong><span className="mt-2 block">{t("favorites.mapEmptyText", "Save a venue or check in somewhere you loved. Your map will grow with you.")}</span></span>
-                  </div>
-                )}
-                {myMapView === "checkins" ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (isCheckinComposerOpen) {
-                        cancelEditCheckin();
-                        return;
-                      }
-                      setIsCheckinComposerOpen(true);
-                      window.setTimeout(() => checkinFormRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
-                    }}
-                    className="absolute bottom-4 right-4 z-20 rounded-full border border-white/50 bg-[linear-gradient(135deg,#ffd4df,#f3d8ff)] px-4 py-2.5 text-xs font-semibold text-[#38152f] shadow-[0_14px_38px_rgba(28,12,31,0.42)] transition hover:-translate-y-0.5 hover:brightness-105 sm:bottom-5 sm:right-5"
-                  >
-                    {isCheckinComposerOpen ? t("favorites.close", "Close") : `+ ${t("favorites.checkIn", "Check in")}`}
-                  </button>
-                ) : null}
-              </div>
-
-              {myMapView === "checkins" && isCheckinComposerOpen ? (
-              <>
-                <form
-                  ref={checkinFormRef}
-                  onSubmit={async (event) => {
-                    event.preventDefault();
-                    const sourceType = String(checkinForm.sourceType || "manual");
-                    const payload = { ...checkinForm };
-
-                  if (sourceType === "atlas_place") {
-                    const selected = selectedCityPlaces.find((item) => String(item.id) === String(checkinForm.sourceId));
-                    if (!selected) {
-                      showToast("Choose a venue from atlas or switch to Manual.", { tone: "warn", duration: 2200 });
-                      return;
-                    }
-                    payload.label = String(selected.name || "");
-                    payload.placeId = String(selected.id || "");
-                    payload.eventId = "";
-                    payload.lat = selected.lat;
-                    payload.lng = selected.lng;
-                    payload.city = formatCityLabel(selected.city || checkinForm.city);
-                    payload.country = cityCountryLookup.get(normalizeCityKey(payload.city)) || checkinForm.country || "";
-                    payload.address = String(selected.location || selected.address || "");
-                  } else if (sourceType === "atlas_event") {
-                    const selected = selectedCityEvents.find((item) => String(item.id) === String(checkinForm.sourceId));
-                    if (!selected) {
-                      showToast("Choose an event from atlas or switch to Manual.", { tone: "warn", duration: 2200 });
-                      return;
-                    }
-                    payload.label = String(selected.name || "");
-                    payload.placeId = "";
-                    payload.eventId = String(selected.id || "");
-                    payload.lat = selected.lat;
-                    payload.lng = selected.lng;
-                    payload.city = formatCityLabel(selected.city || checkinForm.city);
-                    payload.country = cityCountryLookup.get(normalizeCityKey(payload.city)) || checkinForm.country || "";
-                    payload.address = String(selected.location || selected.address || "");
-                  } else {
-                    payload.placeId = "";
-                    payload.eventId = "";
-                    payload.city = formatCityLabel(checkinForm.city);
-                    payload.country = cityCountryLookup.get(normalizeCityKey(payload.city)) || checkinForm.country || "";
-                    payload.address = String(checkinForm.address || "");
-                  }
-
-                  if (editingCheckinId) {
-                    const existing = checkins.find((entry) => String(entry.id) === String(editingCheckinId));
-                    payload.id = editingCheckinId;
-                    payload.lat = payload.lat ?? existing?.lat ?? null;
-                    payload.lng = payload.lng ?? existing?.lng ?? null;
-                    payload.checkedInAt = existing?.checkedInAt || new Date().toISOString();
-                  }
-
-                  await submitCheckin(payload);
-                  }}
-                  className="mt-3 grid gap-3 rounded-[22px] border border-orange-100/22 bg-[radial-gradient(circle_at_0%_0%,rgba(251,146,60,0.16),transparent_34%),linear-gradient(145deg,#4a2338,#4a3029)] p-4 shadow-[0_18px_48px_rgba(30,12,25,0.28)] sm:grid-cols-2"
-                >
-                <div className="sm:col-span-2">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <p className="text-[11px] uppercase tracking-[0.16em] text-fuchsia-100/70">
-                        Add signal
-                      </p>
-                      <h3 className="mt-1 text-base font-semibold tracking-[-0.01em] text-white">
-                        {t("favorites.checkInToMap", "Check in to your map")}
-                      </h3>
-                    </div>
-                    <span className="rounded-full border border-white/12 bg-white/[0.06] px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] text-white/56">
-                      {editingCheckinId ? t("favorites.editing", "Editing") : t("favorites.newPin", "New pin")}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-xs leading-5 text-white/50">
-                    Choose an atlas venue/event or add a manual place. Coordinates are resolved automatically when possible.
-                  </p>
-                </div>
-                <select
-                  value={checkinForm.mode}
-                  onChange={(event) => setCheckinForm((current) => ({ ...current, mode: event.target.value }))}
-                  className={PREMIUM_CHECKIN_SELECT_CLASS}
-                >
-                  <option value="trip">Trip</option>
-                  <option value="home">Home</option>
-                  <option value="night_out">{locale === "pt" ? "Saída à noite" : "Night out"}</option>
-                </select>
-                <select
-                  value={checkinForm.privacy}
-                  onChange={(event) => setCheckinForm((current) => ({ ...current, privacy: event.target.value }))}
-                  className={PREMIUM_CHECKIN_SELECT_CLASS}
-                >
-                  <option value="private">Private</option>
-                  <option value="public">Public</option>
-                </select>
-                <select
-                  value={checkinForm.country}
-                  onChange={(event) =>
-                    setCheckinForm((current) => ({
-                      ...current,
-                      country: event.target.value,
-                      city: "",
-                      sourceId: "",
-                      label: "",
-                      address: "",
-                    }))
-                  }
-                  className={PREMIUM_CHECKIN_SELECT_CLASS}
-                >
-                  {checkinCountryOptions.length === 0 ? <option value="">{locale === "pt" ? "Ainda não há países" : "No countries yet"}</option> : null}
-                  {checkinCountryOptions.map((country) => (
-                    <option key={country} value={country}>
-                      {country}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={checkinForm.city}
-                  onChange={(event) =>
-                    setCheckinForm((current) => ({
-                      ...current,
-                      city: event.target.value,
-                      sourceId: "",
-                      label: "",
-                      address: "",
-                    }))
-                  }
-                  className={PREMIUM_CHECKIN_SELECT_CLASS}
-                >
-                  {checkinCityOptions.length === 0 ? <option value="">{locale === "pt" ? "Ainda não há cidades" : "No cities yet"}</option> : null}
-                  {checkinCityOptions.map((city) => (
-                    <option key={city} value={city}>
-                      {city}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={checkinForm.sourceType}
-                  onChange={(event) =>
-                    setCheckinForm((current) => ({
-                      ...current,
-                      sourceType: event.target.value,
-                      sourceId: "",
-                      label: "",
-                      address: "",
-                    }))
-                  }
-                  className={`${PREMIUM_CHECKIN_SELECT_CLASS} sm:col-span-2`}
-                >
-                  <option value="manual">{locale === "pt" ? "Local/evento manual" : "Manual venue/event"}</option>
-                  <option value="atlas_place">{locale === "pt" ? "Escolher local do Atlas" : "Choose atlas venue"}</option>
-                  <option value="atlas_event">{locale === "pt" ? "Escolher evento do Atlas" : "Choose atlas event"}</option>
-                </select>
-                {checkinForm.sourceType === "atlas_place" ? (
-                  <select
-                    value={checkinForm.sourceId}
-                    onChange={(event) => {
-                      const selected = selectedCityPlaces.find((item) => String(item.id) === String(event.target.value));
-                      setCheckinForm((current) => ({
-                        ...current,
-                        sourceId: event.target.value,
-                        label: selected ? String(selected.name || "") : "",
-                        address: selected ? String(selected.location || selected.address || "") : "",
-                      }));
-                    }}
-                    className={`${PREMIUM_CHECKIN_SELECT_CLASS} sm:col-span-2`}
-                  >
-                    <option value="">
-                      {selectedCityPlaces.length > 0 ? "Select venue" : "No venues in this city yet"}
-                    </option>
-                    {selectedCityPlaces.map((place) => (
-                      <option key={`place-${place.id}`} value={String(place.id)}>
-                        {place.name}
-                      </option>
-                    ))}
-                  </select>
-                ) : null}
-                {checkinForm.sourceType === "atlas_event" ? (
-                  <select
-                    value={checkinForm.sourceId}
-                    onChange={(event) => {
-                      const selected = selectedCityEvents.find((item) => String(item.id) === String(event.target.value));
-                      setCheckinForm((current) => ({
-                        ...current,
-                        sourceId: event.target.value,
-                        label: selected ? String(selected.name || "") : "",
-                        address: selected ? String(selected.location || selected.address || "") : "",
-                      }));
-                    }}
-                    className={`${PREMIUM_CHECKIN_SELECT_CLASS} sm:col-span-2`}
-                  >
-                    <option value="">
-                      {selectedCityEvents.length > 0 ? "Select event" : "No events in this city yet"}
-                    </option>
-                    {selectedCityEvents.map((item) => (
-                      <option key={`event-${item.id}`} value={String(item.id)}>
-                        {item.name}
-                      </option>
-                    ))}
-                  </select>
-                ) : null}
-                {checkinForm.sourceType === "manual" ? (
-                  <>
-                    <input
-                      value={checkinForm.label}
-                      onChange={(event) => setCheckinForm((current) => ({ ...current, label: event.target.value }))}
-                      placeholder="Venue / event / area"
-                      className="rounded-2xl border border-white/12 bg-black/38 px-3.5 py-2.5 text-sm text-white outline-none shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition placeholder:text-white/34 focus:border-fuchsia-200/42 focus:ring-2 focus:ring-fuchsia-200/12 sm:col-span-2"
-                    />
-                    <input
-                      value={checkinForm.address}
-                      onChange={(event) => setCheckinForm((current) => ({ ...current, address: event.target.value }))}
-                      placeholder="Address (recommended for accurate map pin)"
-                      className="rounded-2xl border border-white/12 bg-black/38 px-3.5 py-2.5 text-sm text-white outline-none shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition placeholder:text-white/34 focus:border-fuchsia-200/42 focus:ring-2 focus:ring-fuchsia-200/12 sm:col-span-2"
-                    />
-                  </>
-                ) : null}
-                <textarea
-                  value={checkinForm.note}
-                  onChange={(event) => setCheckinForm((current) => ({ ...current, note: event.target.value }))}
-                  placeholder="Note (optional)"
-                  className="min-h-[82px] rounded-2xl border border-white/12 bg-black/38 px-3.5 py-2.5 text-sm text-white outline-none shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition placeholder:text-white/34 focus:border-fuchsia-200/42 focus:ring-2 focus:ring-fuchsia-200/12 sm:col-span-2"
-                />
-                <button
-                  type="submit"
-                  disabled={isSavingCheckin}
-                  className="qa-action qa-action-strong rounded-2xl border border-amber-100/65 bg-gradient-to-r from-amber-200 via-rose-200 to-emerald-200 px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#34221f] shadow-[0_12px_32px_rgba(251,191,36,0.18)] transition hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-60 sm:col-span-2"
-                >
-                  {isSavingCheckin ? t("favorites.savingCheckin", "Saving check-in...") : editingCheckinId ? t("favorites.saveCheckinChanges", "Save check-in changes") : t("favorites.checkInNow", "Check in now")}
-                </button>
-                {editingCheckinId ? (
-                  <button
-                    type="button"
-                    onClick={cancelEditCheckin}
-                    className="rounded-2xl border border-white/16 bg-white/7 px-3 py-2.5 text-xs uppercase tracking-[0.12em] text-white/75 transition hover:border-white/24 sm:col-span-2"
-                  >
-                    Cancel edit
-                  </button>
-                ) : null}
-                </form>
-                {pendingCheckinVibe ? (
-                <div className="mt-3 rounded-2xl border border-fuchsia-200/22 bg-fuchsia-200/10 p-3">
-                  <p className="text-[10px] uppercase tracking-[0.16em] text-fuchsia-100/80">{locale === "pt" ? "Como está agora?" : "How is it right now?"}</p>
-                  <p className="mt-1 text-sm text-fuchsia-50/95">
-                    Share live vibe for {pendingCheckinVibe.label || "this venue"} in {pendingCheckinVibe.city || "this city"}.
-                  </p>
-                  <div className="mt-3 grid grid-cols-2 gap-2">
-                    {LIVE_VIBE_OPTIONS.map((option) => (
-                      <button
-                        key={`post-checkin-vibe-${option.key}`}
-                        type="button"
-                        disabled={isSubmittingCheckinVibe}
-                        onClick={() => {
-                          submitCheckinVibe(option.key);
-                        }}
-                        className={`rounded-xl border px-3 py-2 text-left text-xs transition disabled:opacity-60 ${option.buttonClass}`}
-                      >
-                        <span className="block text-sm font-semibold">
-                          {option.emoji} {option.label}
-                        </span>
-                        <span className="mt-0.5 block text-[10px] uppercase tracking-[0.12em] opacity-85">
-                          1 tap
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                  <div className="mt-2 flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPendingCheckinVibe(null);
-                        setIsCheckinComposerOpen(false);
-                      }}
-                      className="rounded-full border border-white/16 bg-white/8 px-3 py-1 text-[11px] uppercase tracking-[0.12em] text-white/75 transition hover:border-white/28"
-                    >
-                      Skip for now
-                    </button>
-                  </div>
-                </div>
-                ) : null}
-                {checkinsWarning && (
-                <div className="mt-3 rounded-xl border border-amber-200/20 bg-amber-200/10 px-3 py-2 text-xs text-amber-100">
-                  {checkinsWarning}
-                </div>
-                )}
-              </>
-              ) : null}
-            </div>
-
-            <div className={`relative z-10 mx-0 mt-3 flex min-h-0 flex-col overflow-hidden rounded-[26px] border p-4 shadow-[0_22px_58px_rgba(8,8,18,0.36)] backdrop-blur-xl transition-colors duration-300 xl:mt-0 xl:h-[39rem] ${
-              myMapView === "checkins"
-                ? "border-[#d7c0ff]/22 bg-[radial-gradient(circle_at_100%_0%,rgba(215,192,255,0.16),transparent_34%),linear-gradient(155deg,#27203b,#17162a)]"
-                : myMapView === "trips"
-                  ? "border-[#f5d99a]/20 bg-[radial-gradient(circle_at_100%_0%,rgba(245,217,154,0.13),transparent_34%),linear-gradient(155deg,#342b1d,#201b16)]"
-                  : "border-[#88d9d4]/20 bg-[radial-gradient(circle_at_100%_0%,rgba(136,217,212,0.14),transparent_34%),linear-gradient(155deg,#173a35,#142925)]"
-            }`}>
-              <div className="mb-3">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-base font-semibold text-white">
-                    {myMapView === "checkins" ? t("favorites.mapCheckinsLabel", "Check-ins") : myMapView === "trips" ? t("favorites.mapTripsLabel", "Trip plans") : t("favorites.mapSavedLabel", "Saved places")}
-                  </p>
-                  <p className="mt-1 text-xs text-white/58">
-                    {myMapView === "checkins"
-                      ? t("favorites.mapVisitedHint", "Places you checked in at")
-                      : myMapView === "trips" ? t("favorites.mapTripsHint", "Places in your trips") : t("favorites.mapSavedHint", "Places you saved")}
-                  </p>
-                </div>
-                <span className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] ${
-                  myMapView === "checkins"
-                    ? "border-[#d7c0ff]/30 bg-[#d7c0ff]/12 text-[#eee6ff]"
-                    : myMapView === "trips"
-                      ? "border-[#f5d99a]/30 bg-[#f5d99a]/12 text-[#fff0c7]"
-                      : "border-[#88d9d4]/30 bg-[#88d9d4]/12 text-[#d8fffc]"
-                }`}>
-                  {myMapView === "checkins" ? filteredRecentCheckins.length : myMapView === "trips" ? tripMapMarkers.length : savedPlaces.length}
-                </span>
-              </div>
-              </div>
-              {myMapView === "checkins" ? (
-              <div className="flex min-h-0 flex-1 flex-col">
-                {checkins.length > 4 ? <div className="mt-2 flex flex-wrap gap-1.5">
-                  {[
-                    { id: "all", label: t("favorites.all", "All") },
-                    { id: "places", label: t("favorites.places", "Places") },
-                    { id: "events", label: t("favorites.events", "Events") },
-                    { id: "manual", label: t("favorites.manual", "Manual") },
-                  ].map((filter) => (
-                    <button
-                      key={filter.id}
-                      type="button"
-                      onClick={() => setCheckinViewFilter(filter.id)}
-                      className={`rounded-full px-3 py-1.5 text-[11px] transition ${
-                        checkinViewFilter === filter.id
-                          ? "bg-rose-100/24 text-rose-50"
-                          : "text-violet-50/54 hover:bg-white/10 hover:text-white"
-                      }`}
-                    >
-                      {filter.label}
-                    </button>
-                  ))}
-                </div> : null}
-                <div
-                  className={`${FAVORITES_CHECKIN_LIST_SCROLL_CLASS} mt-3 xl:h-auto xl:min-h-0 xl:flex-1`}
-                  style={{ scrollbarGutter: "stable" }}
-                >
-                {filteredRecentCheckins.length > 0 ? (
-                    <div className="divide-y divide-white/10">
-                      {filteredRecentCheckins.map((entry) => (
-                        <article
-                          key={entry.id}
-                          onClick={() => focusCheckinOnMap(entry)}
-                          className={`cursor-pointer px-1 py-4 transition ${
-                            String(selectedCheckinId) === String(entry.id)
-                              ? "text-rose-50"
-                              : "hover:bg-white/[0.045]"
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0">
-                              <p className="text-[11px] uppercase tracking-[0.14em] text-white/45">
-                                {entry.city || t("favorites.unknownCity", "Unknown city")}{entry.country ? ` | ${entry.country}` : ""}
-                              </p>
-                              <p className="mt-1 truncate text-sm font-semibold text-white">{entry.label || t("favorites.unnamedCheckin", "Unnamed check-in")}</p>
-                            </div>
-                            <span className="shrink-0 rounded-full border border-white/12 bg-white/[0.06] px-2 py-0.5 text-[10px] uppercase tracking-[0.1em] text-white/62">
-                              {String(entry.mode).replaceAll("_", " ")}
-                            </span>
-                          </div>
-                          {entry.address ? <p className="mt-1 text-xs text-white/62">{entry.address}</p> : null}
-                          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-white/55">
-                            <span>{formatCheckinTime(entry.checkedInAt)}</span>
-                          </div>
-                          {entry.note ? <p className="mt-1 text-xs text-white/62">{entry.note}</p> : null}
-                          <div className="mt-3 flex flex-wrap gap-2 border-t border-white/8 pt-3">
-                            <button
-                              type="button"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                startEditCheckin(entry);
-                              }}
-                              className="rounded-full border border-amber-100/26 bg-amber-100/10 px-3 py-1 text-[11px] text-amber-50/90 transition hover:border-amber-100/42"
-                            >
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                deleteCheckin(entry);
-                              }}
-                              className="rounded-full border border-rose-200/24 bg-rose-200/10 px-3 py-1 text-[11px] text-rose-100/90 transition hover:border-rose-200/35"
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                ) : (
-                  <div className="rounded-2xl border border-dashed border-white/12 px-4 py-6 text-sm text-white/45">
-                    <div className="mb-2 text-base">{t("favorites.noCheckinsFilter", "No check-ins in this filter yet.")}</div>
-                    <button
-                      type="button"
-                      onClick={() => setIsCheckinComposerOpen(true)}
-                      className="rounded-full border border-fuchsia-200/30 bg-fuchsia-200/14 px-3 py-1.5 text-[11px] uppercase tracking-[0.11em] text-fuchsia-100 transition hover:border-fuchsia-200/45"
-                    >
-                      Create check-in
-                    </button>
-                  </div>
-                )}
-                </div>
-              </div>
-              ) : myMapView === "trips" ? (
-                <div className="flex min-h-0 flex-1 flex-col">
-                  {plans.length > 0 ? (
-                    <>
-                      <select value={selectedMapTrip?.id || ""} onChange={(event) => setSelectedTripMapId(event.target.value)} className="mt-2 min-h-11 rounded-2xl border border-white/12 bg-[#151018] px-3 text-sm text-white outline-none focus:border-[#f5a9c6]/45">
-                        {plans.map((plan) => <option key={`map-trip-${plan.id}`} value={plan.id}>{plan.title || `${plan.city} trip`}</option>)}
-                      </select>
-                      <div className={`${FAVORITES_CHECKIN_LIST_SCROLL_CLASS} mt-3 space-y-1.5 xl:h-auto xl:min-h-0 xl:flex-1`} style={{ scrollbarGutter: "stable" }}>
-                        {(selectedMapTrip?.stops || []).map((stop, index) => {
-                          const marker = tripMapMarkers.find((item) => item.tripStopNumber === index + 1);
-                          return (
-                            <button key={`map-trip-stop-${stop.type}-${stop.id}-${index}`} type="button" onClick={() => marker ? setSelectedCheckinId(marker.id) : openPlannerStopOnMap({ ...stop, itemType: stop.type })} className="flex min-h-14 w-full items-center gap-3 rounded-[15px] px-2.5 text-left transition hover:bg-white/[0.05] focus-visible:outline-2 focus-visible:outline-[#f5a9c6]">
-                              <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-[#f5a9c6] text-xs font-bold text-[#24131d]">{index + 1}</span>
-                              <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-white/88">{stop.name}</span><span className="mt-0.5 block text-xs text-white/44">{stop.time || "Time open"} · {stop.type}</span></span>
-                              <span className="text-[10px] text-[#ffd8e7]">{marker ? "Map" : "Open"}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </>
-                  ) : <div className="mt-3 rounded-2xl border border-dashed border-white/12 px-4 py-6 text-sm text-white/48">{locale === "pt" ? "Crie uma viagem para ver aqui a respetiva rota." : "Create a trip to see its route here."}</div>}
-                </div>
-              ) : (
-                <div className="flex min-h-0 flex-1 flex-col">
-                  <div
-                    className={`${FAVORITES_CHECKIN_LIST_SCROLL_CLASS} mt-3 xl:h-auto xl:min-h-0 xl:flex-1`}
-                    style={{ scrollbarGutter: "stable" }}
-                  >
-                    {savedPlaces.length > 0 ? (
-                      <div className="divide-y divide-white/10">
-                      {savedPlaces.map((place) => (
-                        <article
-                          key={`saved-map-${place.id}`}
-                          onClick={() => focusSavedPlaceOnMap(place)}
-                          className="cursor-pointer px-1 py-4 transition hover:bg-white/[0.045]"
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0">
-                              <p className="text-[11px] uppercase tracking-[0.14em] text-white/45">
-                                {place.city || "Unknown city"}
-                              </p>
-                              <p className="mt-1 truncate text-sm font-semibold text-white">{place.name || "Unnamed place"}</p>
-                            </div>
-                            <BookmarkCheck className="shrink-0 text-emerald-100/78" size={17} strokeWidth={1.8} />
-                          </div>
-                          {place.location || place.address ? (
-                            <p className="mt-1 text-xs text-white/62">{place.location || place.address}</p>
-                          ) : null}
-                          <div className="mt-1 text-xs text-white/55">
-                            Saved {formatSavedTime(place.addedAt)}
-                          </div>
-                          <div className="mt-3 flex flex-wrap gap-2 border-t border-white/8 pt-3">
-                            <button
-                              type="button"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                addSavedItemToTrip(place, "place");
-                              }}
-                              className="min-h-9 rounded-full border border-[#f5a9c6]/24 bg-[#f5a9c6]/10 px-3 text-[11px] font-semibold text-[#ffd8e7] transition hover:border-[#f5a9c6]/42 hover:bg-[#f5a9c6]/16 focus-visible:outline-2 focus-visible:outline-[#f5a9c6]"
-                            >
-                              + Add to trip
-                            </button>
-                            <button
-                              type="button"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                router.push(citySelectionPath(place.city, { placeId: place.id }));
-                              }}
-                              className="rounded-full border border-white/18 bg-white/8 px-3 py-1 text-[11px] text-white/85 transition hover:border-white/30"
-                            >
-                              Open venue
-                            </button>
-                            <button
-                              type="button"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                quickCheckinFromItem(place, "place");
-                              }}
-                              className="rounded-full border border-emerald-100/30 bg-emerald-100/12 px-3 py-1 text-[11px] text-emerald-50/92 transition hover:border-emerald-100/48"
-                            >
-                              Check in
-                            </button>
-                          </div>
-                        </article>
-                      ))}
-                      </div>
-                    ) : (
-                      <div className="rounded-2xl border border-dashed border-white/12 px-4 py-6 text-sm text-white/45">
-                        No saved places yet. Save venues from city pages to build your map.
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-          </div>
-        </section>
-        )
-        ) : null}
-
-        {showTripSection ? (
-        isCompactTripSection ? (
-        <section className="qa-premium-card mb-4 rounded-[24px] border border-white/10 bg-[linear-gradient(180deg,rgba(14,20,24,0.94),rgba(10,10,10,0.98))] p-3.5 shadow-[0_12px_30px_rgba(0,0,0,0.28)] sm:shadow-[0_18px_44px_rgba(0,0,0,0.34)]">
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.16em] text-cyan-100/72">{locale === "pt" ? "Planear uma viagem" : "Plan a trip"}</p>
-              <p className="mt-1 text-sm text-white/82">{plans.length} saved itineraries ready</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => openIntentView("plan_a_trip")}
-              className="rounded-full border border-cyan-200/28 bg-cyan-200/12 px-3 py-1.5 text-[11px] uppercase tracking-[0.11em] text-cyan-100 transition hover:border-cyan-200/44"
-            >
-              Open full
-            </button>
-          </div>
-        </section>
-        ) : (
-        <section ref={tripSectionRef} className="qa-atlas-section mb-8">
-          <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="text-xs uppercase tracking-[0.22em] text-[#9ce9e3]/80">
-                {tripWorkspaceMode === "home" ? "Plan a trip" : "New trip"}
-              </p>
-              <h2 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl">
-                {tripWorkspaceMode === "home" ? "Trip plans" : "Build your trip"}
-              </h2>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-white/62">
-                {tripWorkspaceMode === "home"
-                  ? "Saved places and events, shaped into simple plans you can actually use."
-                  : "Choose the mood, city and pace. You can refine everything before saving."}
-              </p>
-            </div>
-            {tripWorkspaceMode === "builder" ? (
-              <button
-                type="button"
-                onClick={() => setTripWorkspaceMode("home")}
-                className="min-h-11 self-start rounded-full border border-white/12 bg-white/[0.035] px-4 text-sm font-semibold text-white/72 transition hover:border-white/22 hover:bg-white/[0.065] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#88d9d4]"
-              >
-                Back to trips
-              </button>
-            ) : null}
-          </div>
-
-          {tripWorkspaceMode === "home" ? (
-            <div className="rounded-[30px] border border-white/10 bg-[radial-gradient(circle_at_8%_0%,rgba(136,217,212,0.08),transparent_28%),radial-gradient(circle_at_92%_0%,rgba(245,169,198,0.07),transparent_26%),linear-gradient(180deg,rgba(20,15,23,0.94),rgba(10,9,12,0.98))] px-3 py-5 shadow-[0_28px_82px_rgba(0,0,0,0.30)] sm:px-6 sm:py-7">
-              <TripPlansHome
-                plans={plans}
-                expandedPlanId={expandedPlanId}
-                onExpandedPlanChange={setExpandedPlanId}
-                onCreateTrip={() => setTripWorkspaceMode("builder")}
-                onOpenStop={openPlannerStopOnMap}
-                onRemovePlan={removePlan}
-                onUpdatePlan={updatePlan}
-              />
-            </div>
-          ) : (
-          <div className="mx-auto grid max-w-5xl gap-5">
-            <div className="min-w-0">
-              <TripPlannerV2
-            plannerCities={plannerCities}
-            places={places}
-            events={events}
-            trustedFavoriteIds={(followingFeedRows || [])
-              .map((row) => String(row.favorite_id || ""))
-              .filter(Boolean)}
-            savedFavoriteIds={favorites}
-            trustedFavoriteStats={(followingFeedRows || []).reduce((acc, row) => {
-              const favoriteId = String(row.favorite_id || "");
-              if (!favoriteId) return acc;
-              acc[favoriteId] = (acc[favoriteId] || 0) + 1;
-              return acc;
-            }, {})}
-            onOpenStop={openPlannerStopOnMap}
-            onSavePlan={saveV2Plan}
-            onCreateBlankPlan={saveBlankPlan}
-            hotelSuggestionsPortalId="trip-hotel-suggestions-panel"
-              />
-            </div>
-
-            <aside className="hidden">
-              <div className="mb-4">
-                <p className="text-[10px] uppercase tracking-[0.18em] text-fuchsia-100/70">{locale === "pt" ? "Itinerários guardados" : "Saved itineraries"}</p>
-                <h3 className="mt-2 text-xl font-semibold tracking-[-0.03em] text-white">{locale === "pt" ? "A sua biblioteca de rotas" : "Your route library"}</h3>
-                <p className="mt-2 text-xs leading-5 text-white/56">
-                  Open a saved plan, check the route, or remove flows you no longer need.
-                </p>
-              </div>
-
-              <div id="trip-hotel-suggestions-panel" />
-
-              <div className="min-h-[14rem] space-y-3 overflow-y-auto pr-1 xl:min-h-0 xl:flex-1" style={{ scrollbarGutter: "stable" }}>
-                {isAtlasLoading ? (
-                  Array.from({ length: 3 }).map((_, index) => (
-                    <FavoritesCardSkeleton key={`plan-skeleton-${index}`} />
-                  ))
-                ) : plans.length > 0 ? (
-                  plans.map((plan, index) => (
-                    <article
-                      key={plan.id}
-                      className="qa-premium-card animate-rise-in rounded-[24px] border border-white/10 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.08),transparent_34%),linear-gradient(160deg,rgba(255,255,255,0.07),rgba(255,255,255,0.025))] p-3.5 shadow-[0_18px_48px_rgba(0,0,0,0.24)] sm:p-4"
-                    >
-                  <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full border border-fuchsia-200/20 bg-fuchsia-200/[0.10] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-fuchsia-100/90">
-                          #{index + 1}
-                        </span>
-                        <p className="text-xs uppercase tracking-[0.18em] text-white/42">{plan.city || "City plan"}</p>
-                        <span className="rounded-full border border-white/12 bg-white/6 px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-white/55">
-                          {timeAgo(plan.createdAt)}
-                        </span>
-                        {plan.date && (
-                          <span className="rounded-full border border-cyan-200/16 bg-cyan-200/[0.08] px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-cyan-100/75">
-                            {formatDate(plan.date)}
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="mt-2 truncate text-lg font-semibold text-white">{plan.title}</h3>
-                      <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <span className="rounded-full border border-white/12 bg-black/25 px-2.5 py-1 text-[11px] text-white/62">
-                          {plan.placeIds.length} places
-                        </span>
-                        <span className="rounded-full border border-white/12 bg-black/25 px-2.5 py-1 text-[11px] text-white/62">
-                          {plan.eventIds.length} events
-                        </span>
-                        <span className="rounded-full border border-white/12 bg-black/25 px-2.5 py-1 text-[11px] text-white/62">
-                          {Array.isArray(plan.stops) ? plan.stops.length : 0} stops
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex w-full flex-wrap items-center gap-2 self-start sm:w-auto lg:self-center">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setExpandedPlanId((current) =>
-                            String(current) === String(plan.id) ? null : plan.id
-                          )
-                        }
-                        className="rounded-full border border-cyan-200/16 bg-cyan-200/[0.08] px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-cyan-100/85 transition hover:border-cyan-200/30 sm:flex-none"
-                      >
-                        {String(expandedPlanId) === String(plan.id) ? "Collapse" : "Expand"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => removePlan(plan.id)}
-                        className="rounded-full border border-rose-200/16 bg-rose-200/[0.08] px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-rose-100/85 transition hover:border-rose-200/30 sm:flex-none"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  </div>
-
-                  {String(expandedPlanId) === String(plan.id) && Array.isArray(plan.stops) && plan.stops.length > 0 && (
-                    <div className="mt-4 space-y-3 rounded-2xl border border-white/10 bg-black/25 p-3">
-                      {Object.entries(
-                        plan.stops.reduce((acc, stop) => {
-                          const label = stop.dayLabel || "Itinerary";
-                          if (!acc[label]) acc[label] = [];
-                          acc[label].push(stop);
-                          return acc;
-                        }, {})
-                      ).map(([day, stops]) => (
-                        <div key={day} className="space-y-2">
-                          <p className="text-[11px] uppercase tracking-[0.16em] text-white/44">{day}</p>
-                          {stops.map((stop, stopIndex) => (
-                            <button
-                              key={`${stop.type}-${stop.id}-${stopIndex}`}
-                              type="button"
-                              onClick={() =>
-                                router.push(
-                                  citySelectionPath(stop.city, {
-                                    placeId: stop.type === "place" ? stop.id : "",
-                                    eventId: stop.type === "event" ? stop.id : "",
-                                  })
-                                )
-                              }
-                              className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-left text-xs text-white/75 transition hover:border-white/18 hover:text-white"
-                            >
-                              <span className="min-w-0">
-                                <span className="block truncate">
-                                  {stop.time ? `${stop.time} - ` : ""}
-                                  {stop.name}
-                                </span>
-                                <span className="mt-1 block truncate text-[10px] text-white/48">
-                                  {stopQuickContext(stop)}
-                                </span>
-                                {typeof stop.trustScore === "number" && (
-                                  <span className="mt-1 block truncate text-[10px] text-cyan-100/72">
-                                    Trust {stop.trustScore}
-                                    {stop.trustReason ? ` | ${stop.trustReason}` : ""}
-                                  </span>
-                                )}
-                              </span>
-                              <span className="ml-3 uppercase text-[10px] tracking-[0.14em] text-white/44">
-                                {stop.type}
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      ))}
-                      {plan.note && (
-                        <p className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs leading-5 text-white/60">
-                          {plan.note}
-                        </p>
-                      )}
-                    </div>
-                  )}
-                    </article>
-                  ))
-                ) : (
-                  <div className="rounded-[24px] border border-dashed border-white/12 bg-white/[0.025] px-5 py-8 text-sm leading-6 text-white/48">
-                    No plans yet. Build your first night or city flow from saved places and events.
-                  </div>
-                )}
-              </div>
-            </aside>
-          </div>
-          )}
-        </section>
-        )
+            {!isAtlasLoading && !savedPlaces.length && !savedEvents.length ? <p className="mt-4 text-sm text-white/60">{t("favorites.noSavedItems", "Save a place or event to find it here.")}</p> : null}
+          </section>
         ) : null}
 
         {showCalendarSection ? (
@@ -5447,7 +3030,7 @@ function FavoritesPageContent() {
                 {t("favorites.calendarTitle", "Your plans, beautifully in sync.")}
               </h2>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-white/62">
-                {t("favorites.calendarIntro", "Saved events, trip plans and personal moments — arranged around where you are going next.")}
+                {t("favorites.calendarSavedIntro", "Saved events and personal moments, together in your calendar.")}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 self-start">
@@ -5547,9 +3130,8 @@ function FavoritesPageContent() {
                           <div className="space-y-2">
                             {group.entries.map((entry) => {
                               const isEvent = entry.kind === "event";
-                              const isPlan = entry.kind === "plan";
-                              const railClass = isEvent ? (entry.status === "going" ? "bg-[#f5a9c6]" : "bg-[#d7c0ff]") : isPlan ? "bg-[#88d9d4]" : "bg-[#d8b678]";
-                              const sourceLabel = isEvent ? (entry.status === "going" ? t("favorites.going", "Going") : t("favorites.savedEvent", "Saved event")) : isPlan ? t("favorites.tripPlan", "Trip plan") : entry.type || t("favorites.personal", "Personal");
+                              const railClass = isEvent ? (entry.status === "going" ? "bg-[#f5a9c6]" : "bg-[#d7c0ff]") : "bg-[#d8b678]";
+                              const sourceLabel = isEvent ? (entry.status === "going" ? t("favorites.going", "Going") : t("favorites.savedEvent", "Saved event")) : entry.type || t("favorites.personal", "Personal");
                               return (
                                 <article key={`agenda-${entry.id}`} className="group relative overflow-hidden rounded-[18px] border border-white/8 bg-white/[0.028] transition hover:border-white/14 hover:bg-white/[0.045]">
                                   <span className={`absolute inset-y-0 left-0 w-[3px] ${railClass}`} />
@@ -5569,19 +3151,6 @@ function FavoritesPageContent() {
                                         className={`min-h-10 flex-none rounded-full px-3 text-[10px] font-semibold uppercase tracking-[0.1em] transition ${entry.status === "going" ? "border border-[#f5a9c6]/26 bg-[#f5a9c6]/12 text-[#ffd8e7]" : "bg-[#f5a9c6] text-[#24131d] hover:bg-[#ffc0d7]"}`}
                                       >
                                         {entry.status === "going" ? t("favorites.going", "Going") : t("favorites.markGoing", "Mark as going")}
-                                      </button>
-                                    ) : isPlan ? (
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          setActiveProfileTab("trips");
-                                          setTripWorkspaceMode("home");
-                                          setExpandedPlanId(entry.sourceId);
-                                          window.setTimeout(() => tripSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
-                                        }}
-                                        className="min-h-10 flex-none rounded-full border border-[#88d9d4]/20 bg-[#88d9d4]/8 px-3 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#bff5ef] transition hover:border-[#88d9d4]/36"
-                                      >
-                                          {t("favorites.openTrip", "Open trip")}
                                       </button>
                                     ) : null}
                                   </div>
@@ -5627,16 +3196,11 @@ function FavoritesPageContent() {
               onToggleGoing={toggleCalendarGoing}
               onShowOnMap={openCalendarEntryOnMap}
               onDirections={openCalendarDirections}
-              onAddToTrip={addCalendarEventToTrip}
+
               onEnablePush={enableCalendarPush}
               pushState={calendarPushState}
               onOpenEvent={(entry) => router.push(citySelectionPath(entry.city, { eventId: entry.sourceId }))}
-              onOpenTrip={(entry) => {
-                setActiveProfileTab("trips");
-                setTripWorkspaceMode("home");
-                setExpandedPlanId(entry.sourceId);
-                window.setTimeout(() => tripSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
-              }}
+
             />
           ) : (
           <div className="grid gap-5 xl:grid-cols-[minmax(0,1.18fr)_minmax(24rem,0.82fr)] xl:items-stretch">
@@ -5694,7 +3258,6 @@ function FavoritesPageContent() {
                   const isSelected = selectedCalendarDateKey === day.dateKey;
                   const isToday = todayDateKey === day.dateKey;
                   const hasEvent = entries.some((entry) => entry.kind === "event");
-                  const hasPlan = entries.some((entry) => entry.kind === "plan");
                   const hasPersonal = entries.some((entry) => entry.kind === "personal");
                   return (
                     <button
@@ -5723,7 +3286,7 @@ function FavoritesPageContent() {
                       </div>
                       <div className="mt-3 flex flex-wrap gap-1">
                         {hasEvent ? <span className="h-2 w-2 rounded-full bg-rose-300" /> : null}
-                        {hasPlan ? <span className="h-2 w-2 rounded-full bg-cyan-300" /> : null}
+
                         {hasPersonal ? <span className="h-2 w-2 rounded-full bg-amber-300" /> : null}
                       </div>
                       {entries[0]?.title ? (
@@ -5756,12 +3319,9 @@ function FavoritesPageContent() {
                   selectedCalendarEntries.map((entry) => {
                     const isPersonal = entry.kind === "personal";
                     const isEvent = entry.kind === "event";
-                    const isPlan = entry.kind === "plan";
                     const toneClass = isEvent
                       ? "border-rose-200/18 bg-rose-200/[0.075] text-rose-100"
-                      : isPlan
-                        ? "border-cyan-200/18 bg-cyan-200/[0.075] text-cyan-100"
-                        : "border-amber-200/18 bg-amber-200/[0.075] text-amber-100";
+                      : "border-amber-200/18 bg-amber-200/[0.075] text-amber-100";
                     return (
                       <article
                         key={`selected-calendar-${entry.id}`}
@@ -5770,7 +3330,7 @@ function FavoritesPageContent() {
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <span className={`rounded-full border px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] ${toneClass}`}>
-                              {isEvent ? "Saved event" : isPlan ? "Trip plan" : entry.type || "Personal"}
+                              {isEvent ? "Saved event" : entry.type || "Personal"}
                             </span>
                             <h4 className="mt-2 truncate text-sm font-semibold text-white">{entry.title}</h4>
                             <p className="mt-1 text-xs text-white/54">
@@ -5820,13 +3380,7 @@ function FavoritesPageContent() {
                               >
                                 Open
                               </button>
-                              <button
-                                type="button"
-                                onClick={() => quickCheckinFromItem(entry.raw, "event")}
-                                className="rounded-full border border-fuchsia-200/20 bg-fuchsia-200/10 px-3 py-1 text-[10px] uppercase tracking-[0.11em] text-fuchsia-100 transition hover:border-fuchsia-200/38"
-                              >
-                                Check in
-                              </button>
+
                             </>
                           ) : null}
                           {isPersonal ? (
@@ -5858,20 +3412,7 @@ function FavoritesPageContent() {
                               </button>
                             </>
                           ) : null}
-                          {isPlan ? (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setActiveProfileTab("trips");
-                                setTripWorkspaceMode("home");
-                                setExpandedPlanId(entry.sourceId);
-                                window.setTimeout(() => tripSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
-                              }}
-                              className="rounded-full border border-cyan-200/24 bg-cyan-200/12 px-3 py-1 text-[10px] uppercase tracking-[0.11em] text-cyan-100 transition hover:border-cyan-200/42"
-                            >
-                              Open plan
-                            </button>
-                          ) : null}
+                          {null}
                         </div>
                       </article>
                     );
@@ -5967,56 +3508,8 @@ function FavoritesPageContent() {
         </section>
         ) : null}
 
-        {pendingTripItem ? (
-          <div
-            className="fixed inset-0 z-[120] flex items-end justify-center bg-black/68 p-3 backdrop-blur-sm sm:items-center"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="trip-picker-title"
-            onClick={() => setPendingTripItem(null)}
-          >
-            <div
-              className="w-full max-w-md rounded-[26px] border border-white/12 bg-[linear-gradient(180deg,#211721,#110f14)] p-4 shadow-[0_30px_100px_rgba(0,0,0,0.62)] sm:p-5"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#9ce9e3]/72">{locale === "pt" ? "Adicionar à viagem" : "Add to trip"}</p>
-                  <h3 id="trip-picker-title" className="mt-1 text-xl font-semibold tracking-[-0.025em] text-white">
-                    Choose a {pendingTripItem.item?.city || "matching"} trip
-                  </h3>
-                  <p className="mt-1.5 text-sm text-white/52">{pendingTripItem.item?.name}</p>
-                </div>
-                <button type="button" onClick={() => setPendingTripItem(null)} aria-label="Close trip chooser" className="flex h-11 w-11 flex-none items-center justify-center rounded-full text-xl text-white/48 transition hover:bg-white/[0.06] hover:text-white">×</button>
-              </div>
-              <div className="mt-4 space-y-2">
-                {pendingTripItem.matchingPlans.map((plan) => {
-                  const alreadyAdded = (plan.stops || []).some((stop) => stop.type === pendingTripItem.itemType && String(stop.id) === String(pendingTripItem.item?.id));
-                  return (
-                    <button
-                      key={`trip-picker-${plan.id}`}
-                      type="button"
-                      onClick={() => addItemToPlan(plan, pendingTripItem.item, pendingTripItem.itemType)}
-                      className="flex min-h-14 w-full items-center justify-between gap-3 rounded-[16px] border border-white/9 bg-white/[0.035] px-4 text-left transition hover:border-[#88d9d4]/28 hover:bg-[#88d9d4]/7 focus-visible:outline-2 focus-visible:outline-[#88d9d4]"
-                    >
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm font-semibold text-white/88">{plan.title || "Untitled trip"}</span>
-                        <span className="mt-0.5 block text-xs text-white/42">{plan.date ? formatDate(plan.date) : "Dates undecided"} · {(plan.stops || []).length} stops</span>
-                      </span>
-                      <span className={`flex-none text-[10px] font-semibold uppercase tracking-[0.1em] ${alreadyAdded ? "text-white/36" : "text-[#9ce9e3]"}`}>{alreadyAdded ? "Added" : "Choose"}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        ) : null}
       </div>
     </main>
   );
 }
-
-
-
-
 

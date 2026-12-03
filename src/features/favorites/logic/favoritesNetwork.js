@@ -26,35 +26,6 @@ export function mapProfileDisplayNamesByUserId(profileRows = []) {
   );
 }
 
-export function mapPresenceByUserId(presenceRows = []) {
-  const presenceMap = {};
-  (Array.isArray(presenceRows) ? presenceRows : []).forEach((row) => {
-    const userId = String(row.user_id || "");
-    if (!userId) return;
-    presenceMap[userId] = {
-      isOnline: Boolean(row.is_online),
-      lastSeenAt: row.last_seen_at || null,
-    };
-  });
-  return presenceMap;
-}
-
-export function mapFollowingCheckinsWithOwnerNames({
-  checkinRows = [],
-  displayNameByUserId = new Map(),
-  mapCheckinRow,
-}) {
-  return (Array.isArray(checkinRows) ? checkinRows : []).map((row) => {
-    const normalized = mapCheckinRow(row);
-    const ownerId = String(row.user_id || "");
-    return {
-      ...normalized,
-      ownerUserId: ownerId,
-      ownerName: displayNameByUserId.get(ownerId) || "Member",
-    };
-  });
-}
-
 export function hasTrustNetworkMissingTables({
   followingError,
   feedError,
@@ -77,12 +48,6 @@ export function normalizeTrustNetworkRows({
     followingUserIds: follows.map((row) => String(row.followed_user_id || "")).filter(Boolean),
     feedRows: feed,
   };
-}
-
-export function normalizeCheckins(rows = [], mapCheckinRow) {
-  return (Array.isArray(rows) ? rows : [])
-    .map((row) => mapCheckinRow(row))
-    .sort((a, b) => new Date(b.checkedInAt || 0) - new Date(a.checkedInAt || 0));
 }
 
 function hasMeaningfulDisplayName(value) {

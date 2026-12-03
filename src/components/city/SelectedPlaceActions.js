@@ -15,7 +15,6 @@ export default function SelectedPlaceActions({
   const { t } = useLocale();
   const isSaved = favorites.includes(String(selectedPlace.id));
   const canShowOnMap = Number.isFinite(Number(selectedPlace.lat)) && Number.isFinite(Number(selectedPlace.lng));
-  const addToTripHref = `/favorites?trip_add_type=place&trip_add_id=${encodeURIComponent(String(selectedPlace.id))}&trip_add_city=${encodeURIComponent(String(selectedPlace.city || ""))}`;
 
   return (
     <div className="mt-3 flex flex-wrap gap-2">
@@ -32,13 +31,6 @@ export default function SelectedPlaceActions({
       >
         {isSaved ? t("city.savedInAtlas", "Saved in atlas") : t("city.saveToAtlas", "Save to atlas")}
       </button>
-
-      <a
-        href={addToTripHref}
-        className="qa-action inline-flex min-h-9 items-center justify-center rounded-full border border-white/[0.12] px-3 py-2 text-xs font-semibold text-white/68 transition hover:border-[#d7c0ff]/38 hover:text-[#e4d6ff]"
-      >
-        {t("city.addToTrip", "+ Add to trip")}
-      </a>
 
       <button
         type="button"

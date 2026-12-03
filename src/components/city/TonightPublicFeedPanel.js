@@ -3,7 +3,7 @@
 import EventPulseEmptyState from "@/components/city/EventPulseEmptyState";
 import SectionSkeleton from "@/components/city/SectionSkeleton";
 import { normalizeEventRange } from "@/features/city/eventRailFeature";
-import { polishEventDescription } from "@/features/city/liveVibeFeature";
+import { polishEventDescription } from "@/features/city/cityTextFeature";
 import { ChevronRight } from "lucide-react";
 
 export default function TonightPublicFeedPanel({

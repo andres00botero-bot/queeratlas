@@ -6,7 +6,7 @@ import SectionSkeleton from "@/components/city/SectionSkeleton";
 import VibeTagChips from "@/components/ui/VibeTagChips";
 import { qualityPillClass } from "@/features/city/adminDrawerFeature";
 import { normalizeEventRange } from "@/features/city/eventRailFeature";
-import { polishEventDescription } from "@/features/city/liveVibeFeature";
+import { polishEventDescription } from "@/features/city/cityTextFeature";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 
 export default function CityEventsRailSection({

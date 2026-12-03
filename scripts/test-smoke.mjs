@@ -31,10 +31,8 @@ function checkNoTravelGay(filePath) {
 
 function checkNoDesktopMirrorFiles() {
   const mirroredPaths = [
-    "Desktop/Websida/gay-guide/.qa_temp_clone/src/components/planner/TripPlannerV2.js",
     "Desktop/Websida/gay-guide/.qa_temp_clone/src/lib/cities.js",
     "Desktop/Websida/gay-guide/.qa_temp_clone/src/lib/seedPlacesContent.js",
-    "Desktop/Websida/gay-guide/src/components/planner/TripPlannerV2.js",
     "Desktop/Websida/gay-guide/src/lib/cities.js",
     "Desktop/Websida/gay-guide/src/lib/seedPlacesContent.js",
   ];

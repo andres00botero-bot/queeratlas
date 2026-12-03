@@ -3,7 +3,7 @@
 import Link from "next/link";
 import SelectedEventActions from "@/components/city/SelectedEventActions";
 import SelectedEventAdminControls from "@/components/city/SelectedEventAdminControls";
-import SelectedEventLiveVibePanel from "@/components/city/SelectedEventLiveVibePanel";
+
 import SelectedEventMetaCards from "@/components/city/SelectedEventMetaCards";
 import SelectedEventSummary from "@/components/city/SelectedEventSummary";
 import SelectedEventTrustSignals from "@/components/city/SelectedEventTrustSignals";
@@ -16,14 +16,6 @@ export default function SelectedEventPanel({
   onClose,
   cityLabel,
   cityName,
-  liveVibeOptions,
-  eventLiveVibeSignalKey,
-  isSubmittingEventLiveVibe,
-  eventLiveVibeSubmittingKey,
-  eventLiveVibeJustSentKey,
-  handleSubmitEventLiveVibe,
-  isMember,
-  eventLiveVibeSelectedOption,
   selectedEventQuality,
   formatDate,
   selectedEventQualityStatus,
@@ -72,18 +64,6 @@ export default function SelectedEventPanel({
           cityLabel={cityLabel}
           cityName={cityName}
           showEventOnMap={showEventOnMap}
-          liveSignal={
-            <SelectedEventLiveVibePanel
-              LIVE_VIBE_OPTIONS={liveVibeOptions}
-              eventLiveVibeSignalKey={eventLiveVibeSignalKey}
-              isSubmittingEventLiveVibe={isSubmittingEventLiveVibe}
-              eventLiveVibeSubmittingKey={eventLiveVibeSubmittingKey}
-              eventLiveVibeJustSentKey={eventLiveVibeJustSentKey}
-              handleSubmitEventLiveVibe={handleSubmitEventLiveVibe}
-              isMember={isMember}
-              eventLiveVibeSelectedOption={eventLiveVibeSelectedOption}
-            />
-          }
         />
         <div className="mt-5 text-xs leading-5 text-white/56">
           <Link

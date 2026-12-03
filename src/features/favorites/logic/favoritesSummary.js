@@ -10,31 +10,6 @@ export function computeAllCities({
     .filter(Boolean);
 }
 
-export function computeCheckinCountryOptions({
-  cityCountryLookup,
-  residentCountry = "",
-}) {
-  return [...new Set([...(cityCountryLookup?.values?.() || []), String(residentCountry || "").trim()].filter(Boolean))]
-    .sort((a, b) => a.localeCompare(b));
-}
-
-export function computeCheckinCityOptions({
-  cityCountryLookup,
-  cityLabelLookup,
-  selectedCountry = "",
-  formatCityLabel,
-}) {
-  const normalizedCountry = String(selectedCountry || "").trim().toLowerCase();
-  const entries = [...(cityCountryLookup?.entries?.() || [])].filter(([, country]) => {
-    if (!normalizedCountry) return true;
-    return String(country).toLowerCase() === normalizedCountry;
-  });
-  return entries
-    .map(([cityKey]) => cityLabelLookup.get(cityKey) || formatCityLabel(cityKey))
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b));
-}
-
 export function computeTopVibe({
   savedPlaces = [],
   resolvePrimaryVibeKey,
@@ -86,12 +61,6 @@ export function computeThisWeekAdds(added = [], now = new Date()) {
     const date = new Date(item.date);
     return date >= weekAgo;
   }).length;
-}
-
-export function computeRecentCheckins(checkins = [], limit = 10) {
-  return [...(checkins || [])]
-    .sort((a, b) => new Date(b.checkedInAt || 0) - new Date(a.checkedInAt || 0))
-    .slice(0, limit);
 }
 
 export function computeSavedPlaces({

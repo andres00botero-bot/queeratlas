@@ -1,3 +1,8 @@
+export function isMissingTableError(error) {
+  const code = String(error?.code || "");
+  return code === "42P01" || code === "PGRST205";
+}
+
 function safeParseJson(value) {
   if (typeof value !== "string") return null;
   const trimmed = value.trim();

@@ -43,27 +43,7 @@ export default function CityDetailsLayer({
   cityName,
   typeLabels,
   selectedPlaceSafetySignal,
-  liveVibeSummary,
-  liveVibeHeadline,
-  liveVibePulse,
-  liveVibeConsensus,
-  liveVibeUpdatedLabel,
-  liveVibeTableMissing,
-  handleSubmitLiveVibe,
-  isSubmittingLiveVibe,
-  liveVibeMyActiveSignalKey,
-  liveVibeSubmittingKey,
-  liveVibeJustSentKey,
-  liveVibeOptions,
   isMember,
-  liveVibeSelectedOption,
-  isLoadingLiveVibe,
-  liveVibeError,
-  liveVibeCooldownRemainingSec,
-  showLiveVibeMomentum,
-  setShowLiveVibeMomentum,
-  liveVibeMemberMomentum,
-  liveVibeStreakNudge,
   selectedPlaceQuality,
   selectedPlaceQualityStatus,
   trustedPlaceSavesCount,
@@ -102,12 +82,6 @@ export default function CityDetailsLayer({
   setComment,
   handleSubmitPlaceReview,
   closeEvent,
-  eventLiveVibeSignalKey,
-  isSubmittingEventLiveVibe,
-  eventLiveVibeSubmittingKey,
-  eventLiveVibeJustSentKey,
-  handleSubmitEventLiveVibe,
-  eventLiveVibeSelectedOption,
   selectedEventQuality,
   selectedEventQualityStatus,
   trustedEventSavesCount,
@@ -187,27 +161,7 @@ export default function CityDetailsLayer({
             cityName={cityName}
             typeLabels={typeLabels}
             selectedPlaceSafetySignal={selectedPlaceSafetySignal}
-            liveVibeSummary={liveVibeSummary}
-            liveVibeHeadline={liveVibeHeadline}
-            liveVibePulse={liveVibePulse}
-            liveVibeConsensus={liveVibeConsensus}
-            liveVibeUpdatedLabel={liveVibeUpdatedLabel}
-            liveVibeTableMissing={liveVibeTableMissing}
-            handleSubmitLiveVibe={handleSubmitLiveVibe}
-            isSubmittingLiveVibe={isSubmittingLiveVibe}
-            liveVibeMyActiveSignalKey={liveVibeMyActiveSignalKey}
-            liveVibeSubmittingKey={liveVibeSubmittingKey}
-            liveVibeJustSentKey={liveVibeJustSentKey}
-            liveVibeOptions={liveVibeOptions}
             isMember={isMember}
-            liveVibeSelectedOption={liveVibeSelectedOption}
-            isLoadingLiveVibe={isLoadingLiveVibe}
-            liveVibeError={liveVibeError}
-            liveVibeCooldownRemainingSec={liveVibeCooldownRemainingSec}
-            showLiveVibeMomentum={showLiveVibeMomentum}
-            setShowLiveVibeMomentum={setShowLiveVibeMomentum}
-            liveVibeMemberMomentum={liveVibeMemberMomentum}
-            liveVibeStreakNudge={liveVibeStreakNudge}
             selectedPlaceQuality={selectedPlaceQuality}
             selectedPlaceQualityStatus={selectedPlaceQualityStatus}
             refreshEntityQuality={refreshEntityQuality}
@@ -260,14 +214,7 @@ export default function CityDetailsLayer({
             onClose={closeEvent}
             cityLabel={cityLabel}
             cityName={cityName}
-            liveVibeOptions={liveVibeOptions}
-            eventLiveVibeSignalKey={eventLiveVibeSignalKey}
-            isSubmittingEventLiveVibe={isSubmittingEventLiveVibe}
-            eventLiveVibeSubmittingKey={eventLiveVibeSubmittingKey}
-            eventLiveVibeJustSentKey={eventLiveVibeJustSentKey}
-            handleSubmitEventLiveVibe={handleSubmitEventLiveVibe}
             isMember={isMember}
-            eventLiveVibeSelectedOption={eventLiveVibeSelectedOption}
             selectedEventQuality={selectedEventQuality}
             formatDate={formatDate}
             selectedEventQualityStatus={selectedEventQualityStatus}

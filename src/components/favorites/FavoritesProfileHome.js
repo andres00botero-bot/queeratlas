@@ -50,7 +50,6 @@ export default function FavoritesProfileHome({
   onRemoveMoment,
   onOpenFriend,
   onOpenRecentSave,
-  onAddRecentSaveToTrip,
   onEditProfile,
   onCloseProfile,
   onFollow,
@@ -73,7 +72,7 @@ export default function FavoritesProfileHome({
           {stats.filter((stat) => stat.label !== "Friends").map((stat) => <button key={stat.label} type="button" onClick={stat.onClick} className="text-left"><span className="block text-lg font-semibold text-white">{stat.value}</span><span className="text-[11px] uppercase tracking-[0.1em] text-white/44">{stat.label}</span></button>)}
         </div>
 
-        {!isReadOnly ? <section className="mt-7" aria-labelledby="atlas-signature-heading"><div className="flex items-end justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#88d9d4]/72">Your Atlas signature</p><h3 id="atlas-signature-heading" className="mt-1 text-xl font-semibold tracking-[-0.03em] text-white">Cities that hold your story</h3></div><MapPin className="h-5 w-5 text-[#88d9d4]/54" aria-hidden="true" /></div>{citySignals.length ? <div className="mt-4 grid gap-2 sm:grid-cols-3">{citySignals.map((signal) => <button key={signal.city} type="button" onClick={() => stats.find((stat) => stat.label === "Cities")?.onClick?.()} className="rounded-[18px] border border-white/[0.09] bg-white/[0.035] p-4 text-left transition hover:border-[#88d9d4]/28 hover:bg-[#88d9d4]/[0.05]"><p className="truncate text-base font-semibold text-white">{signal.city}</p><p className="mt-2 text-xs leading-5 text-white/48">{signal.saved ? `${signal.saved} saved` : ""}{signal.saved && signal.visited ? " · " : ""}{signal.visited ? `${signal.visited} visited` : ""}{signal.trips ? `${(signal.saved || signal.visited) ? " · " : ""}${signal.trips} trip` : ""}</p></button>)}</div> : <p className="mt-3 text-sm text-white/48">Save a place or check in to start shaping your Atlas.</p>}</section> : null}
+        {!isReadOnly ? <section className="mt-7" aria-labelledby="atlas-signature-heading"><div className="flex items-end justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#88d9d4]/72">Your Atlas signature</p><h3 id="atlas-signature-heading" className="mt-1 text-xl font-semibold tracking-[-0.03em] text-white">Cities that hold your story</h3></div><MapPin className="h-5 w-5 text-[#88d9d4]/54" aria-hidden="true" /></div>{citySignals.length ? <div className="mt-4 grid gap-2 sm:grid-cols-3">{citySignals.map((signal) => <button key={signal.city} type="button" onClick={() => stats.find((stat) => stat.label === "Cities")?.onClick?.()} className="rounded-[18px] border border-white/[0.09] bg-white/[0.035] p-4 text-left transition hover:border-[#88d9d4]/28 hover:bg-[#88d9d4]/[0.05]"><p className="truncate text-base font-semibold text-white">{signal.city}</p><p className="mt-2 text-xs leading-5 text-white/48">{signal.saved ? `${signal.saved} saved` : ""}{signal.saved && signal.visited ? " · " : ""}{signal.visited ? `${signal.visited} visited` : ""}</p></button>)}</div> : <p className="mt-3 text-sm text-white/48">Save a place to start shaping your Atlas.</p>}</section> : null}
 
         {!isReadOnly ? (
           <div className="mt-7">
@@ -87,7 +86,6 @@ export default function FavoritesProfileHome({
                       <span className="mt-2 block line-clamp-2 text-sm font-semibold text-white">{item.name}</span>
                       <span className="mt-2 block text-xs text-white/48">{item.city}</span>
                     </button>
-                    <button type="button" onClick={() => onAddRecentSaveToTrip?.(item)} className="mt-2 min-h-10 w-full rounded-full border border-[#f5a9c6]/20 bg-[#f5a9c6]/8 px-3 text-[11px] font-semibold text-[#ffd8e7] transition hover:border-[#f5a9c6]/38 hover:bg-[#f5a9c6]/14 focus-visible:outline-2 focus-visible:outline-[#f5a9c6]">+ {t("favorites.addToTrip", "Add to trip")}</button>
                   </article>
                 ))}
               </div>

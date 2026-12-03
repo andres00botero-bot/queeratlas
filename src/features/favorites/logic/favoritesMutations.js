@@ -41,30 +41,6 @@ export function addFavoriteLocalState({
   };
 }
 
-export function buildQuickCheckinPayload({
-  item,
-  itemType = "place",
-  cityCountryLookup = new Map(),
-  normalizeCityKey,
-}) {
-  if (!item) return null;
-  const cityValue = String(item.city || "");
-  const countryValue = cityCountryLookup.get(normalizeCityKey(cityValue)) || "";
-  return {
-    mode: "trip",
-    privacy: "private",
-    country: countryValue,
-    city: cityValue,
-    label: String(item.name || item.title || "Unknown stop"),
-    address: String(item.location || item.address || ""),
-    note: "",
-    lat: item.lat,
-    lng: item.lng,
-    placeId: itemType === "place" ? String(item.id || "") : "",
-    eventId: itemType === "event" ? String(item.id || "") : "",
-  };
-}
-
 export function removeFollowingLocalState({
   followingUserIds = [],
   followingFeedRows = [],
@@ -83,18 +59,6 @@ export function addFollowingUserIdLocalState(followingUserIds = [], targetUserId
   const normalized = String(targetUserId || "");
   if (!normalized) return followingUserIds || [];
   return [...new Set([...(followingUserIds || []), normalized])];
-}
-
-export function removePlanLocalState({
-  plans = [],
-  expandedPlanId = null,
-  planId = "",
-}) {
-  const normalized = String(planId || "");
-  return {
-    plans: (plans || []).filter((entry) => String(entry.id) !== normalized),
-    expandedPlanId: String(expandedPlanId) === normalized ? null : expandedPlanId,
-  };
 }
 
 export function normalizeFavoriteIds(favorites = []) {

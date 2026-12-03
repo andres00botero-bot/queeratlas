@@ -12,7 +12,6 @@ export default function SelectedEventSummary({
   selectedEvent,
   cityLabel = "",
   showEventOnMap,
-  liveSignal = null,
 }) {
   if (!selectedEvent) return null;
 
@@ -43,7 +42,6 @@ export default function SelectedEventSummary({
         </p>
       )}
       <SelectedEntityMiniMap entity={selectedEvent} kind="event" onExpand={showEventOnMap} />
-      {liveSignal}
       <div className="mb-3 h-1.5 w-24 rounded-full bg-gradient-to-r from-violet-300 via-fuchsia-300 to-cyan-200" />
       {selectedEvent.description?.trim() && (
         <div className="mb-1 rounded-xl border border-white/10 bg-white/[0.03] p-3">

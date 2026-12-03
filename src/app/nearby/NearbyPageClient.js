@@ -164,7 +164,6 @@ export default function NearbyPageClient() {
                       </span>
                       <span className="flex flex-col items-end gap-2 pl-1"><span className="whitespace-nowrap text-sm font-bold tabular-nums text-cyan-100">{formatNearbyDistance(item.distanceKm)}</span><ArrowRight size={17} className="text-white/38 transition group-hover:translate-x-0.5 group-hover:text-cyan-100" aria-hidden="true" /></span>
                     </Link>
-                    <Link href={`/favorites?trip_add_type=${isEvent ? "event" : "place"}&trip_add_id=${encodeURIComponent(String(item.id))}&trip_add_city=${encodeURIComponent(String(item.city || ""))}`} className="mt-2 flex min-h-10 w-full items-center justify-center rounded-full border border-fuchsia-200/22 bg-fuchsia-200/8 px-3 text-xs font-semibold text-fuchsia-100 transition hover:border-fuchsia-200/40 hover:bg-fuchsia-200/14">+ Add to trip</Link>
                   </article>
                 );
               })}

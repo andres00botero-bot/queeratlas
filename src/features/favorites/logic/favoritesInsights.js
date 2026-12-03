@@ -268,72 +268,6 @@ export function computeWeeklyDigest({
   };
 }
 
-export function computeMomentumMilestones({
-  checkins = [],
-  totalPlaces = 0,
-  normalizeCityKey,
-}) {
-  const checkinCount = checkins.length;
-  const checkinCityCount = new Set(
-    checkins.map((item) => normalizeCityKey(item.city)).filter(Boolean)
-  ).size;
-  const weekendActivityCount = new Set(
-    checkins
-      .map((item) => {
-        const date = new Date(item.checkedInAt || item.createdAt || "");
-        if (Number.isNaN(date.getTime())) return "";
-        const year = date.getUTCFullYear();
-        const month = String(date.getUTCMonth() + 1).padStart(2, "0");
-        const day = String(date.getUTCDate()).padStart(2, "0");
-        return `${year}-${month}-${day}`;
-      })
-      .filter(Boolean)
-  ).size;
-
-  const items = [
-    {
-      id: "first-checkin",
-      label: "First check-in",
-      current: checkinCount,
-      target: 1,
-    },
-    {
-      id: "cities-5",
-      label: "5 cities explored",
-      current: checkinCityCount,
-      target: 5,
-    },
-    {
-      id: "venues-10",
-      label: "10 places saved",
-      current: totalPlaces,
-      target: 10,
-    },
-    {
-      id: "weekends-3",
-      label: "3 active days",
-      current: weekendActivityCount,
-      target: 3,
-    },
-  ].map((item) => ({
-    ...item,
-    done: item.current >= item.target,
-    progress: Math.max(0, Math.min(1, item.current / item.target)),
-  }));
-
-  const completed = items.filter((item) => item.done).length;
-  const overallProgress = items.length ? completed / items.length : 0;
-  const nextMilestone = items.find((item) => !item.done) || null;
-
-  return {
-    items,
-    completed,
-    total: items.length,
-    overallProgress,
-    nextMilestone,
-  };
-}
-
 export function computeContributionCountsFromCollections({
   stories = [],
   guides = [],
@@ -365,20 +299,4 @@ export function computeContributionCountsFromCollections({
     topics: mineTopics,
     total: mineStories + mineGuides + mineIdeas + mineTopics,
   };
-}
-
-export function computePlannerCities({ configCities = [], places = [], events = [] }) {
-  const allCities = [...(configCities || []), ...(places || []).map((item) => item?.city), ...(events || []).map((item) => item?.city)];
-  const byNormalizedKey = new Map();
-
-  allCities.forEach((rawCity) => {
-    const city = String(rawCity || "").trim();
-    if (!city) return;
-    const key = city.toLowerCase();
-    if (!byNormalizedKey.has(key)) {
-      byNormalizedKey.set(key, city);
-    }
-  });
-
-  return [...byNormalizedKey.values()].sort((a, b) => a.localeCompare(b));
 }

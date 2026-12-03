@@ -1,7 +1,7 @@
 "use client";
 
 import SectionSkeleton from "@/components/city/SectionSkeleton";
-import { polishGuideText } from "@/features/city/liveVibeFeature";
+import { polishGuideText } from "@/features/city/cityTextFeature";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 
 export default function QuickGuideSection({

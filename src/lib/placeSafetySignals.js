@@ -1,6 +1,4 @@
-const CHECKIN_LOOKBACK_HOURS = 72;
 const INCIDENT_LOOKBACK_DAYS = 45;
-const LIVE_SIGNAL_LOOKBACK_HOURS = 24;
 
 function toMs(value) {
   const timestamp = new Date(value || "").getTime();
@@ -29,15 +27,13 @@ function makeBaseSignal() {
     label: "Low data",
     tone: "neutral",
     confidence: "low",
-    recentCheckins: 0,
-    welcomingSignals: 0,
+
     openIncidents: 0,
     safetyReviewAvg: null,
     safetyReviewCount: 0,
     lastUpdatedMs: null,
     details: {
-      checkinBoost: 0,
-      welcomingBoost: 0,
+
       incidentPenalty: 0,
       safetyReviewBoost: 0,
       dataPoints: 0,
@@ -94,9 +90,7 @@ export function formatSafetyShields(count = 0) {
 
 export function buildPlaceSafetySignalMap({
   places = [],
-  checkins = [],
   reports = [],
-  liveSignals = [],
   reviewSafety = [],
   nowTs = Date.now(),
 } = {}) {
@@ -110,47 +104,7 @@ export function buildPlaceSafetySignalMap({
     [...placeIds].map((placeId) => [placeId, makeBaseSignal()]),
   );
 
-  const checkinCutoffMs = nowTs - CHECKIN_LOOKBACK_HOURS * 60 * 60 * 1000;
   const incidentCutoffMs = nowTs - INCIDENT_LOOKBACK_DAYS * 24 * 60 * 60 * 1000;
-  const liveCutoffMs = nowTs - LIVE_SIGNAL_LOOKBACK_HOURS * 60 * 60 * 1000;
-
-  for (const row of Array.isArray(checkins) ? checkins : []) {
-    const placeId = normalizePlaceId(row?.place_id);
-    if (!placeIds.has(placeId)) continue;
-    const checkedAtMs = toMs(row?.checked_in_at);
-    if (!checkedAtMs || checkedAtMs < checkinCutoffMs) continue;
-
-    const ageMs = Math.max(0, nowTs - checkedAtMs);
-    const weight = timeDecayWeight(ageMs, 18);
-    const signal = map[placeId];
-    signal.recentCheckins += 1;
-    signal.details.checkinBoost += 4.2 * weight;
-    signal.details.dataPoints += 1;
-    signal.lastUpdatedMs = Math.max(signal.lastUpdatedMs || 0, checkedAtMs);
-  }
-
-  for (const row of Array.isArray(liveSignals) ? liveSignals : []) {
-    const placeId = normalizePlaceId(row?.place_id);
-    if (!placeIds.has(placeId)) continue;
-    const createdAtMs = toMs(row?.created_at);
-    if (!createdAtMs || createdAtMs < liveCutoffMs) continue;
-
-    const signalKey = String(row?.signal_key || "").trim();
-    const ageMs = Math.max(0, nowTs - createdAtMs);
-    const weight = timeDecayWeight(ageMs, 8);
-    const signal = map[placeId];
-
-    if (signalKey === "dancing" || signalKey === "packed") {
-      signal.welcomingSignals += 1;
-      signal.details.welcomingBoost += 2.7 * weight;
-      signal.details.dataPoints += 1;
-    } else if (signalKey === "off_vibe") {
-      signal.details.incidentPenalty += 2.2 * weight;
-      signal.details.dataPoints += 1;
-    }
-
-    signal.lastUpdatedMs = Math.max(signal.lastUpdatedMs || 0, createdAtMs);
-  }
 
   for (const row of Array.isArray(reports) ? reports : []) {
     const placeId = normalizePlaceId(row?.target_id ?? row?.targetId);
@@ -200,9 +154,7 @@ export function buildPlaceSafetySignalMap({
   for (const placeId of placeIds) {
     const signal = map[placeId];
     const scoreRaw =
-      58 +
-      signal.details.checkinBoost +
-      signal.details.welcomingBoost -
+      58 -
       signal.details.incidentPenalty +
       signal.details.safetyReviewBoost;
     const score = Math.round(clamp(scoreRaw, 0, 100));

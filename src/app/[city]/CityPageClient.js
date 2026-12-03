@@ -30,16 +30,7 @@ import {
   normalizePlaceVibeTags,
   normalizeVibeTags,
 } from "@/lib/vibeTaxonomy";
-import {
-  buildLiveVibeHeadline,
-  formatLiveVibeUpdatedAt,
-  getLiveVibeConsensus,
-  getLiveVibeMemberMomentum,
-  getLiveVibePulse,
-  isMissingTableError,
-  LIVE_VIBE_OPTIONS,
-  summarizeLiveVibeSignals,
-} from "@/lib/liveVibe";
+import { isMissingTableError } from "@/lib/supabaseErrorGuards";
 import { usePlaces } from "@/lib/usePlaces";
 import { useMapboxStylesheet } from "@/lib/useMapboxStylesheet";
 import { evaluateMapInitReadiness, shouldTriggerMapFallback } from "@/lib/mapInitGuard";
@@ -86,9 +77,8 @@ import {
 } from "@/features/city/cityEventGuards";
 import {
   getCityHeroCopy,
-  LIVE_VIBE_COOLDOWN_MS,
   polishEventDescription,
-} from "@/features/city/liveVibeFeature";
+} from "@/features/city/cityTextFeature";
 import {
   normalizeServiceImageUrls,
   resolveCityFromPathname,
@@ -363,19 +353,6 @@ export default function CityPageClient({ indexableContent = null }) {
   const [isSubmittingReview, setIsSubmittingReview] = useState(false);
   const reviewStartedForPlaceRef = useRef("");
   const { toast, showToast } = useActionToast();
-  const [selectedPlaceDbId, setSelectedPlaceDbId] = useState("");
-  const [liveVibeRows, setLiveVibeRows] = useState([]);
-  const [isLoadingLiveVibe, setIsLoadingLiveVibe] = useState(false);
-  const [liveVibeError, setLiveVibeError] = useState("");
-  const [isSubmittingLiveVibe, setIsSubmittingLiveVibe] = useState(false);
-  const [liveVibeTableMissing, setLiveVibeTableMissing] = useState(false);
-  const [liveVibeSubmittingKey, setLiveVibeSubmittingKey] = useState("");
-  const [liveVibeJustSentKey, setLiveVibeJustSentKey] = useState("");
-  const [showLiveVibeMomentum, setShowLiveVibeMomentum] = useState(false);
-  const [isSubmittingEventLiveVibe, setIsSubmittingEventLiveVibe] = useState(false);
-  const [eventLiveVibeSubmittingKey, setEventLiveVibeSubmittingKey] = useState("");
-  const [eventLiveVibeJustSentKey, setEventLiveVibeJustSentKey] = useState("");
-  const [eventLiveVibeSignalKey, setEventLiveVibeSignalKey] = useState("");
   const [eventsLoading, setEventsLoading] = useState(true);
   const [eventsLoadError, setEventsLoadError] = useState("");
   const [mapError, setMapError] = useState("");
@@ -571,7 +548,7 @@ export default function CityPageClient({ indexableContent = null }) {
       essential: true,
       duration: 900,
     });
-  }, [config?.center, config?.overviewBounds, config?.zoom]);
+  }, [config]);
 
   const handleGoHomeDesktop = useCallback(() => {
     setAddMode(false);
@@ -824,19 +801,9 @@ export default function CityPageClient({ indexableContent = null }) {
       const numericPlaceIds = placeIds
         .map((value) => Number(value))
         .filter((value) => Number.isFinite(value) && value > 0);
-      const checkinLookbackIso = new Date(Date.now() - 72 * 60 * 60 * 1000).toISOString();
       const reportLookbackIso = new Date(Date.now() - 45 * 24 * 60 * 60 * 1000).toISOString();
-      const liveLookbackIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
-      const [checkinsRes, reportsRes, liveSignalsRes, reviewSafetyRes] = await Promise.all([
-        numericPlaceIds.length > 0
-          ? supabase
-              .from("qa_member_checkins")
-              .select("place_id, checked_in_at")
-              .in("place_id", numericPlaceIds)
-              .gte("checked_in_at", checkinLookbackIso)
-              .limit(2000)
-          : Promise.resolve({ data: [], error: null }),
+      const [reportsRes, reviewSafetyRes] = await Promise.all([
         supabase
           .from("qa_reports")
           .select("target_id, status, created_at, target_type")
@@ -844,14 +811,6 @@ export default function CityPageClient({ indexableContent = null }) {
           .in("target_id", placeIds)
           .gte("created_at", reportLookbackIso)
           .limit(1200),
-        numericPlaceIds.length > 0
-          ? supabase
-              .from("qa_place_vibe_signals")
-              .select("place_id, signal_key, created_at")
-              .in("place_id", numericPlaceIds)
-              .gte("created_at", liveLookbackIso)
-              .limit(2000)
-          : Promise.resolve({ data: [], error: null }),
         numericPlaceIds.length > 0
           ? supabase
               .from("reviews")
@@ -873,15 +832,11 @@ export default function CityPageClient({ indexableContent = null }) {
         }));
       const cloudReports = Array.isArray(reportsRes?.data) ? reportsRes.data : [];
       const reportsRows = cloudReports.length > 0 ? cloudReports : localReports;
-      const checkinsRows = Array.isArray(checkinsRes?.data) ? checkinsRes.data : [];
-      const liveRows = Array.isArray(liveSignalsRes?.data) ? liveSignalsRes.data : [];
       const reviewSafetyRows = Array.isArray(reviewSafetyRes?.data) ? reviewSafetyRes.data : [];
 
       const nextMap = buildPlaceSafetySignalMap({
         places: cityPlaces,
-        checkins: checkinsRows,
         reports: reportsRows,
-        liveSignals: liveRows,
         reviewSafety: reviewSafetyRows,
       });
       setSafetySignalsByPlaceId(nextMap);
@@ -962,81 +917,6 @@ export default function CityPageClient({ indexableContent = null }) {
   }, [isMember, selectedEvent?.id, user?.id]);
 
   const canReviewSelectedPlace = Boolean(selectedPlace);
-  const liveVibeSummary = useMemo(() => summarizeLiveVibeSignals(liveVibeRows), [liveVibeRows]);
-  const liveVibeHeadline = useMemo(() => buildLiveVibeHeadline(liveVibeSummary), [liveVibeSummary]);
-  const liveVibeUpdatedLabel = useMemo(
-    () => formatLiveVibeUpdatedAt(liveVibeSummary.latestTimestamp),
-    [liveVibeSummary.latestTimestamp]
-  );
-  const liveVibePulse = useMemo(() => getLiveVibePulse(liveVibeSummary), [liveVibeSummary]);
-  const liveVibeConsensus = useMemo(() => getLiveVibeConsensus(liveVibeSummary), [liveVibeSummary]);
-  const liveVibeMemberMomentum = useMemo(
-    () => getLiveVibeMemberMomentum(liveVibeRows, user?.id),
-    [liveVibeRows, user?.id]
-  );
-  const liveVibeMyLastTapMs = useMemo(() => {
-    if (!user?.id) return null;
-    let latest = null;
-    for (const row of Array.isArray(liveVibeRows) ? liveVibeRows : []) {
-      if (String(row?.user_id || "") !== String(user.id)) continue;
-      const ms = new Date(row?.created_at || "").getTime();
-      if (!Number.isFinite(ms)) continue;
-      if (!latest || ms > latest) latest = ms;
-    }
-    return latest;
-  }, [liveVibeRows, user?.id]);
-  const liveVibeCooldownRemainingSec = useMemo(() => {
-    const nowMs = privateFeedNowTick;
-    if (!liveVibeMyLastTapMs) return 0;
-    const remaining = LIVE_VIBE_COOLDOWN_MS - (nowMs - liveVibeMyLastTapMs);
-    if (remaining <= 0) return 0;
-    return Math.ceil(remaining / 1000);
-  }, [liveVibeMyLastTapMs, privateFeedNowTick]);
-  const liveVibeStreakNudge = useMemo(() => {
-    if (!isMember) return "";
-    if (liveVibeMemberMomentum.todayTapped) return "Nice. You already locked your streak today.";
-    if (privateFeedNowTick <= 0) return "Signal updates are syncing.";
-
-    const now = new Date(privateFeedNowTick);
-    const midnight = new Date(now);
-    midnight.setHours(24, 0, 0, 0);
-    const hoursLeft = Math.max(1, Math.ceil((midnight.getTime() - now.getTime()) / (60 * 60 * 1000)));
-    return `No tap today yet. One quick signal in the next ${hoursLeft}h keeps your streak alive.`;
-  }, [isMember, liveVibeMemberMomentum.todayTapped, privateFeedNowTick]);
-  const liveVibeMyActiveSignalKey = useMemo(() => {
-    if (!user?.id) return "";
-    if (privateFeedNowTick <= 0) return "";
-    const cutoffMs = privateFeedNowTick - (6 * 60 * 60 * 1000);
-    const myRows = (Array.isArray(liveVibeRows) ? liveVibeRows : [])
-      .filter((row) => String(row?.user_id || "") === String(user.id))
-      .filter((row) => {
-        const ms = new Date(row?.created_at || "").getTime();
-        return Number.isFinite(ms) && ms >= cutoffMs;
-      })
-      .sort((a, b) => new Date(b?.created_at || "").getTime() - new Date(a?.created_at || "").getTime());
-    return String(myRows[0]?.signal_key || "");
-  }, [liveVibeRows, privateFeedNowTick, user?.id]);
-  const liveVibeSelectedOption = useMemo(
-    () => LIVE_VIBE_OPTIONS.find((option) => option.key === liveVibeMyActiveSignalKey) || null,
-    [liveVibeMyActiveSignalKey]
-  );
-  const eventLiveVibeSelectedOption = useMemo(
-    () => LIVE_VIBE_OPTIONS.find((option) => option.key === eventLiveVibeSignalKey) || null,
-    [eventLiveVibeSignalKey]
-  );
-
-  useEffect(() => {
-    queueMicrotask(() => {
-      setShowLiveVibeMomentum(false);
-    });
-  }, [selectedPlace?.id]);
-
-  useEffect(() => {
-    queueMicrotask(() => {
-      setEventLiveVibeSignalKey("");
-      setEventLiveVibeJustSentKey("");
-    });
-  }, [selectedEvent?.id]);
 
   const selectedPlaceQuality = selectedPlace
     ? getEntityQuality({
@@ -1046,10 +926,7 @@ export default function CityPageClient({ indexableContent = null }) {
       map: qualityMap,
     })
     : null;
-  const selectedPlaceQualityStatus = useMemo(
-    () => (selectedPlaceQuality ? getQualityStatus(selectedPlaceQuality) : null),
-    [selectedPlaceQuality]
-  );
+  const selectedPlaceQualityStatus = selectedPlaceQuality ? getQualityStatus(selectedPlaceQuality) : null;
   const selectedPlaceSafetySignal = useMemo(() => {
     if (!selectedPlace) return null;
     return safetySignalsByPlaceId[String(selectedPlace.id)] || null;
@@ -1063,10 +940,7 @@ export default function CityPageClient({ indexableContent = null }) {
       map: qualityMap,
     })
     : null;
-  const selectedEventQualityStatus = useMemo(
-    () => (selectedEventQuality ? getQualityStatus(selectedEventQuality) : null),
-    [selectedEventQuality]
-  );
+  const selectedEventQualityStatus = selectedEventQuality ? getQualityStatus(selectedEventQuality) : null;
 
   const selectedServiceQuality = selectedService
     ? getEntityQuality({
@@ -1076,13 +950,10 @@ export default function CityPageClient({ indexableContent = null }) {
       map: qualityMap,
     })
     : null;
-  const selectedServiceQualityStatus = useMemo(
-    () => (selectedServiceQuality ? getQualityStatus(selectedServiceQuality) : null),
-    [selectedServiceQuality]
-  );
+  const selectedServiceQualityStatus = selectedServiceQuality ? getQualityStatus(selectedServiceQuality) : null;
   const canShowSelectedServiceOnMap = useMemo(
     () => hasMapCoordinates(selectedService),
-    [selectedService?.lat, selectedService?.lng]
+    [selectedService]
   );
   const selectedServiceImages = useMemo(
     () => normalizeServiceImageUrls(selectedService?.image_urls),
@@ -1605,7 +1476,6 @@ export default function CityPageClient({ indexableContent = null }) {
     scrollVisibleMapIntoView();
   };
 
-
   const showServiceOnMap = () => {
     const lat = Number(selectedService?.lat);
     const lng = Number(selectedService?.lng);
@@ -1832,7 +1702,7 @@ export default function CityPageClient({ indexableContent = null }) {
     } catch {
       setPrivateEventInvites({});
     }
-  }, [isMember, user?.id]);
+  }, [isMember, user]);
 
   const fetchPrivateInviteRequests = useCallback(async (eventRows = []) => {
     if (!isMember || !user?.id) {
@@ -1913,7 +1783,7 @@ export default function CityPageClient({ indexableContent = null }) {
       setPrivateInviteRequestsByEvent({});
       setPrivateInviteRequesterProfiles({});
     }
-  }, [isMember, user?.id]);
+  }, [isMember, user]);
 
   const submitPrivateEvent = useCallback(async (submitEvent) => {
     submitEvent.preventDefault();
@@ -1991,24 +1861,7 @@ export default function CityPageClient({ indexableContent = null }) {
     } finally {
       setIsSubmittingPrivateEvent(false);
     }
-  }, [
-    city,
-    fetchPrivateEvents,
-    isMember,
-    memberName,
-    privateEventForm.approxArea,
-    privateEventForm.exactLocation,
-    privateEventForm.eventType,
-    privateEventForm.notes,
-    privateEventForm.startDate,
-    privateEventForm.startTime,
-    privateEventForm.title,
-    privateEventsTableMissing,
-    redirectToJoin,
-    showToast,
-    user?.email,
-    user?.id,
-  ]);
+  }, [city, fetchPrivateEvents, isMember, memberName, privateEventForm.approxArea, privateEventForm.exactLocation, privateEventForm.eventType, privateEventForm.notes, privateEventForm.startDate, privateEventForm.startTime, privateEventForm.title, privateEventsTableMissing, redirectToJoin, showToast, user]);
 
   const respondPrivateInviteRequest = useCallback(async (inviteRow, nextStatus) => {
     const inviteId = String(inviteRow?.id || "").trim();
@@ -2125,15 +1978,7 @@ export default function CityPageClient({ indexableContent = null }) {
     } finally {
       setDeletingPrivateEventId("");
     }
-  }, [
-    cityPrivateEvents,
-    expandedPrivateHostEventId,
-    fetchMyPrivateInvites,
-    fetchPrivateEvents,
-    fetchPrivateInviteRequests,
-    showToast,
-    user?.id,
-  ]);
+  }, [cityPrivateEvents, expandedPrivateHostEventId, fetchMyPrivateInvites, fetchPrivateEvents, fetchPrivateInviteRequests, showToast, user]);
 
   const requestPrivateInvite = useCallback(async (eventRow) => {
     if (!isMember || !user?.id) {
@@ -2178,15 +2023,7 @@ export default function CityPageClient({ indexableContent = null }) {
     } finally {
       setIsSubmittingPrivateInvite(false);
     }
-  }, [
-    cityPrivateEvents,
-    fetchMyPrivateInvites,
-    isMember,
-    privateInvitesTableMissing,
-    redirectToJoin,
-    showToast,
-    user?.id,
-  ]);
+  }, [cityPrivateEvents, fetchMyPrivateInvites, isMember, privateInvitesTableMissing, redirectToJoin, showToast, user]);
 
   const refreshVipFeed = useCallback(async ({ silent = true } = {}) => {
     await fetchPrivateEvents({ silent });
@@ -3131,181 +2968,6 @@ export default function CityPageClient({ indexableContent = null }) {
   }, [getReviews, selectedPlace]);
 
   useEffect(() => {
-    let active = true;
-
-    queueMicrotask(async () => {
-      const resolvePlaceDbIdInline = async (place) => {
-        const placeId = String(place?.id || "");
-        const placeName = String(place?.name || "").trim();
-        const placeCity = String(place?.city || city).trim();
-        const normalizeCity = (value) =>
-          String(value || "")
-            .toLowerCase()
-            .replaceAll("_", " ")
-            .replaceAll("-", " ")
-            .replace(/\s+/g, " ")
-            .trim();
-
-        if (placeId && !placeId.startsWith("seed-place-")) {
-          return placeId;
-        }
-
-        if (!placeName || !placeCity) return null;
-
-        const lookup = await supabase
-          .from("places")
-          .select("id, city, name")
-          .ilike("name", placeName)
-          .limit(20);
-
-        const rows = Array.isArray(lookup?.data) ? lookup.data : [];
-        const matched = rows.find((row) => normalizeCity(row?.city) === normalizeCity(placeCity));
-
-        return matched?.id ? String(matched.id) : null;
-      };
-
-      if (!selectedPlace) {
-        if (!active) return;
-        setSelectedPlaceDbId("");
-        setLiveVibeRows([]);
-        setLiveVibeError("");
-        setLiveVibeTableMissing(false);
-        setIsLoadingLiveVibe(false);
-        return;
-      }
-
-      if (active) {
-        setIsLoadingLiveVibe(true);
-        setLiveVibeError("");
-      }
-
-      const dbId = await resolvePlaceDbIdInline(selectedPlace);
-      if (!active) return;
-
-      if (!dbId) {
-        setSelectedPlaceDbId("");
-        setLiveVibeRows([]);
-        setLiveVibeError("");
-        setLiveVibeTableMissing(false);
-        setIsLoadingLiveVibe(false);
-        return;
-      }
-
-      setSelectedPlaceDbId(String(dbId));
-      const lookbackIso = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
-      const { data, error } = await supabase
-        .from("qa_place_vibe_signals")
-        .select("id, place_id, user_id, signal_key, created_at")
-        .eq("place_id", dbId)
-        .gte("created_at", lookbackIso)
-        .order("created_at", { ascending: false })
-        .limit(400);
-
-      if (!active) return;
-
-      if (error) {
-        if (isMissingTableError(error)) {
-          setLiveVibeTableMissing(true);
-          setLiveVibeRows([]);
-          setLiveVibeError("");
-        } else {
-          setLiveVibeError("Live vibe could not load right now.");
-        }
-        setIsLoadingLiveVibe(false);
-        return;
-      }
-
-      setLiveVibeTableMissing(false);
-      setLiveVibeRows(Array.isArray(data) ? data : []);
-      setLiveVibeError("");
-      setIsLoadingLiveVibe(false);
-    });
-
-    return () => {
-      active = false;
-    };
-  }, [city, selectedPlace]);
-
-  useEffect(() => {
-    if (!selectedPlaceDbId || liveVibeTableMissing) return undefined;
-
-    const applyRealtimeLiveVibeRow = (incomingRow, { remove = false } = {}) => {
-      const row = incomingRow || {};
-      const changedPlaceId = String(row?.place_id || "");
-      if (!changedPlaceId || changedPlaceId !== String(selectedPlaceDbId)) return;
-
-      setLiveVibeRows((current) => {
-        const safe = Array.isArray(current) ? current : [];
-        const rowId = String(row?.id || "");
-        const rowUserId = String(row?.user_id || "");
-        let next = safe.filter((item) => {
-          const sameId = rowId && String(item?.id || "") === rowId;
-          const sameUser = rowUserId && String(item?.user_id || "") === rowUserId;
-          return !sameId && !sameUser;
-        });
-
-        if (!remove) {
-          next = [row, ...next];
-        }
-
-        const cutoffMs = Date.now() - (6 * 60 * 60 * 1000);
-        next = next
-          .filter((item) => {
-            const ms = new Date(item?.created_at || "").getTime();
-            return Number.isFinite(ms) && ms >= cutoffMs;
-          })
-          .sort((a, b) => new Date(b?.created_at || "").getTime() - new Date(a?.created_at || "").getTime());
-
-        return next.slice(0, 400);
-      });
-    };
-
-    const channel = supabase
-      .channel(`qa-place-vibe-${selectedPlaceDbId}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "qa_place_vibe_signals",
-          filter: `place_id=eq.${selectedPlaceDbId}`,
-        },
-        (payload) => {
-          applyRealtimeLiveVibeRow(payload?.new, { remove: false });
-        }
-      )
-      .on(
-        "postgres_changes",
-        {
-          event: "UPDATE",
-          schema: "public",
-          table: "qa_place_vibe_signals",
-          filter: `place_id=eq.${selectedPlaceDbId}`,
-        },
-        (payload) => {
-          applyRealtimeLiveVibeRow(payload?.new, { remove: false });
-        }
-      )
-      .on(
-        "postgres_changes",
-        {
-          event: "DELETE",
-          schema: "public",
-          table: "qa_place_vibe_signals",
-          filter: `place_id=eq.${selectedPlaceDbId}`,
-        },
-        (payload) => {
-          applyRealtimeLiveVibeRow(payload?.old, { remove: true });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [liveVibeTableMissing, selectedPlaceDbId]);
-
-  useEffect(() => {
     const target = selectedPlace || selectedEvent || selectedService;
     const targetLat = Number(target?.lat);
     const targetLng = Number(target?.lng);
@@ -3836,7 +3498,7 @@ export default function CityPageClient({ indexableContent = null }) {
       });
       showToast(error?.message || "Could not save service right now.", { tone: "warn", duration: 2600 });
     }
-  }, [canPublishDirect, city, fetchServices, memberName, resetServiceForm, serviceAddress, serviceBestTime, serviceBookingLeadTime, serviceBookingLink, serviceClientMix, serviceContact, serviceDescription, serviceHours, serviceImageUrlsInput, serviceLink, serviceLocation, serviceName, servicePreparation, servicePriceTier, serviceProviderInclusivity, serviceProviderName, serviceType, serviceVibe, showToast, user?.email, user?.id]);
+  }, [canPublishDirect, city, fetchServices, memberName, resetServiceForm, serviceAddress, serviceBestTime, serviceBookingLeadTime, serviceBookingLink, serviceClientMix, serviceContact, serviceDescription, serviceHours, serviceImageUrlsInput, serviceLink, serviceLocation, serviceName, servicePreparation, servicePriceTier, serviceProviderInclusivity, serviceProviderName, serviceType, serviceVibe, showToast, user]);
 
   const handleReport = ({ targetType, targetId, title }) => {
     setReportDraft(createCityReportDraftFromTarget({
@@ -4017,238 +3679,6 @@ export default function CityPageClient({ indexableContent = null }) {
     return matched?.id ? String(matched.id) : null;
   }, [city]);
 
-  const handleSubmitLiveVibe = useCallback(async (signalKey) => {
-    if (!selectedPlace) return;
-
-    if (!isMember || !user?.id) {
-      showToast("Join as member to share live vibe.", { tone: "info", duration: 2200 });
-      const redirectTarget = buildSelectionUrl({
-        nextPlaceId: selectedPlace.id,
-        nextEventId: null,
-      });
-      redirectToJoinWithReturnTarget(redirectTarget);
-      return;
-    }
-
-    if (liveVibeMyLastTapMs && Date.now() - liveVibeMyLastTapMs < LIVE_VIBE_COOLDOWN_MS) {
-      const secondsLeft = Math.ceil((LIVE_VIBE_COOLDOWN_MS - (Date.now() - liveVibeMyLastTapMs)) / 1000);
-      showToast(`Hold for ${secondsLeft}s before sending another live tap.`, {
-        tone: "info",
-        duration: 1800,
-      });
-      return;
-    }
-
-    setIsSubmittingLiveVibe(true);
-    setLiveVibeSubmittingKey(String(signalKey || ""));
-    try {
-      const dbId = selectedPlaceDbId || (await resolvePlaceDbId(selectedPlace));
-      if (!dbId) {
-        showToast("Could not resolve this venue for live signal.", {
-          tone: "warn",
-          duration: 2400,
-        });
-        return;
-      }
-
-      const nowIso = new Date().toISOString();
-      const { error } = await supabase
-        .from("qa_place_vibe_signals")
-        .upsert(
-          [
-            {
-              place_id: Number(dbId),
-              user_id: user.id,
-              signal_key: signalKey,
-              created_at: nowIso,
-            },
-          ],
-          { onConflict: "place_id,user_id" }
-        );
-
-      if (error) {
-        if (isMissingTableError(error)) {
-          setLiveVibeTableMissing(true);
-          showToast("Live vibe is not activated in DB yet.", {
-            tone: "warn",
-            duration: 2600,
-          });
-          return;
-        }
-
-        showToast("Could not publish live vibe right now.", {
-          tone: "warn",
-          duration: 2400,
-        });
-        return;
-      }
-
-      const checkinPayload = {
-        user_id: user.id,
-        mode: "trip",
-        privacy: "friends",
-        country: null,
-        city: String(selectedPlace.city || city),
-        label: String(selectedPlace.name || "Venue"),
-        address: String(selectedPlace.location || "").trim() || null,
-        note: null,
-        place_id: String(dbId),
-        event_id: null,
-        lat: Number.isFinite(Number(selectedPlace.lat)) ? Number(selectedPlace.lat) : null,
-        lng: Number.isFinite(Number(selectedPlace.lng)) ? Number(selectedPlace.lng) : null,
-        checked_in_at: nowIso,
-      };
-      const { error: checkinError } = await supabase
-        .from("qa_member_checkins")
-        .insert([checkinPayload]);
-
-      setLiveVibeTableMissing(false);
-      setSelectedPlaceDbId(String(dbId));
-      setLiveVibeRows((current) => {
-        const next = (Array.isArray(current) ? current : []).filter(
-          (row) => String(row?.user_id || "") !== String(user.id)
-        );
-        return [
-          {
-            id: `local-${nowIso}`,
-            place_id: Number(dbId),
-            user_id: user.id,
-            signal_key: signalKey,
-            created_at: nowIso,
-          },
-          ...next,
-        ];
-      });
-      setLiveVibeJustSentKey(String(signalKey || ""));
-      if (checkinError && isMissingTableError(checkinError)) {
-        showToast("Live vibe shared. Check-ins need latest Supabase SQL.", {
-          tone: "info",
-          duration: 2600,
-        });
-        return;
-      }
-      if (checkinError) {
-        showToast("Live vibe shared. Check-in sync unavailable right now.", {
-          tone: "info",
-          duration: 2400,
-        });
-        return;
-      }
-
-      trackKpiEvent("checkin_saved", {
-        city: String(selectedPlace.city || city),
-        targetType: "checkin",
-        targetId: String(dbId || ""),
-        memberKey: String(user?.email || memberName || "").trim().toLowerCase(),
-      });
-      showToast("Live vibe shared. Check-in saved.", { tone: "ok", duration: 1800 });
-    } finally {
-      setLiveVibeSubmittingKey("");
-      setIsSubmittingLiveVibe(false);
-    }
-  }, [
-    buildSelectionUrl,
-    city,
-    isMember,
-    liveVibeMyLastTapMs,
-    memberName,
-    redirectToJoinWithReturnTarget,
-    resolvePlaceDbId,
-    selectedPlace,
-    selectedPlaceDbId,
-    showToast,
-    user?.email,
-    user?.id,
-  ]);
-
-  const handleSubmitEventLiveVibe = useCallback(async (signalKey) => {
-    if (!selectedEvent) return;
-
-    if (!isMember || !user?.id) {
-      showToast("Join as member to share live vibe.", { tone: "info", duration: 2200 });
-      const redirectTarget = buildSelectionUrl({
-        nextPlaceId: null,
-        nextEventId: selectedEvent.id,
-        nextServiceId: null,
-      });
-      redirectToJoinWithReturnTarget(redirectTarget);
-      return;
-    }
-
-    setIsSubmittingEventLiveVibe(true);
-    setEventLiveVibeSubmittingKey(String(signalKey || ""));
-    try {
-      const dbId = await resolveEventDbId(selectedEvent);
-      if (!dbId) {
-        showToast("Could not resolve this event for live signal.", {
-          tone: "warn",
-          duration: 2400,
-        });
-        return;
-      }
-
-      const nowIso = new Date().toISOString();
-      const checkinPayload = {
-        user_id: user.id,
-        mode: "trip",
-        privacy: "friends",
-        country: null,
-        city: String(selectedEvent.city || city),
-        label: String(selectedEvent.name || "Event"),
-        address: String(selectedEvent.location || "").trim() || null,
-        note: null,
-        place_id: null,
-        event_id: String(dbId),
-        lat: Number.isFinite(Number(selectedEvent.lat)) ? Number(selectedEvent.lat) : null,
-        lng: Number.isFinite(Number(selectedEvent.lng)) ? Number(selectedEvent.lng) : null,
-        checked_in_at: nowIso,
-      };
-      const { error: checkinError } = await supabase
-        .from("qa_member_checkins")
-        .insert([checkinPayload]);
-
-      setEventLiveVibeSignalKey(String(signalKey || ""));
-      setEventLiveVibeJustSentKey(String(signalKey || ""));
-
-      if (checkinError && isMissingTableError(checkinError)) {
-        showToast("Event live vibe shared. Check-ins need latest Supabase SQL.", {
-          tone: "info",
-          duration: 2600,
-        });
-        return;
-      }
-      if (checkinError) {
-        showToast("Event live vibe shared. Check-in sync unavailable right now.", {
-          tone: "info",
-          duration: 2400,
-        });
-        return;
-      }
-
-      trackKpiEvent("checkin_saved", {
-        city: String(selectedEvent.city || city),
-        targetType: "checkin",
-        targetId: `event-${String(dbId || "")}`,
-        memberKey: String(user?.email || memberName || "").trim().toLowerCase(),
-      });
-      showToast("Event live vibe shared. Check-in saved.", { tone: "ok", duration: 1800 });
-    } finally {
-      setEventLiveVibeSubmittingKey("");
-      setIsSubmittingEventLiveVibe(false);
-    }
-  }, [
-    buildSelectionUrl,
-    city,
-    isMember,
-    memberName,
-    redirectToJoinWithReturnTarget,
-    resolveEventDbId,
-    selectedEvent,
-    showToast,
-    user?.email,
-    user?.id,
-  ]);
-
   const handleJoinToPlaceReview = useCallback(() => {
     if (!selectedPlace) return;
     const redirectTarget = buildSelectionUrl({
@@ -4345,26 +3775,6 @@ export default function CityPageClient({ indexableContent = null }) {
     showToast,
     user?.email,
   ]);
-
-  useEffect(() => {
-    if (!liveVibeJustSentKey) return undefined;
-    const timeout = window.setTimeout(() => {
-      setLiveVibeJustSentKey("");
-    }, 950);
-    return () => {
-      window.clearTimeout(timeout);
-    };
-  }, [liveVibeJustSentKey]);
-
-  useEffect(() => {
-    if (!eventLiveVibeJustSentKey) return undefined;
-    const timeout = window.setTimeout(() => {
-      setEventLiveVibeJustSentKey("");
-    }, 950);
-    return () => {
-      window.clearTimeout(timeout);
-    };
-  }, [eventLiveVibeJustSentKey]);
 
   const handleAdminSavePlace = useCallback(async () => {
     if (!isAdmin || !selectedPlace) return;
@@ -5475,14 +4885,7 @@ export default function CityPageClient({ indexableContent = null }) {
                       onClose={closeEvent}
                       cityLabel={config.title?.replace("Queer ", "")}
                       cityName={cityName}
-                      liveVibeOptions={LIVE_VIBE_OPTIONS}
-                      eventLiveVibeSignalKey={eventLiveVibeSignalKey}
-                      isSubmittingEventLiveVibe={isSubmittingEventLiveVibe}
-                      eventLiveVibeSubmittingKey={eventLiveVibeSubmittingKey}
-                      eventLiveVibeJustSentKey={eventLiveVibeJustSentKey}
-                      handleSubmitEventLiveVibe={handleSubmitEventLiveVibe}
                       isMember={isMember}
-                      eventLiveVibeSelectedOption={eventLiveVibeSelectedOption}
                       selectedEventQuality={selectedEventQuality}
                       formatDate={formatDate}
                       selectedEventQualityStatus={selectedEventQualityStatus}
@@ -5660,27 +5063,7 @@ export default function CityPageClient({ indexableContent = null }) {
                       cityName={cityName}
                       typeLabels={TYPE_LABELS}
                       selectedPlaceSafetySignal={selectedPlaceSafetySignal}
-                      liveVibeSummary={liveVibeSummary}
-                      liveVibeHeadline={liveVibeHeadline}
-                      liveVibePulse={liveVibePulse}
-                      liveVibeConsensus={liveVibeConsensus}
-                      liveVibeUpdatedLabel={liveVibeUpdatedLabel}
-                      liveVibeTableMissing={liveVibeTableMissing}
-                      handleSubmitLiveVibe={handleSubmitLiveVibe}
-                      isSubmittingLiveVibe={isSubmittingLiveVibe}
-                      liveVibeMyActiveSignalKey={liveVibeMyActiveSignalKey}
-                      liveVibeSubmittingKey={liveVibeSubmittingKey}
-                      liveVibeJustSentKey={liveVibeJustSentKey}
-                      liveVibeOptions={LIVE_VIBE_OPTIONS}
                       isMember={isMember}
-                      liveVibeSelectedOption={liveVibeSelectedOption}
-                      isLoadingLiveVibe={isLoadingLiveVibe}
-                      liveVibeError={liveVibeError}
-                      liveVibeCooldownRemainingSec={liveVibeCooldownRemainingSec}
-                      showLiveVibeMomentum={showLiveVibeMomentum}
-                      setShowLiveVibeMomentum={setShowLiveVibeMomentum}
-                      liveVibeMemberMomentum={liveVibeMemberMomentum}
-                      liveVibeStreakNudge={liveVibeStreakNudge}
                       selectedPlaceQuality={selectedPlaceQuality}
                       selectedPlaceQualityStatus={selectedPlaceQualityStatus}
                       refreshEntityQuality={refreshEntityQuality}
@@ -5803,27 +5186,7 @@ export default function CityPageClient({ indexableContent = null }) {
         cityName={cityName}
         typeLabels={TYPE_LABELS}
         selectedPlaceSafetySignal={selectedPlaceSafetySignal}
-        liveVibeSummary={liveVibeSummary}
-        liveVibeHeadline={liveVibeHeadline}
-        liveVibePulse={liveVibePulse}
-        liveVibeConsensus={liveVibeConsensus}
-        liveVibeUpdatedLabel={liveVibeUpdatedLabel}
-        liveVibeTableMissing={liveVibeTableMissing}
-        handleSubmitLiveVibe={handleSubmitLiveVibe}
-        isSubmittingLiveVibe={isSubmittingLiveVibe}
-        liveVibeMyActiveSignalKey={liveVibeMyActiveSignalKey}
-        liveVibeSubmittingKey={liveVibeSubmittingKey}
-        liveVibeJustSentKey={liveVibeJustSentKey}
-        liveVibeOptions={LIVE_VIBE_OPTIONS}
         isMember={isMember}
-        liveVibeSelectedOption={liveVibeSelectedOption}
-        isLoadingLiveVibe={isLoadingLiveVibe}
-        liveVibeError={liveVibeError}
-        liveVibeCooldownRemainingSec={liveVibeCooldownRemainingSec}
-        showLiveVibeMomentum={showLiveVibeMomentum}
-        setShowLiveVibeMomentum={setShowLiveVibeMomentum}
-        liveVibeMemberMomentum={liveVibeMemberMomentum}
-        liveVibeStreakNudge={liveVibeStreakNudge}
         selectedPlaceQuality={selectedPlaceQuality}
         selectedPlaceQualityStatus={selectedPlaceQualityStatus}
         trustedPlaceSavesCount={trustedPlaceSavesCount}
@@ -5862,12 +5225,6 @@ export default function CityPageClient({ indexableContent = null }) {
         setComment={setComment}
         handleSubmitPlaceReview={handleSubmitPlaceReview}
         closeEvent={closeEvent}
-        eventLiveVibeSignalKey={eventLiveVibeSignalKey}
-        isSubmittingEventLiveVibe={isSubmittingEventLiveVibe}
-        eventLiveVibeSubmittingKey={eventLiveVibeSubmittingKey}
-        eventLiveVibeJustSentKey={eventLiveVibeJustSentKey}
-        handleSubmitEventLiveVibe={handleSubmitEventLiveVibe}
-        eventLiveVibeSelectedOption={eventLiveVibeSelectedOption}
         selectedEventQuality={selectedEventQuality}
         selectedEventQualityStatus={selectedEventQualityStatus}
         trustedEventSavesCount={trustedEventSavesCount}
@@ -5905,11 +5262,4 @@ export default function CityPageClient({ indexableContent = null }) {
     </main>
   );
 }
-
-
-
-
-
-
-
 

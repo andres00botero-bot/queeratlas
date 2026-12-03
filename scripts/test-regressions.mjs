@@ -1,12 +1,5 @@
-import {
-  buildCheckinMarkerById,
-  buildCheckinMarkers,
-  resolveCheckinFocusCoordinates,
-} from "../src/features/favorites/checkinMapGuards.js";
-import {
-  FAVORITES_CHECKIN_LIST_SCROLL_CLASS,
-  FAVORITES_FRIENDS_CHECKIN_LIST_SCROLL_CLASS,
-} from "../src/features/favorites/favoritesUiConstants.js";
+
+
 import { readFileSync } from "node:fs";
 import { resolveEventOpenIntent } from "../src/features/events/eventOpenGuards.js";
 import {
@@ -39,74 +32,6 @@ const failures = [];
 
 function assert(condition, message) {
   if (!condition) failures.push(message);
-}
-
-function testCheckinMarkersUseSafeMatching() {
-  const savedPlaces = [
-    { id: "p-1", city: "berlin", name: "Berghain", lat: 52.511, lng: 13.443, location: "Am Wriezener Bahnhof" },
-    { id: "p-2", city: "berlin", name: "Berghain", lat: 52.5, lng: 13.5, location: "Another Address" },
-    { id: "p-3", city: "berlin", name: "KitKatClub", lat: 52.513, lng: 13.42, location: "Kopenicker Strasse 76" },
-  ];
-  const checkins = [
-    {
-      id: "c-1",
-      city: "berlin",
-      label: "Berghain",
-      address: "",
-      placeId: "",
-      eventId: "",
-      lat: null,
-      lng: null,
-      checkedInAt: "2026-04-24T10:00:00.000Z",
-    },
-    {
-      id: "c-2",
-      city: "berlin",
-      label: "Berghain",
-      address: "Am Wriezener Bahnhof",
-      placeId: "",
-      eventId: "",
-      lat: null,
-      lng: null,
-      checkedInAt: "2026-04-24T11:00:00.000Z",
-    },
-    {
-      id: "c-3",
-      city: "berlin",
-      label: "KitKatClub",
-      address: "",
-      placeId: "p-3",
-      eventId: "",
-      lat: null,
-      lng: null,
-      checkedInAt: "2026-04-24T12:00:00.000Z",
-    },
-  ];
-
-  const markers = buildCheckinMarkers({ checkins, savedPlaces, savedEvents: [] });
-  assert(markers.length === 2, "checkin markers: ambiguous name match should not create marker");
-  assert(
-    markers.some((item) => String(item.id) === "c-2" && item.markerLat === 52.511 && item.markerLng === 13.443),
-    "checkin markers: address-resolved marker must use the correct venue coordinates"
-  );
-  assert(
-    markers.some((item) => String(item.id) === "c-3" && item.markerLat === 52.513 && item.markerLng === 13.42),
-    "checkin markers: explicit placeId match must resolve marker coordinates"
-  );
-}
-
-function testCheckinFocusUsesMarkerCoordinates() {
-  const markers = [
-    { id: "c-10", markerLat: 40.7424, markerLng: -73.9956 },
-  ];
-  const markerById = buildCheckinMarkerById(markers);
-  const entry = { id: "c-10", markerLat: 1, markerLng: 1, lat: 2, lng: 2 };
-  const target = resolveCheckinFocusCoordinates(entry, markerById);
-  assert(Boolean(target), "checkin focus: target coordinates should resolve");
-  assert(
-    target?.lat === 40.7424 && target?.lng === -73.9956,
-    "checkin focus: marker lookup must win over stale list coordinates"
-  );
 }
 
 function testEventOpenIntent() {
@@ -151,33 +76,10 @@ function testExpiredEventsExpireTheDayAfterTheirFinalDate() {
   );
 }
 
-function testFavoritesCheckinListsHaveStableScrollContainers() {
-  assert(
-    FAVORITES_CHECKIN_LIST_SCROLL_CLASS.includes("qa-guides-scroll") &&
-      FAVORITES_CHECKIN_LIST_SCROLL_CLASS.includes("overflow-y-scroll") &&
-      FAVORITES_CHECKIN_LIST_SCROLL_CLASS.includes("h-[22rem]") &&
-      FAVORITES_CHECKIN_LIST_SCROLL_CLASS.includes("md:h-[26rem]"),
-    "favorites check-in list: primary list should expose stable scroll container contract"
-  );
-  assert(
-    FAVORITES_FRIENDS_CHECKIN_LIST_SCROLL_CLASS.includes("qa-guides-scroll") &&
-      FAVORITES_FRIENDS_CHECKIN_LIST_SCROLL_CLASS.includes("overflow-y-scroll") &&
-      FAVORITES_FRIENDS_CHECKIN_LIST_SCROLL_CLASS.includes("h-[18rem]") &&
-      FAVORITES_FRIENDS_CHECKIN_LIST_SCROLL_CLASS.includes("md:h-[22rem]"),
-    "favorites check-in list: friends list should expose stable scroll container contract"
-  );
-}
-
-function testFavoritesUsesPlacesFallbackLoader() {
+function testFavoritesUsesScopedSavedItemLoader() {
   const source = readFileSync(new URL("../src/app/favorites/page.js", import.meta.url), "utf8");
-  assert(
-    source.includes('import { fetchPlacesForAtlas } from "@/lib/placesDataApi";'),
-    "favorites places loader: page should import fetchPlacesForAtlas"
-  );
-  assert(
-    source.includes("fetchPlacesForAtlas()"),
-    "favorites places loader: page should load places through fetchPlacesForAtlas"
-  );
+  assert(source.includes('import { fetchFavoriteItems } from "@/lib/favoriteItemsData";'), "favorites should load only the member's saved items");
+  assert(!source.includes('fetchPlacesForAtlas(') && !source.includes('.from("member_plans")'), "favorites must not reload the global atlas or retired trip table");
 }
 
 function testAdminAndContributeUsePlacesFallbackLoader() {
@@ -417,7 +319,6 @@ function testMapInitGuardFallbackContract() {
 function testMapPagesUseSharedReadinessGuard() {
   const citiesSource = readFileSync(new URL("../src/app/cities/CitiesPageClient.js", import.meta.url), "utf8");
   const citySource = readFileSync(new URL("../src/app/[city]/CityPageClient.js", import.meta.url), "utf8");
-  const favoritesSource = readFileSync(new URL("../src/app/favorites/page.js", import.meta.url), "utf8");
 
   assert(
     citiesSource.includes("evaluateMapInitReadiness({") &&
@@ -429,11 +330,7 @@ function testMapPagesUseSharedReadinessGuard() {
       citySource.includes("shouldTriggerMapFallback("),
     "map guard usage: city page should use evaluateMapInitReadiness and shared fallback trigger"
   );
-  assert(
-    favoritesSource.includes("evaluateMapInitReadiness({") &&
-      favoritesSource.includes("shouldTriggerMapFallback("),
-    "map guard usage: favorites page should use evaluateMapInitReadiness and shared fallback trigger"
-  );
+
 }
 
 function testSharedAdminAccessResolverUsage() {
@@ -998,13 +895,12 @@ function testMemberPageControlsUseEditorialRail() {
 }
 
 function run() {
-  testCheckinMarkersUseSafeMatching();
-  testCheckinFocusUsesMarkerCoordinates();
+
   testEventOpenIntent();
   testCityEventSelectionUsesAllCityEventsForDeepLink();
   testExpiredEventsExpireTheDayAfterTheirFinalDate();
-  testFavoritesCheckinListsHaveStableScrollContainers();
-  testFavoritesUsesPlacesFallbackLoader();
+
+  testFavoritesUsesScopedSavedItemLoader();
   testAdminAndContributeUsePlacesFallbackLoader();
   testUsePlacesUsesFallbackLoader();
   testPlacesWithStatsMissingLocationGuard();

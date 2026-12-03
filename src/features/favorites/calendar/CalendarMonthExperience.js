@@ -6,7 +6,6 @@ import { useLocale } from "@/components/i18n/LocaleProvider";
 
 function entryTone(kind) {
   if (kind === "event") return { dot: "bg-[#ff78ad]", rail: "bg-[#ff78ad]", label: "Saved event", text: "text-[#ffd8e7]" };
-  if (kind === "plan") return { dot: "bg-[#88d9d4]", rail: "bg-[#88d9d4]", label: "Trip plan", text: "text-[#bff5ef]" };
   return { dot: "bg-[#d8b678]", rail: "bg-[#d8b678]", label: "Personal", text: "text-[#f4dfb4]" };
 }
 
@@ -49,11 +48,9 @@ export default function CalendarMonthExperience({
   onToggleGoing,
   onShowOnMap,
   onDirections,
-  onAddToTrip,
   onEnablePush,
   pushState,
   onOpenEvent,
-  onOpenTrip,
 }) {
   const { locale, t } = useLocale();
   const [activeEntry, setActiveEntry] = useState(null);
@@ -132,7 +129,7 @@ export default function CalendarMonthExperience({
             })}
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-4 px-1 text-[10px] text-white/42">
-            {[{ label: t("favorites.events", "Events"), tone: "bg-[#ff78ad]" }, { label: t("favorites.trips", "Trips"), tone: "bg-[#88d9d4]" }, { label: t("favorites.personal", "Personal"), tone: "bg-[#d8b678]" }].map((item) => <span key={item.label} className="flex items-center gap-1.5"><span className={`h-1.5 w-1.5 rounded-full ${item.tone}`} />{item.label}</span>)}
+            {[{ label: t("favorites.events", "Events"), tone: "bg-[#ff78ad]" }, { label: t("favorites.personal", "Personal"), tone: "bg-[#d8b678]" }].map((item) => <span key={item.label} className="flex items-center gap-1.5"><span className={`h-1.5 w-1.5 rounded-full ${item.tone}`} />{item.label}</span>)}
           </div>
         </div>
       </div>
@@ -146,7 +143,7 @@ export default function CalendarMonthExperience({
                 <button key={entry.id} type="button" onClick={() => { setActiveEntry(entry); setIsDayOpen(false); }} className="relative flex min-h-[4.75rem] w-full items-center gap-3 overflow-hidden rounded-[18px] border border-white/9 bg-white/[0.035] px-4 py-3 text-left transition hover:border-white/16 hover:bg-white/[0.055]">
                   <span className={`absolute inset-y-0 left-0 w-[3px] ${tone.rail}`} />
                   <span className="w-12 flex-none text-center text-xs font-semibold text-white/66">{entry.time || t("favorites.allDay", "All day")}</span>
-                  <span className="min-w-0 flex-1 border-l border-white/8 pl-3"><span className={`block text-[9px] uppercase tracking-[0.13em] ${tone.text}`}>{entry.status === "going" ? t("favorites.going", "Going") : entry.kind === "event" ? t("favorites.savedEvent", "Saved event") : entry.kind === "plan" ? t("favorites.tripPlan", "Trip plan") : t("favorites.personal", "Personal")}</span><span className="mt-1 block truncate text-sm font-semibold text-[#fff7fb]">{entry.title}</span><span className="mt-1 block truncate text-xs text-[#bcaeb9]">{entry.city || t("favorites.locationNotSet", "Location not set")}</span></span>
+                  <span className="min-w-0 flex-1 border-l border-white/8 pl-3"><span className={`block text-[9px] uppercase tracking-[0.13em] ${tone.text}`}>{entry.status === "going" ? t("favorites.going", "Going") : entry.kind === "event" ? t("favorites.savedEvent", "Saved event") : t("favorites.personal", "Personal")}</span><span className="mt-1 block truncate text-sm font-semibold text-[#fff7fb]">{entry.title}</span><span className="mt-1 block truncate text-xs text-[#bcaeb9]">{entry.city || t("favorites.locationNotSet", "Location not set")}</span></span>
                 </button>
               );
             }) : <div className="rounded-[20px] border border-dashed border-white/12 px-5 py-9 text-center"><CalendarDays className="mx-auto text-[#f5a9c6]/58" size={26} /><p className="mt-3 text-sm text-[#bcaeb9]">{t("favorites.nothingPlanned", "Nothing planned yet.")}</p></div>}
@@ -156,7 +153,7 @@ export default function CalendarMonthExperience({
       ) : null}
 
       {activeEntry ? (
-        <Sheet title={activeEntry.title} eyebrow={activeEntry.kind === "event" ? t("favorites.savedEvent", "Saved event") : activeEntry.kind === "plan" ? t("favorites.tripPlan", "Trip plan") : t("favorites.personal", "Personal")} onClose={() => setActiveEntry(null)}>
+        <Sheet title={activeEntry.title} eyebrow={activeEntry.kind === "event" ? t("favorites.savedEvent", "Saved event") : t("favorites.personal", "Personal")} onClose={() => setActiveEntry(null)}>
           <div className="mt-5 flex flex-wrap gap-2 text-xs text-[#bcaeb9]">
             <span className="flex items-center gap-1.5 rounded-full border border-white/9 bg-white/[0.035] px-3 py-2"><CalendarDays size={14} /> {activeEntry.dateKey}{activeEntry.time ? ` · ${activeEntry.time}` : ""}</span>
             <span className="flex items-center gap-1.5 rounded-full border border-white/9 bg-white/[0.035] px-3 py-2"><MapPin size={14} /> {activeEntry.city || t("favorites.locationNotSet", "Location not set")}</span>
@@ -169,10 +166,8 @@ export default function CalendarMonthExperience({
               <button type="button" onClick={() => onOpenEvent(activeEntry)} className="min-h-12 rounded-full border border-white/12 bg-white/[0.045] px-4 text-sm font-semibold text-white/76">{t("favorites.openEvent", "Open event")}</button>
               <button type="button" onClick={() => onDirections(activeEntry)} className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.045] px-4 text-sm font-semibold text-white/76"><Navigation size={15} /> Directions</button>
               <button type="button" onClick={() => onShowOnMap(activeEntry)} className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.045] px-4 text-sm font-semibold text-white/76"><Map size={15} /> Show on map</button>
-              <button type="button" onClick={() => onAddToTrip(activeEntry)} className="min-h-12 rounded-full border border-[#88d9d4]/20 bg-[#88d9d4]/9 px-4 text-sm font-semibold text-[#bff5ef]">{t("favorites.addToTrip", "Add to trip")}</button>
               <button type="button" onClick={() => { onSetEventReminder(activeEntry.sourceId, activeEntry.reminderMode === "day_before" ? "off" : "day_before"); setActiveEntry((current) => ({ ...current, reminderMode: current.reminderMode === "day_before" ? "off" : "day_before" })); }} className="min-h-12 rounded-full border border-white/12 bg-white/[0.045] px-4 text-sm font-semibold text-white/76">{activeEntry.reminderMode === "day_before" ? "Remove reminder" : "Remind day before"}</button>
             </> : null}
-            {activeEntry.kind === "plan" ? <button type="button" onClick={() => onOpenTrip(activeEntry)} className="min-h-12 rounded-full bg-[#88d9d4] px-4 text-sm font-semibold text-[#10211f] sm:col-span-2">Open trip</button> : null}
             {activeEntry.kind === "personal" ? <><button type="button" onClick={() => onSetPersonalReminder(activeEntry.sourceId, activeEntry.reminderMode === "hour_before" ? "off" : "hour_before")} className="min-h-12 rounded-full border border-white/12 bg-white/[0.045] px-4 text-sm font-semibold text-white/76">{activeEntry.reminderMode === "hour_before" ? "Remove reminder" : "Remind 1 hour before"}</button><button type="button" onClick={() => { onRemovePersonal(activeEntry.sourceId); setActiveEntry(null); }} className="min-h-12 rounded-full border border-[#ff8b82]/18 bg-[#ff8b82]/8 px-4 text-sm font-semibold text-[#ffc5bf]">Remove</button></> : null}
           </div>
         </Sheet>

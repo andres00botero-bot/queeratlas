@@ -1,9 +1,5 @@
 import { readFileSync } from "node:fs";
-import {
-  buildCheckinMarkerById,
-  buildCheckinMarkers,
-  resolveCheckinFocusCoordinates,
-} from "../src/features/favorites/checkinMapGuards.js";
+
 import { resolveEventOpenIntent } from "../src/features/events/eventOpenGuards.js";
 import { citySelectionPath } from "../src/lib/cityRouting.js";
 
@@ -15,83 +11,6 @@ function assert(condition, message) {
 
 function readSource(relativePath) {
   return readFileSync(new URL(`../${relativePath}`, import.meta.url), "utf8");
-}
-
-function testFavoritesCheckinFlow() {
-  const savedPlaces = [
-    { id: "p-1", city: "berlin", name: "Berghain", lat: 52.511, lng: 13.443, location: "Am Wriezener Bahnhof" },
-    { id: "p-2", city: "madrid", name: "My Pleasure", lat: 40.4515, lng: -3.69484, location: "C. de Sánchez Pacheco 72" },
-  ];
-  const savedEvents = [
-    { id: "e-1", city: "berlin", name: "Queer Night", lat: 52.513, lng: 13.42, location: "Kopenicker Strasse 76" },
-  ];
-  const checkins = [
-    {
-      id: "c-1",
-      city: "berlin",
-      label: "Berghain",
-      address: "Am Wriezener Bahnhof",
-      placeId: "p-1",
-      eventId: "",
-      lat: null,
-      lng: null,
-      checkedInAt: "2026-04-25T18:00:00.000Z",
-    },
-    {
-      id: "c-2",
-      city: "berlin",
-      label: "Queer Night",
-      address: "Kopenicker Strasse 76",
-      placeId: "",
-      eventId: "e-1",
-      lat: null,
-      lng: null,
-      checkedInAt: "2026-04-25T19:00:00.000Z",
-    },
-  ];
-
-  const markers = buildCheckinMarkers({ checkins, savedPlaces, savedEvents });
-  assert(markers.length === 2, "favorites check-ins: marker list should be ready directly from saved check-ins");
-  assert(
-    markers.some((item) => String(item.id) === "c-1" && item.markerLat === 52.511 && item.markerLng === 13.443),
-    "favorites check-ins: place-based check-in should resolve to venue coordinates"
-  );
-  assert(
-    markers.some((item) => String(item.id) === "c-2" && item.markerLat === 52.513 && item.markerLng === 13.42),
-    "favorites check-ins: event-based check-in should resolve to event coordinates"
-  );
-
-  const markerById = buildCheckinMarkerById(markers);
-  const focused = resolveCheckinFocusCoordinates({ id: "c-1" }, markerById);
-  assert(Boolean(focused), "favorites check-ins: focused check-in should resolve map coordinates");
-  assert(
-    focused?.lat === 52.511 && focused?.lng === 13.443,
-    "favorites check-ins: focused marker should use resolved marker coordinates"
-  );
-}
-
-function testFavoritesMapWiring() {
-  const source = readSource("src/app/favorites/page.js");
-  assert(
-    source.includes("const interactiveCheckinPoints = useMemo(() => {"),
-    "favorites map wiring: interactive marker collection should exist"
-  );
-  assert(
-    source.includes("const mine = checkinMarkers.map"),
-    "favorites map wiring: own check-in markers should be included"
-  );
-  assert(
-    source.includes("const friends = followingCheckinMarkers.map"),
-    "favorites map wiring: friend check-in markers should be included"
-  );
-  assert(
-    source.includes("if (!interactiveCheckinPoints.length) {"),
-    "favorites map wiring: map effect should handle marker rendering state directly"
-  );
-  assert(
-    source.includes("interactiveCheckinPoints, selectedCheckinId"),
-    "favorites map wiring: map rendering effect should react to marker list and selected check-in"
-  );
 }
 
 function testEventsOpenFlow() {
@@ -142,8 +61,7 @@ function testNowAdminFlowWiring() {
 }
 
 function run() {
-  testFavoritesCheckinFlow();
-  testFavoritesMapWiring();
+
   testEventsOpenFlow();
   testNowAdminFlowWiring();
 

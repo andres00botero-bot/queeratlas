@@ -32,12 +32,6 @@ export default function SelectedEventActions({
       >
         {isSaved ? "Saved in atlas" : "Save to atlas"}
       </button>
-      <a
-        href={`/favorites?trip_add_type=event&trip_add_id=${encodeURIComponent(String(selectedEvent.id))}&trip_add_city=${encodeURIComponent(String(selectedEvent.city || ""))}`}
-        className="qa-action inline-flex min-h-9 items-center justify-center rounded-full border border-white/[0.12] px-4 py-2 text-xs font-semibold text-white/68 transition hover:border-[#e8a47c]/42 hover:text-[#f1ba98]"
-      >
-        + Add to trip
-      </a>
       {eventLinkUrl && (
         <OfficialExternalLink
           href={eventLinkUrl}
