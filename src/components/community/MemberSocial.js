@@ -354,8 +354,10 @@ export function PrivateMemberDirectory({ previewState, previewRows } = {}) {
           <label className="block text-sm font-medium text-slate-200">{copy.city}<input className={field} value={city} placeholder={copy.cityHint} maxLength={80} onChange={event => setCity(event.target.value)} autoComplete="off" /></label>
           <button type="submit" className={`${primary} min-h-12`} disabled={loading}><Search size={17} aria-hidden="true" />{copy.searchButton}</button>
         </form>
+        {[{ title: copy.yourFriends, members: rows.filter(profile => relationshipFor(profile, state.contacts) === "friend") }, { title: copy.otherMembers, members: rows.filter(profile => relationshipFor(profile, state.contacts) !== "friend") }].filter(group => group.members.length).map(group => <section key={group.title} className="space-y-4">
+        <h3 className="qa-display text-xl font-semibold text-white">{group.title} <span className="ml-2 text-sm font-normal text-slate-400">{group.members.length}</span></h3>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {rows.map(profile => <article key={profile.user_id} className="flex min-w-0 flex-col rounded-3xl border border-white/10 bg-gradient-to-br from-[#242033] to-[#181b2a] p-5">
+          {group.members.map(profile => <article key={profile.user_id} className="flex min-w-0 flex-col rounded-3xl border border-white/10 bg-gradient-to-br from-[#242033] to-[#181b2a] p-5">
             <button type="button" className="flex w-full items-center gap-4 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-200" onClick={() => setSelected(profile.user_id)}>
               <MemberAvatar path={profile.avatar_path} alias={profile.alias} preview={previewMode} />
               <div className="min-w-0 flex-1"><MemberName profile={profile} />{profile.shared_pronouns && <p className="mt-1 text-xs text-fuchsia-100">{profile.shared_pronouns}</p>}</div>
@@ -372,6 +374,7 @@ export function PrivateMemberDirectory({ previewState, previewRows } = {}) {
             </div>
           </article>)}
         </div>
+        </section>)}
         <p role="status" aria-live="polite" className="text-sm text-slate-300">{loading ? copy.loading : failed ? copy.error : !rows.length ? copy.empty : ""}</p>
         {failed && <button type="button" className={secondary} onClick={() => void search(criteria, rows.length ? page + 1 : 0)}>{copy.retry}</button>}
         {hasMore && !failed && <button type="button" className={secondary} disabled={loading} onClick={() => void search(criteria, page + 1)}>{copy.more}<ArrowRight size={16} aria-hidden="true" /></button>}

@@ -10,7 +10,9 @@ const people = {
 
 export function memberPeopleCopy(locale) {
   const base = memberPrivacyCopy(locale);
-  return { ...base, retry: base.refresh, ...(people[locale] || people.en) };
+  const sections = { en: ["Your friends", "Other members"], es: ["Tus amistades", "Otros miembros"], fr: ["Vos amis", "Autres membres"], de: ["Deine Freunde", "Weitere Mitglieder"], pt: ["Os teus amigos", "Outros membros"] };
+  const [yourFriends, otherMembers] = sections[locale] || sections.en;
+  return { ...base, retry: base.refresh, ...(people[locale] || people.en), yourFriends, otherMembers };
 }
 
 const requests = {

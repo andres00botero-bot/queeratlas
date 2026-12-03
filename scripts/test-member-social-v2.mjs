@@ -22,6 +22,8 @@ await db.exec(await read("supabase/admin-direct-messaging-v1.sql"));
 await db.exec(await read("supabase/member-directory-friends-v1.sql"));
 await db.exec(await read("supabase/member-social-v2.sql"));
 await db.exec(await read("supabase/member-social-v2.sql"));
+await db.exec(await read("supabase/member-social-discovery-v2.sql"));
+await db.exec(await read("supabase/member-social-discovery-v2.sql"));
 
 const alice = "10000000-0000-0000-0000-000000000001";
 const bob = "10000000-0000-0000-0000-000000000002";
@@ -75,7 +77,14 @@ try {
   await complete(bob, "AtlasBob");
   await asUser(alice, async () => {
     const list = await rpc("qa_privacy_search", ["", "", 0]);
-    assert.deepEqual(list.rows.map((row) => row.value.alias), ["AtlasBob"]);
+    assert.deepEqual(list.rows.map((row) => row.value.alias), ["AtlasBob", "OldAlias"]);
+    const oldProfile = (await rpc("qa_privacy_profile", [legacy])).rows[0].value;
+    assert.equal(oldProfile.alias, "OldAlias");
+    assert.equal(oldProfile.bio, "");
+    assert.equal(oldProfile.discovery_city, "");
+    assert.equal(oldProfile.email, "");
+    assert.equal(oldProfile.avatar_path, "");
+    await rpc("qa_privacy_contact", [legacy, "request"]);
     const profile = (await rpc("qa_privacy_profile", [bob])).rows[0].value;
     assert.equal(profile.relationship, "none");
     assert.equal(profile.email, "");
@@ -117,7 +126,7 @@ try {
     await rpc("qa_privacy_block", [alice, true]);
     assert.equal((await rpc("qa_privacy_profile", [alice])).rows[0].value, null);
     await assert.rejects(() => rpc("qa_privacy_send", [alice, "blocked"]), /unavailable/);
-    assert.equal((await rpc("qa_privacy_search", ["", "", 0])).rows.length, 0);
+    assert.equal((await rpc("qa_privacy_search", ["", "", 0])).rows.some(row => row.value.user_id === alice), false);
     await assert.rejects(() => db.query("select * from qa_member_message_requests"), /permission denied/);
     await rpc("qa_privacy_block", [alice, false]);
     await assert.rejects(() => rpc("qa_privacy_send", [alice, "unblock must not reactivate accepted request"]), /message_request_pending/);
@@ -130,6 +139,15 @@ try {
   await asUser(legacy, async () => {
     await rpc("qa_privacy_send", [admin, "Thank you"]);
     assert.equal((await rpc("qa_privacy_messages", [admin])).rows.length, 2);
+  });
+  await asUser(alice, async () => {
+    await rpc("qa_privacy_send", [legacy, "Hello — welcome to the community"]);
+    await assert.rejects(() => rpc("qa_privacy_send", [legacy, "second intro"]), /message_request_pending/);
+    assert.equal((await rpc("qa_privacy_messages", [legacy])).rows.length, 1);
+  });
+  await asUser(legacy, async () => {
+    assert.equal((await rpc("qa_privacy_messages", [alice])).rows.length, 1);
+    await assert.rejects(() => rpc("qa_privacy_send", [alice, "reply before profile setup"]), /unavailable/);
   });
   await db.exec("set role anon");
   await assert.rejects(() => rpc("qa_privacy_profile", [alice]), /permission denied/);
