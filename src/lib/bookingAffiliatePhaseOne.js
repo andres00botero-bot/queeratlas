@@ -3185,6 +3185,15 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6498",city:"warsaw",hotelName:"Hotel Bristol, a Luxury Collection Hotel, Warsaw",bookingUrl:"https://www.booking.com/hotel/pl/hotel-bristol-a-luxury-collection-hotel.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-02"},
   {placeId:"6499",city:"warsaw",hotelName:"Sofitel Warsaw Victoria",bookingUrl:"https://www.booking.com/hotel/pl/sofitelvictoriawarsaw.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-02"},
   {placeId:"6500",city:"warsaw",hotelName:"InterContinental Warsaw",bookingUrl:"https://www.booking.com/hotel/pl/intercontinentalwarsaw.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-02"},
+  {placeId:"6529",city:"busan",hotelName:"Gwang Jang Hotel",bookingUrl:"https://www.booking.com/hotel/kr/gwang-jang.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-04"},
+  {placeId:"6530",city:"busan",hotelName:"Gwanganli Hotel 1",bookingUrl:"https://www.booking.com/hotel/kr/gwanganli-1.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-04"},
+  {placeId:"512",city:"manchester",hotelName:"Velvet Hotel, Bar & Brasserie, Manchester",bookingUrl:"https://www.booking.com/hotel/gb/velvet.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-04"},
+  {placeId:"2628",city:"manchester",hotelName:"REM Hotel",bookingUrl:"https://www.booking.com/hotel/gb/rem.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-04"},
+  {placeId:"3145",city:"manchester",hotelName:"New Frontier / The New Union",bookingUrl:"https://www.booking.com/hotel/gb/the-new-union.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-04"},
+  {placeId:"6531",city:"manchester",hotelName:"The Townhouse Hotel.",bookingUrl:"https://www.booking.com/hotel/gb/macdonald-townhouse-manchester.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-04"},
+  {placeId:"6532",city:"manchester",hotelName:"New Union Hotel",bookingUrl:"https://www.booking.com/hotel/gb/the-new-union.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-04"},
+  {placeId:"6533",city:"manchester",hotelName:"Malmaison Manchester",bookingUrl:"https://www.booking.com/hotel/gb/malmaison-manchester.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-04"},
+  {placeId:"6534",city:"manchester",hotelName:"Dakota Manchester",bookingUrl:"https://www.booking.com/hotel/gb/dakota-manchester.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-04"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
