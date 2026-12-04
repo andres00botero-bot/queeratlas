@@ -218,6 +218,8 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
   const assignments = useMyAssignments();
   const {
     isMember,
+    isPasswordRecovery,
+    cancelPasswordRecovery,
     memberName,
     memberProfile,
     isLoading: isAuthLoading,
@@ -500,6 +502,7 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (isPasswordRecovery) return;
     const params = new URLSearchParams(window.location.search);
     const ambassadorSignIn = params.get("ambassador") === "signin";
     if (!ambassadorSignIn && params.get("join") !== "true") return;
@@ -509,18 +512,18 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
       else openSignup("/", "signup", "join_link");
       window.history.replaceState({}, "", "/");
     });
-  }, [openSignup]);
+  }, [isPasswordRecovery, openSignup]);
 
   useEffect(() => {
-    if (isAuthLoading || !isMember) return;
+    if (isAuthLoading || !isMember || isPasswordRecovery) return;
 
     queueMicrotask(() => {
       setShowSignup(false);
     });
-  }, [isAuthLoading, isMember, router]);
+  }, [isAuthLoading, isMember, isPasswordRecovery, router]);
 
   useEffect(() => {
-    if (isAuthLoading || !isMember || typeof window === "undefined") return;
+    if (isAuthLoading || !isMember || isPasswordRecovery || typeof window === "undefined") return;
 
     const raw = localStorage.getItem(PENDING_SIGNUP_PROFILE_KEY);
     if (!raw) return;
@@ -543,10 +546,10 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
         localStorage.removeItem(PENDING_SIGNUP_PROFILE_KEY);
       }
     });
-  }, [isAuthLoading, isMember, updateMemberProfile]);
+  }, [isAuthLoading, isMember, isPasswordRecovery, updateMemberProfile]);
 
   useEffect(() => {
-    if (isAuthLoading || !isMember) { queueMicrotask(() => setShowMemberWelcome(false)); return; }
+    if (isAuthLoading || !isMember || isPasswordRecovery) { queueMicrotask(() => setShowMemberWelcome(false)); return; }
     let active = true;
     queueMicrotask(async () => {
       try {
@@ -558,7 +561,7 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
       }
     });
     return () => { active = false; };
-  }, [isAuthLoading, isMember]);
+  }, [isAuthLoading, isMember, isPasswordRecovery]);
 
   const completeMemberWelcome = useCallback(async (destination) => {
     try {
@@ -572,16 +575,14 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
   }, [router]);
 
   useEffect(() => {
-    if (typeof window === "undefined" || isMember) return;
-    const hash = window.location.hash || "";
-    if (!hash.includes("type=recovery")) return;
+    if (!isPasswordRecovery) return;
 
     queueMicrotask(() => {
       setShowSignup(true);
       setAuthMode("reset");
-      setAuthMessage("Recovery verified. Set a new password.");
+      setAuthMessage("");
     });
-  }, [isMember]);
+  }, [isPasswordRecovery]);
 
   useEffect(() => {
     if (isAuthLoading || !isMember) return;
@@ -1445,11 +1446,12 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
         </div>
       </div>
 
-            {showSignup ? (
+            {showSignup || isPasswordRecovery ? (
               <HomeAuthModal
-        showSignup={showSignup}
+        showSignup={showSignup || isPasswordRecovery}
         setShowSignup={setShowSignup}
-        authMode={authMode}
+        authMode={isPasswordRecovery ? "reset" : authMode}
+        onCancelPasswordRecovery={cancelPasswordRecovery}
         setAuthMode={setAuthMode}
         authMessage={authMessage}
         setAuthMessage={setAuthMessage}
@@ -1497,7 +1499,7 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
           </div>
         </div>
       )}
-      {showMemberWelcome ? <MemberWelcomeModal
+      {showMemberWelcome && !isPasswordRecovery ? <MemberWelcomeModal
         onExplore={() => completeMemberWelcome("/cities")}
         onProfile={() => completeMemberWelcome("/favorites?tab=about")}
         onLater={() => completeMemberWelcome("/")}

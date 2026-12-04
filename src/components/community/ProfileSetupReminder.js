@@ -10,7 +10,7 @@ import { PRIVACY_CHANGED, privacyCall } from "@/lib/memberPrivacy";
 import { memberSocialCopy } from "@/lib/memberSocialCopy";
 
 export default function ProfileSetupReminder() {
-  const { user, isLoading, signOut } = useAuth();
+  const { user, isLoading, signOut, isPasswordRecovery } = useAuth();
   const { locale } = useLocale();
   const c = memberSocialCopy(locale);
   const pathname = usePathname();
@@ -21,7 +21,7 @@ export default function ProfileSetupReminder() {
   const [error, setError] = useState(false);
   const userId = user?.id || "";
   const route = pathname.replace(/^\/(en|es|fr|de|pt)(?=\/|$)/, "") || "/";
-  const exempt = route === "/privacy-settings" || route.startsWith("/admin")
+  const exempt = isPasswordRecovery || route === "/privacy-settings" || route.startsWith("/admin")
     || route.startsWith("/auth") || route.startsWith("/account") || route === "/community-policy"
     || route === "/privacy" || route === "/terms";
   const currentResult = result?.userId === userId ? result : null;

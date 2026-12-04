@@ -37,6 +37,7 @@ export default function HomeAuthModal({
   showSignup,
   setShowSignup,
   authMode,
+  onCancelPasswordRecovery,
   setAuthMode,
   authMessage,
   setAuthMessage,
@@ -100,8 +101,13 @@ export default function HomeAuthModal({
     trackKpiEvent("home_member_prompt_closed", {
       meta: { reason, mode: authMode },
     });
+    if (authMode === "reset") {
+      onCancelPasswordRecovery?.();
+      setResetPasswordInput("");
+      setResetPasswordConfirmInput("");
+    }
     setShowSignup(false);
-  }, [authMode, setShowSignup, trackKpiEvent]);
+  }, [authMode, onCancelPasswordRecovery, setResetPasswordInput, setResetPasswordConfirmInput, setShowSignup, trackKpiEvent]);
 
   const handleGoogleAuth = async () => {
     setAuthMessage("");
@@ -504,6 +510,7 @@ export default function HomeAuthModal({
                 <button
                   type="button"
                   onClick={() => {
+                    onCancelPasswordRecovery?.();
                     setAuthMode("signin");
                     setResetPasswordInput("");
                     setResetPasswordConfirmInput("");

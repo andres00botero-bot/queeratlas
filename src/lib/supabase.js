@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { isPasswordRecoveryLocation } from "./authRecoveryFlow.js";
 
 const RETRY_DELAY_MS = 140;
 const REQUEST_TIMEOUT_MS = 12_000;
@@ -124,6 +125,11 @@ const createFailingClient = (message) =>
 if (missingEnvMessage && typeof console !== "undefined") {
   console.error(missingEnvMessage);
 }
+
+// Capture only the flow type, before the SDK consumes and clears the URL hash.
+// Never persist the URL or its access/refresh tokens for this UI decision.
+export const initialPasswordRecovery =
+  typeof window !== "undefined" && isPasswordRecoveryLocation(window.location);
 
 export const supabase =
   missingEnv.length > 0

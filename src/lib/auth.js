@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { supabase, initialPasswordRecovery } from "@/lib/supabase";
+import { createPasswordRecoveryState } from "@/lib/authRecoveryFlow";
 import { emptyMemberProfile, getMemberProfile, saveMemberProfile } from "@/lib/memberProfile";
 import { captureOperationalError } from "@/lib/monitoring";
 import { resolveAdminAccess } from "@/lib/adminAccess";
@@ -125,6 +126,10 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  // Match server markup on the first client render. The synchronous latch
+  // below already protects auth routing before the recovery UI is mounted.
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
+  const passwordRecovery = useRef(createPasswordRecoveryState(initialPasswordRecovery));
   const [memberProfile, setMemberProfile] = useState(() => localProfileWithoutAvatar());
   const [isAdminUser, setIsAdminUser] = useState(false);
   const activeUserId = useRef("");
@@ -181,27 +186,32 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     let mounted = true;
+    queueMicrotask(() => {
+      if (mounted) setIsPasswordRecovery(passwordRecovery.current.isActive());
+    });
 
     let routingUserId = "";
     const routeAfterLogin = async (userId) => {
-      if (!mounted || activeUserId.current !== userId || routingUserId === userId) return;
+      if (!mounted || activeUserId.current !== userId || routingUserId === userId || passwordRecovery.current.isActive()) return;
       routingUserId = userId;
-      let target = consumePostLoginTarget();
       const currentPath = window.location.pathname.replace(/^\/(en|es|fr|de|pt)(?=\/|$)/, "") || "/";
-      if (!target && (currentPath.startsWith("/admin") || currentPath.startsWith("/auth") || currentPath.startsWith("/account"))) return;
+      const hasTarget = Boolean((localStorage.getItem("qa_post_login_target") || "").trim());
+      if (!hasTarget && (currentPath.startsWith("/admin") || currentPath.startsWith("/auth") || currentPath.startsWith("/account"))) return;
       const locale = getLocaleFromPathname(window.location.pathname) || "en";
+      let state = null;
       try {
-        const state = await privacyCall("state");
-        if (!state?.profile_complete && !state?.profile?.deletion_requested_at) {
-          target = toLocalePath("/privacy-settings?onboarding=1", locale);
-        } else if (target?.includes("onboarding=1")) {
-          target = toLocalePath("/favorites", locale);
-        }
+        state = await privacyCall("state");
       } catch {
         // The global profile gate provides a bounded retry and sign-out action.
       }
+      if (!mounted || activeUserId.current !== userId || passwordRecovery.current.isActive()) return;
+      let target = consumePostLoginTarget();
+      if (state && !state.profile_complete && !state.profile?.deletion_requested_at) {
+        target = toLocalePath("/privacy-settings?onboarding=1", locale);
+      } else if (state && target?.includes("onboarding=1")) {
+        target = toLocalePath("/favorites", locale);
+      }
       if (!target) return;
-      if (!mounted || activeUserId.current !== userId) return;
       const current = window.location.pathname + window.location.search;
       if (current !== target) window.location.replace(target);
     };
@@ -245,6 +255,7 @@ export function AuthProvider({ children }) {
     hydrate();
 
     const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      setIsPasswordRecovery(passwordRecovery.current.handleAuthEvent(event));
         if (!nextSession?.user?.id) routingUserId = "";
       if (activeUserId.current !== (nextSession?.user?.id || "")) setMemberProfile({ ...emptyMemberProfile });
       synchronizeMemberCache(nextSession?.user?.id || "");
@@ -461,6 +472,9 @@ export function AuthProvider({ children }) {
             provider: "email",
             flow: "password_update",
           });
+        } else {
+          passwordRecovery.current.complete();
+          setIsPasswordRecovery(false);
         }
         return result;
       } catch (error) {
@@ -473,6 +487,8 @@ export function AuthProvider({ children }) {
     };
 
     const signOut = async () => {
+      passwordRecovery.current.cancel();
+      setIsPasswordRecovery(false);
       activeUserId.current = "";
       clearLocalAuthState();
 
@@ -513,6 +529,11 @@ export function AuthProvider({ children }) {
       session,
       user,
       isLoading,
+      isPasswordRecovery,
+      cancelPasswordRecovery: () => {
+        passwordRecovery.current.cancel();
+        setIsPasswordRecovery(false);
+      },
       isMember: Boolean(user),
       memberName: computedMemberName,
       memberProfile: effectiveMemberProfile,
@@ -640,7 +661,7 @@ export function AuthProvider({ children }) {
       updatePassword,
       signOut,
     };
-  }, [isAdminUser, isLoading, memberProfile, session, user]);
+  }, [isAdminUser, isLoading, isPasswordRecovery, memberProfile, session, user]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
