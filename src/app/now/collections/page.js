@@ -1,7 +1,11 @@
 import { serializeJsonLd } from "@/lib/jsonLd";
 import Link from "next/link";
 import { headers } from "next/headers";
-import NowSectionNav from "@/components/now/NowSectionNav";
+import Image from "next/image";
+import { ArrowDown, ArrowUpRight, Compass, Waves, Music2, Heart, Coffee, MapPin, Sparkles, CalendarDays, BookOpen, Accessibility, BedDouble, Search } from "lucide-react";
+import { getCollectionsDiscoveryCopy } from "@/lib/i18n/collectionsDiscovery";
+import { COLLECTION_PHOTOGRAPHY, FEATURED_COLLECTIONS } from "@/lib/collectionPhotography";
+import styles from "./CollectionsDiscovery.module.css";
 import { ATLAS_COLLECTIONS, ATLAS_COLLECTION_FILTERS } from "@/lib/atlasCollections";
 import { getLocalizedAtlasCollection } from "@/lib/atlasCollectionTranslations";
 import { QA_ORGANIZATION_ID, QA_SITE_URL, QA_WEBSITE_ID } from "@/lib/seo/entityAuthority";
@@ -61,96 +65,45 @@ export async function generateMetadata() {
   };
 }
 
-const NOW_SECTIONS = [
-  { id: "mixed", label: "News", href: "/now/news" },
-  { id: "voices", label: "Voices", href: "/now/voices" },
-  { id: "rankings", label: "Rankings", href: "/now/rankings" },
-  { id: "data", label: "Data & Reports", href: "/now/data" },
-  { id: "collections", label: "Atlas Collections", href: "/now/collections" },
-];
 
-const PRIMARY_FILTER_IDS = new Set(["all", "nightlife", "beach", "women", "solo", "events"]);
-
-function collectionFilterLabel(filter, t) {
-  return t(`now.collectionFilter.${filter.id}`, filter.label);
-}
-
-const COLLECTION_STYLES = {
-  cyan: { wash: "from-cyan-300/24 via-sky-300/8 to-transparent", line: "from-cyan-200 via-sky-300 to-transparent", label: "text-cyan-100", border: "hover:border-cyan-100/34" },
-  amber: { wash: "from-amber-300/24 via-orange-300/8 to-transparent", line: "from-amber-200 via-orange-300 to-transparent", label: "text-amber-100", border: "hover:border-amber-100/34" },
-  fuchsia: { wash: "from-fuchsia-300/22 via-pink-300/8 to-transparent", line: "from-fuchsia-200 via-pink-300 to-transparent", label: "text-fuchsia-100", border: "hover:border-fuchsia-100/34" },
-  rose: { wash: "from-rose-300/22 via-orange-300/8 to-transparent", line: "from-rose-200 via-orange-300 to-transparent", label: "text-rose-100", border: "hover:border-rose-100/34" },
-  violet: { wash: "from-violet-300/23 via-fuchsia-300/8 to-transparent", line: "from-violet-200 via-fuchsia-300 to-transparent", label: "text-violet-100", border: "hover:border-violet-100/34" },
-  emerald: { wash: "from-emerald-300/22 via-teal-300/8 to-transparent", line: "from-emerald-200 via-teal-300 to-transparent", label: "text-emerald-100", border: "hover:border-emerald-100/34" },
-};
-
-function buildDiscoveryHref({ filter = "all", query = "", sort = "curated", locale = "en" }) {
-  const params = new URLSearchParams();
-  if (filter && filter !== "all") params.set("type", filter);
-  if (query) params.set("q", query);
-  if (sort && sort !== "curated") params.set("sort", sort);
-  const value = params.toString();
-  const path = localePath("/now/collections", locale);
-  return value ? `${path}?${value}#discover-collections` : `${path}#discover-collections`;
-}
+const FILTER_ICONS = { nightlife: Music2, beach: Waves, women: Heart, hidden: Coffee, neighborhoods: MapPin, solo: Compass, events: CalendarDays, culture: BookOpen, access: Accessibility, stays: BedDouble };
+const FILTER_COLOURS = { nightlife: "#a4edf0", beach: "#f2b38b", women: "#e6acd6", hidden: "#d8c6a5", neighborhoods: "#a4edf0", solo: "#b9aaf0", events: "#f2b38b", culture: "#b9aaf0", access: "#a4edf0", stays: "#e6acd6" };
 
 function collectionTimestamp(collection) {
   const timestamp = Date.parse(collection.updatedAt || collection.updated || "");
   return Number.isFinite(timestamp) ? timestamp : 0;
 }
-
-function CollectionCover({ collection, index, lead = false, t }) {
-  const style = COLLECTION_STYLES[collection.accent] || COLLECTION_STYLES.cyan;
-  // Cities intentionally repeat internally when several picks share a city.
-  // Deduplicate only the cover label so it never reads as a data error.
-  const cityLine = [...new Set(collection.cities.map((city) => String(city).trim()).filter(Boolean))].slice(0, lead ? 4 : 3).join(" · ");
-
+function collectionFilterLabel(filter, t) { return t(`now.collectionFilter.${filter.id}`, filter.label); }
+function citySummary(collection) {
+  const cities = [...new Set(collection.cities)];
+  return cities.slice(0, 2).join(" · ") + (cities.length > 2 ? ` +${cities.length - 2}` : "");
+}
+function categoryLabel(collection, t) {
+  const filter = ATLAS_COLLECTION_FILTERS.find((item) => item.id === collection.filter);
+  return filter ? collectionFilterLabel(filter, t) : collection.eyebrow;
+}
+function FeaturedCollection({ collection, photo, lead, locale, copy, t }) {
   return (
-    <div className={`relative overflow-hidden border-b border-white/10 bg-[#0b0e15] ${lead ? "min-h-64 sm:min-h-72" : "min-h-40"}`} aria-hidden="true">
-      <div className={`absolute inset-0 bg-gradient-to-br ${style.wash}`} />
-      <div className="absolute inset-0 opacity-[0.12] [background-image:linear-gradient(rgba(255,255,255,0.24)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.24)_1px,transparent_1px)] [background-size:42px_42px] [mask-image:linear-gradient(to_bottom,black,transparent_88%)]" />
-      <div className="absolute -right-12 -top-16 h-56 w-56 rounded-full border border-white/10" />
-      <div className="absolute right-8 top-8 h-28 w-28 rounded-full border border-white/10" />
-      <div className="absolute inset-x-5 top-4 flex items-center justify-between text-[9px] font-semibold uppercase tracking-[0.18em] text-white/48 sm:inset-x-6">
-        <span>{t("now.collectionFieldEdit", "Atlas field edit")}</span>
-        <span>{String(index + 1).padStart(2, "0")}</span>
+    <Link href={localePath(collection.href, locale)} className={styles.feature} prefetch={false} aria-label={`${copy.explore}: ${collection.title}`}>
+      <Image src={photo.src} alt="" fill sizes="(max-width: 639px) 100vw, (max-width: 1240px) 55vw, 700px" className={styles.photo} preload={lead} />
+      <div className={styles.featureTop}><span className={styles.featureBadge}>{categoryLabel(collection, t)}</span><span className={styles.destination}>{photo.location}</span></div>
+      <div className={styles.featureContent}>
+        <h3>{collection.title}</h3>
+        {lead && <p className={styles.featureSummary}>{collection.summary}</p>}
+        <div className={styles.featureAction}><span>{copy.explore}</span><ArrowUpRight size={20} aria-hidden="true" /></div>
       </div>
-      <div className="absolute inset-x-5 bottom-5 sm:inset-x-6">
-        <div className={`h-px w-24 bg-gradient-to-r ${style.line}`} />
-        <p className="mt-3 max-w-[85%] text-[10px] font-medium uppercase leading-4 tracking-[0.14em] text-white/58">{cityLine}</p>
-      </div>
-    </div>
+    </Link>
   );
 }
-
-function CollectionCard({ collection, index, t, locale }) {
-  const style = COLLECTION_STYLES[collection.accent] || COLLECTION_STYLES.cyan;
-
+function CollectionCard({ collection, locale, copy, t }) {
+  const Icon = FILTER_ICONS[collection.filter] || Sparkles;
   return (
-    <article className={`group flex h-full flex-col overflow-hidden rounded-[24px] border border-white/11 bg-[linear-gradient(180deg,rgba(15,18,27,0.98),rgba(8,10,15,0.99))] shadow-[0_18px_55px_rgba(0,0,0,0.18)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_28px_75px_rgba(0,0,0,0.30)] ${style.border}`}>
-      <CollectionCover collection={collection} index={index} t={t} />
-      <div className="flex flex-1 flex-col p-5">
-        <p className={`text-[10px] font-bold uppercase tracking-[0.17em] ${style.label}`}>{collection.eyebrow}</p>
-        <h3 className="mt-2 text-[1.32rem] font-bold leading-[1.12] tracking-[-0.035em] text-[#f7f4ee]">{collection.title}</h3>
-        <p className="mt-3 line-clamp-3 text-[13px] leading-5 text-white/58">{collection.summary}</p>
-        <dl className="mt-5 grid grid-cols-2 gap-x-4 border-y border-white/9 py-3">
-          <div>
-            <dt className="text-[9px] font-semibold uppercase tracking-[0.13em] text-white/34">{t("now.inside", "Inside")}</dt>
-            <dd className="mt-1 text-xs text-white/72">{t("now.picksCount", "{count} picks").replace("{count}", collection.items.length)}</dd>
-          </div>
-          <div>
-            <dt className="text-[9px] font-semibold uppercase tracking-[0.13em] text-white/34">{t("now.verified", "Verified")}</dt>
-            <dd className="mt-1 text-xs text-white/72">{collection.updated}</dd>
-          </div>
-        </dl>
-        <div className="mt-auto flex items-end justify-between gap-4 pt-4">
-          <p className="line-clamp-2 text-[11px] leading-4 text-white/42">{t("now.bestFor", "Best for")} {collection.bestFor.toLowerCase()}</p>
-          <Link href={localePath(collection.href, locale)} className={`shrink-0 border-b border-current/35 pb-1 text-sm font-bold transition hover:border-current ${style.label}`} aria-label={`${t("now.openCollection", "Open collection")}: ${collection.title}`}>
-            {t("now.openEdit", "Open edit")} <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-      </div>
-    </article>
+    <Link href={localePath(collection.href, locale)} prefetch={false} className={styles.card} style={{ "--accent": FILTER_COLOURS[collection.filter] || "#a4edf0" }} aria-label={`${copy.explore}: ${collection.title}`}>
+      <div className={styles.cardCategory}><span>{categoryLabel(collection, t)}</span><Icon size={22} strokeWidth={1.6} aria-hidden="true" /></div>
+      <h3>{collection.title}</h3>
+      <p className={styles.cardDescription}>{collection.summary}</p>
+      <div className={styles.cardMeta}><span><strong>{collection.items.length} {copy.places}</strong><br />{citySummary(collection)}</span><ArrowUpRight className={styles.cardArrow} size={19} aria-hidden="true" /></div>
+    </Link>
   );
 }
 
@@ -158,170 +111,57 @@ export default async function AtlasCollectionsIndexPage({ searchParams }) {
   const requestHeaders = await headers();
   const locale = normalizeLocale(requestHeaders.get("x-qa-locale"));
   const t = (key, fallback) => getMessage(locale, key, fallback);
+  const copy = getCollectionsDiscoveryCopy(locale);
   const collections = ATLAS_COLLECTIONS.map((collection) => getLocalizedAtlasCollection(collection, locale));
-  const resolvedParams = await searchParams;
-  const activeFilter = String(resolvedParams?.type || "all").trim().toLowerCase();
-  const query = String(resolvedParams?.q || "").trim();
-  const normalizedQuery = query.toLowerCase();
-  const requestedSort = String(resolvedParams?.sort || "curated").trim().toLowerCase();
-  const validFilter = ATLAS_COLLECTION_FILTERS.some((filter) => filter.id === activeFilter) ? activeFilter : "all";
-  const validSort = ["curated", "verified", "az"].includes(requestedSort) ? requestedSort : "curated";
-  const activeFilterDefinition = ATLAS_COLLECTION_FILTERS.find((filter) => filter.id === validFilter);
-  const activeFilterLabel = activeFilterDefinition ? collectionFilterLabel(activeFilterDefinition, t) : t("now.allCollections", "All collections");
-
-  const visibleCollections = collections
-    .filter((collection) => {
-      if (validFilter !== "all" && collection.filter !== validFilter) return false;
-      if (!normalizedQuery) return true;
-      return [collection.title, collection.summary, collection.bestFor, collection.mood, ...collection.tags, ...collection.cities, ...collection.items].join(" ").toLowerCase().includes(normalizedQuery);
-    })
-    .sort((left, right) => {
-      if (validSort === "verified") return collectionTimestamp(right) - collectionTimestamp(left);
-      if (validSort === "az") return left.title.localeCompare(right.title);
-      return collections.indexOf(left) - collections.indexOf(right);
-    });
-
-  const uniqueCities = new Set(collections.flatMap((collection) => collection.cities)).size;
-  const totalPicks = collections.reduce((total, collection) => total + collection.items.length, 0);
-  const hasActiveDiscovery = validFilter !== "all" || Boolean(query) || validSort !== "curated";
-  const leadCollection = visibleCollections[0] || null;
-  const remainingCollections = visibleCollections.slice(1);
-
+  const params = await searchParams;
+  const requestedFilter = String(params?.type || "all").trim().toLowerCase();
+  const filter = ATLAS_COLLECTION_FILTERS.some((item) => item.id === requestedFilter) ? requestedFilter : "all";
+  const query = String(params?.q || "").trim().slice(0, 160);
+  const requestedSort = String(params?.sort || "curated");
+  const sort = ["curated", "verified", "az"].includes(requestedSort) ? requestedSort : "curated";
+  const hasFilters = filter !== "all" || Boolean(query) || sort !== "curated";
+  const visible = collections.filter((collection) => {
+    if (filter !== "all" && collection.filter !== filter) return false;
+    return !query || [collection.title, collection.summary, collection.bestFor, collection.mood, ...collection.tags, ...collection.cities, ...collection.items].join(" ").toLocaleLowerCase(locale).includes(query.toLocaleLowerCase(locale));
+  }).sort((a, b) => sort === "verified" ? collectionTimestamp(b) - collectionTimestamp(a) : sort === "az" ? a.title.localeCompare(b.title, locale) : collections.indexOf(a) - collections.indexOf(b));
+  const featured = hasFilters ? [] : FEATURED_COLLECTIONS.map((item) => ({ collection: collections.find((collection) => collection.slug === item.slug), photo: COLLECTION_PHOTOGRAPHY.find((photo) => photo.key === item.photo) })).filter((item) => item.collection && item.photo);
+  const featuredIds = new Set(featured.map((item) => item.collection.id));
+  const library = visible.filter((collection) => !featuredIds.has(collection.id));
   const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "CollectionPage",
-        "@id": `${QA_SITE_URL}${localePath("/now/collections", locale)}`,
-        url: `${QA_SITE_URL}${localePath("/now/collections", locale)}`,
-        name: t("now.collections", "Atlas Collections"),
-        description: t("now.collectionPageIntro", "Researched routes for the kind of trip you actually want—from a softer first night to a serious dance floor."),
-        isPartOf: { "@id": QA_WEBSITE_ID },
-        publisher: { "@id": QA_ORGANIZATION_ID },
-        mainEntity: {
-          "@type": "ItemList",
-          numberOfItems: collections.length,
-          itemListElement: collections.map((collection, index) => ({ "@type": "ListItem", position: index + 1, url: `${QA_SITE_URL}${localePath(collection.href, locale)}`, name: collection.title })),
-        },
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: t("nav.home", "Home"), item: `${QA_SITE_URL}${localePath("/", locale)}` },
-          { "@type": "ListItem", position: 2, name: t("now.now", "Now"), item: `${QA_SITE_URL}${localePath("/now/news", locale)}` },
-          { "@type": "ListItem", position: 3, name: t("now.collections", "Atlas Collections"), item: `${QA_SITE_URL}${localePath("/now/collections", locale)}` },
-        ],
-      },
+    "@context": "https://schema.org", "@graph": [
+      { "@type": "CollectionPage", "@id": `${QA_SITE_URL}${localePath("/now/collections", locale)}`, url: `${QA_SITE_URL}${localePath("/now/collections", locale)}`, name: t("now.collections", "Atlas Collections"), description: copy.intro, isPartOf: { "@id": QA_WEBSITE_ID }, publisher: { "@id": QA_ORGANIZATION_ID }, mainEntity: { "@type": "ItemList", numberOfItems: visible.length, itemListElement: visible.map((collection, index) => ({ "@type": "ListItem", position: index + 1, url: `${QA_SITE_URL}${localePath(collection.href, locale)}`, name: collection.title })) } },
+      { "@type": "BreadcrumbList", itemListElement: [ { "@type": "ListItem", position: 1, name: t("nav.home", "Home"), item: `${QA_SITE_URL}${localePath("/", locale)}` }, { "@type": "ListItem", position: 2, name: t("now.collections", "Atlas Collections"), item: `${QA_SITE_URL}${localePath("/now/collections", locale)}` } ] },
     ],
   };
-
+  const discoveryPath = localePath("/now/collections", locale);
   return (
-    <main className="qa-page min-h-screen bg-[radial-gradient(circle_at_7%_0%,rgba(45,212,191,0.09),transparent_25%),radial-gradient(circle_at_91%_3%,rgba(251,191,36,0.07),transparent_24%),linear-gradient(180deg,#07090e_0%,#090b11_48%,#06070a_100%)] px-4 py-6 text-white sm:px-6 sm:py-9">
+    <main className={styles.page}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
-      <div className="mx-auto max-w-7xl">
-        <nav aria-label={t("now.breadcrumb", "Breadcrumb")} className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/38 sm:text-xs">
-          <Link href={localePath("/now/news", locale)} className="transition hover:text-white">{t("now.now", "Now")}</Link>
-          <span aria-hidden="true">/</span>
-          <span className="text-white/64">{t("now.collections", "Atlas Collections")}</span>
-        </nav>
-
-        <header className="relative mt-5 overflow-hidden border-y border-white/10 py-7 sm:py-9">
-          <div className="pointer-events-none absolute -left-28 top-0 h-52 w-52 rounded-full bg-emerald-300/9 blur-3xl" aria-hidden="true" />
-          <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-            <div className="max-w-3xl">
-              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-100/66">{t("now.collectionDesk", "Queer Atlas field desk")}</p>
-              <h1 className="mt-3 text-4xl font-black leading-none tracking-[-0.045em] text-[#f7f4ee] sm:text-5xl">{t("now.collections", "Atlas Collections")}</h1>
-              <p className="mt-4 max-w-2xl text-sm leading-6 text-white/62 sm:text-base sm:leading-7">{t("now.collectionPageIntro", "Researched routes for the kind of trip you actually want—from a softer first night to a serious dance floor.")}</p>
-            </div>
-            <dl className="flex flex-wrap gap-x-7 gap-y-3 border-l-0 border-white/10 lg:border-l lg:pl-7">
-              {[[t("now.edits", "Edits"), collections.length], [t("now.citySignals", "City signals"), uniqueCities], [t("now.picks", "Picks"), totalPicks]].map(([term, value]) => (
-                <div key={term}>
-                  <dt className="text-[9px] font-semibold uppercase tracking-[0.14em] text-white/34">{term}</dt>
-                  <dd className="mt-1 text-lg font-bold text-white/86">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+      <div className={styles.shell}>
+        <nav className={styles.breadcrumb} aria-label={t("now.breadcrumb", "Breadcrumb")}><Link href={localePath("/", locale)}>{t("nav.home", "Home")}</Link><span aria-hidden="true">/</span><span>{t("now.collections", "Atlas Collections")}</span></nav>
+        <header className={styles.header}>
+          <p className={styles.eyebrow}>{copy.eyebrow}</p>
+          <h1>{t("now.collections", "Atlas Collections")}</h1>
+          <p className={styles.intro}>{copy.intro}</p>
+          <a className={styles.browseLink} href="#discover-collections">{copy.introLink}<ArrowDown size={16} aria-hidden="true" /></a>
         </header>
-
-        <NowSectionNav sections={NOW_SECTIONS} activeId="collections" className="mt-4" />
-
-        <section id="discover-collections" className="scroll-mt-24 pt-6 sm:scroll-mt-8 sm:pt-8" aria-labelledby="collections-discovery-heading">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-100/58">{t("now.browseFieldDesk", "Browse the field desk")}</p>
-              <h2 id="collections-discovery-heading" className="mt-2 text-2xl font-black tracking-[-0.04em] text-[#f7f4ee] sm:text-3xl">{t("now.findTripEdit", "Find an edit for this trip")}</h2>
-            </div>
-            <p aria-live="polite" className="text-xs text-white/46">{visibleCollections.length} {visibleCollections.length === 1 ? t("now.collection", "collection") : t("now.collectionsLower", "collections")}{validFilter !== "all" ? ` · ${activeFilterLabel}` : ""}{query ? ` · “${query}”` : ""}</p>
-          </div>
-
-          <form action={localePath("/now/collections", locale)} className="mt-5 grid gap-2 border-y border-white/9 py-4 sm:grid-cols-[minmax(0,1fr)_11rem_auto] sm:items-center">
-            {validFilter !== "all" && <input type="hidden" name="type" value={validFilter} />}
-            <label htmlFor="collection-search" className="sr-only">{t("now.searchCollections", "Search Atlas Collections")}</label>
-            <input id="collection-search" name="q" type="search" defaultValue={query} placeholder={t("now.searchCollectionsPlaceholder", "Search a city, place, or kind of trip")} className="min-h-12 w-full rounded-xl border border-white/11 bg-white/[0.045] px-4 text-base text-white outline-none placeholder:text-white/30 focus:border-cyan-100/38 focus:ring-2 focus:ring-cyan-100/10 sm:text-sm" />
-            <label htmlFor="collection-sort" className="sr-only">{t("now.sortCollections", "Sort collections")}</label>
-            <select id="collection-sort" name="sort" defaultValue={validSort} className="min-h-12 rounded-xl border border-white/11 bg-[#10131b] px-3 text-sm text-white/74 outline-none focus:border-cyan-100/38">
-              <option value="curated">{t("now.curatedOrder", "Curated order")}</option>
-              <option value="verified">{t("now.recentlyVerified", "Recently verified")}</option>
-              <option value="az">{t("now.alphabetical", "A–Z")}</option>
-            </select>
-            <div className="grid grid-cols-2 gap-2 sm:flex">
-              <button type="submit" className={`${hasActiveDiscovery ? "" : "col-span-2"} min-h-12 rounded-xl bg-[#f3eee5] px-5 text-xs font-bold uppercase tracking-[0.1em] text-[#0a0c11] transition hover:bg-white sm:col-span-1`}>{t("now.apply", "Apply")}</button>
-              {hasActiveDiscovery && <Link href={localePath("/now/collections", locale) + "#discover-collections"} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/13 px-4 text-xs font-bold uppercase tracking-[0.1em] text-white/62 transition hover:border-white/28 hover:text-white">{t("now.clear", "Clear")}</Link>}
-            </div>
+        {featured.length > 0 && <section aria-labelledby="featured-collections-heading"><h2 id="featured-collections-heading" className={styles.featuredHeading}>{copy.featured}</h2><div className={styles.featured}>{featured.map(({ collection, photo }, index) => <FeaturedCollection key={collection.id} collection={collection} photo={photo} lead={index === 0} locale={locale} copy={copy} t={t} />)}</div></section>}
+        <section id="discover-collections" className={styles.library} aria-labelledby="collections-library-heading">
+          <div className={styles.libraryHeader}><h2 id="collections-library-heading">{copy.library}</h2><p className={styles.count}>{visible.length} {copy.collectionCount}</p></div>
+          <form action={`${discoveryPath}#discover-collections`} className={styles.toolbar}>
+            <label className={styles.field} htmlFor="collection-search">{copy.search}<input id="collection-search" name="q" type="search" defaultValue={query} placeholder={copy.placeholder} maxLength={160} /></label>
+            <label className={styles.field} htmlFor="collection-type">{copy.category}<select id="collection-type" name="type" defaultValue={filter}>{ATLAS_COLLECTION_FILTERS.map((item) => <option key={item.id} value={item.id}>{collectionFilterLabel(item, t)}</option>)}</select></label>
+            <label className={styles.field} htmlFor="collection-sort">{copy.sort}<select id="collection-sort" name="sort" defaultValue={sort}><option value="curated">{copy.curated}</option><option value="verified">{copy.recent}</option><option value="az">{copy.alphabetical}</option></select></label>
+            <button type="submit" className={styles.submit}>{copy.apply}</button>
           </form>
-
-          <div aria-label={t("now.primaryCollectionFilters", "Primary collection filters")} className="mt-3 flex touch-pan-x gap-2 overflow-x-auto overscroll-x-contain pb-1 pr-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {ATLAS_COLLECTION_FILTERS.filter((filter) => PRIMARY_FILTER_IDS.has(filter.id)).map((filter) => {
-              const isActive = validFilter === filter.id;
-              return <Link key={filter.id} href={buildDiscoveryHref({ filter: filter.id, query, sort: validSort, locale })} aria-current={isActive ? "page" : undefined} className={`shrink-0 rounded-full border px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.1em] transition ${isActive ? "border-emerald-100/36 bg-emerald-100/12 text-emerald-50" : "border-white/9 text-white/46 hover:border-white/20 hover:text-white/76"}`}>{collectionFilterLabel(filter, t)}</Link>;
-            })}
-          </div>
-
-          <details className="group mt-2 sm:hidden">
-            <summary className="inline-flex min-h-10 cursor-pointer list-none items-center text-[10px] font-bold uppercase tracking-[0.12em] text-white/48 transition hover:text-white/76">{t("now.moreFilters", "More filters")} <span className="ml-2 transition group-open:rotate-45" aria-hidden="true">+</span></summary>
-            <div className="flex flex-wrap gap-2 pb-2">
-              {ATLAS_COLLECTION_FILTERS.filter((filter) => !PRIMARY_FILTER_IDS.has(filter.id)).map((filter) => <Link key={filter.id} href={buildDiscoveryHref({ filter: filter.id, query, sort: validSort, locale })} aria-current={validFilter === filter.id ? "page" : undefined} className={`rounded-full border px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.1em] ${validFilter === filter.id ? "border-amber-100/38 bg-amber-100/10 text-amber-50" : "border-white/9 text-white/48"}`}>{collectionFilterLabel(filter, t)}</Link>)}
-            </div>
-          </details>
-
-          <div className="mt-2 hidden flex-wrap gap-2 sm:flex" aria-label={t("now.moreCollectionFilters", "More collection filters")}>
-            {ATLAS_COLLECTION_FILTERS.filter((filter) => !PRIMARY_FILTER_IDS.has(filter.id)).map((filter) => <Link key={filter.id} href={buildDiscoveryHref({ filter: filter.id, query, sort: validSort, locale })} aria-current={validFilter === filter.id ? "page" : undefined} className={`rounded-full border px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.1em] transition ${validFilter === filter.id ? "border-amber-100/38 bg-amber-100/10 text-amber-50" : "border-white/9 text-white/40 hover:border-white/20 hover:text-white/70"}`}>{collectionFilterLabel(filter, t)}</Link>)}
-          </div>
-
-          {leadCollection ? (
-            <>
-              <article className="mt-6 overflow-hidden rounded-[28px] border border-white/12 bg-[linear-gradient(145deg,rgba(18,22,31,0.99),rgba(9,11,17,1))] shadow-[0_28px_90px_rgba(0,0,0,0.28)] lg:grid lg:grid-cols-[0.86fr_1.14fr]">
-                <CollectionCover collection={leadCollection} index={collections.indexOf(leadCollection)} lead t={t} />
-                <div className="flex flex-col justify-center p-5 sm:p-7 lg:p-9">
-                  <div className="flex flex-wrap items-center gap-2 text-[9px] font-bold uppercase tracking-[0.15em]"><span className="text-emerald-100/76">{t("now.leadEdit", "Lead edit")}</span><span className="text-white/20">/</span><span className="text-white/42">{t("now.picksCities", "{picks} picks · {cities} cities").replace("{picks}", leadCollection.items.length).replace("{cities}", leadCollection.cities.length)}</span></div>
-                  <h3 className="mt-3 max-w-2xl text-3xl font-black leading-[1.04] tracking-[-0.045em] text-[#f7f4ee] sm:text-4xl">{leadCollection.title}</h3>
-                  <p className="mt-4 max-w-2xl text-sm leading-6 text-white/64 sm:text-base sm:leading-7">{leadCollection.summary}</p>
-                  <p className="mt-5 border-l border-amber-100/36 pl-4 text-sm italic leading-6 text-white/52">{leadCollection.editorialNote || `${t("now.bestFor", "Best for")} ${leadCollection.bestFor.toLowerCase()}.`}</p>
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/9 pt-5">
-                    <p className="text-[10px] uppercase tracking-[0.12em] text-white/38">{t("now.verified", "Verified")} {leadCollection.updated}</p>
-                    <Link href={localePath(leadCollection.href, locale)} className="inline-flex min-h-11 items-center rounded-full bg-[#f3eee5] px-5 text-xs font-bold uppercase tracking-[0.1em] text-[#0a0c11] transition hover:bg-white">{t("now.openEdit", "Open the edit")} <span className="ml-2" aria-hidden="true">→</span></Link>
-                  </div>
-                </div>
-              </article>
-
-              {remainingCollections.length > 0 && <ul className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">{remainingCollections.map((collection) => <li key={collection.id}><CollectionCard collection={collection} index={collections.indexOf(collection)} t={t} locale={locale} /></li>)}</ul>}
-            </>
-          ) : (
-            <div className="mt-7 border-y border-white/10 py-12 text-center">
-              <h3 className="text-xl font-bold text-white">{t("now.noExactMatch", "No exact match yet")}</h3>
-              <p className="mt-2 text-sm text-white/50">{t("now.noExactMatchHint", "Try a broader city, place, or kind of trip.")}</p>
-              <Link href={localePath("/now/collections", locale) + "#discover-collections"} className="mt-5 inline-flex rounded-full bg-[#f3eee5] px-4 py-2 text-xs font-bold text-[#0a0c11]">{t("now.resetDiscovery", "Reset discovery")}</Link>
-            </div>
-          )}
+          <div className={styles.filterStatus}>{hasFilters && <Link href={`${discoveryPath}#discover-collections`}>{copy.clear}</Link>}</div>
+          {library.length > 0 ? <ul className={styles.grid}>{library.map((collection) => <li key={collection.id}><CollectionCard collection={collection} locale={locale} copy={copy} t={t} /></li>)}</ul> : <div className={styles.empty}><Search size={26} aria-hidden="true" style={{ marginInline: "auto", marginBottom: "1rem", color: "#a4edf0" }} /><h3>{copy.empty}</h3><p>{copy.emptyHint}</p><Link className={styles.browseLink} href={`${discoveryPath}#discover-collections`}>{copy.clear}</Link></div>}
         </section>
-
-        <footer className="mt-12 flex flex-col gap-4 border-t border-white/9 py-7 sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-2xl text-xs leading-5 text-white/40">{t("now.collectionFooter", "Every edit distinguishes dedicated queer spaces from recurring events and records when its selections were last reviewed.")}</p>
-          <div className="flex gap-4 text-xs font-semibold text-white/54">
-            <Link href="/editorial-policy" className="hover:text-white">{t("now.editorialPolicy", "Editorial policy")}</Link>
-            <Link href="/sources-and-reviews" className="hover:text-white">{t("now.sourcesReviews", "Sources & reviews")}</Link>
-          </div>
+        <footer className={styles.footer}>
+          <p>{t("now.collectionFooter", "Every collection distinguishes dedicated queer spaces from recurring events and records when its selections were last reviewed.")}</p>
+          <div className={styles.footerLinks}><Link href={localePath("/editorial-policy", locale)}>{t("now.editorialPolicy", "Editorial policy")}</Link><Link href={localePath("/sources-and-reviews", locale)}>{t("now.sourcesReviews", "Sources & reviews")}</Link></div>
+          <nav aria-label={copy.context} className={styles.footerLinks}><Link href={localePath("/now/news", locale)}>{t("now.news", "News")}</Link><Link href={localePath("/now/voices", locale)}>{t("now.voices", "Voices")}</Link><Link href={localePath("/now/rankings", locale)}>{t("now.rankings", "Rankings")}</Link><Link href={localePath("/now/data", locale)}>{t("now.dataReports", "Data & Reports")}</Link></nav>
+          {featured.length > 0 && <details className={styles.credits}><summary>{copy.credits}</summary><p>{copy.photoNote}</p><ul>{COLLECTION_PHOTOGRAPHY.map((photo) => <li key={photo.key}><a href={photo.source} target="_blank" rel="noreferrer">{photo.title}</a> — {photo.author} · <a href={photo.licenceUrl} target="_blank" rel="noreferrer">{photo.licence}</a></li>)}</ul></details>}
         </footer>
       </div>
     </main>
