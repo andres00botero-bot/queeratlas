@@ -1,0 +1,213 @@
+export const USA_BATCH_ONE_COPY = {
+  las_vegas: {
+    names: ["Las Vegas", "Las Vegas", "Las Vegas", "Las Vegas", "Las Vegas"],
+    intros: ["The High Roller, a film at Sphere, Shark Reef and a Grand Canyon day trip. Four very different Vegas plans.", "High Roller, cine en Sphere, Shark Reef y una excursión al Gran Cañón. Cuatro planes muy distintos en Las Vegas.", "High Roller, cinéma à Sphere, Shark Reef et excursion au Grand Canyon. Quatre sorties très différentes à Las Vegas.", "High Roller, ein Film in der Sphere, Shark Reef und ein Grand-Canyon-Ausflug. Vier unterschiedliche Vegas-Erlebnisse.", "High Roller, cinema na Sphere, Shark Reef e uma excursão ao Grand Canyon. Quatro planos diferentes em Las Vegas."],
+    items: [
+      ["vegas-high-roller", "admission", [
+        ["Above the Strip on the High Roller", "Take in Las Vegas from the High Roller observation wheel. Check the ticket’s valid entry times before choosing a daytime or evening ride."],
+        ["Sobre el Strip en el High Roller", "Contempla Las Vegas desde la noria High Roller. Comprueba los horarios válidos de la entrada antes de elegir una vuelta de día o de noche."],
+        ["Au-dessus du Strip dans le High Roller", "Découvrez Las Vegas depuis la grande roue High Roller. Vérifiez les horaires du billet avant de choisir une visite de jour ou en soirée."],
+        ["Über dem Strip im High Roller", "Sieh Las Vegas vom High-Roller-Riesenrad aus. Prüfe die gültigen Einlasszeiten, bevor du eine Fahrt bei Tag oder am Abend planst."],
+        ["Sobre o Strip no High Roller", "Veja Las Vegas da roda-gigante High Roller. Confirme os horários válidos do bilhete antes de escolher uma volta de dia ou à noite."],
+      ]],
+      ["sphere-oz", "admission", [
+        ["The Wizard of Oz at Sphere", "See The Wizard of Oz as an immersive film experience at Sphere. This ticket is for that screening, rather than a concert or general venue tour."],
+        ["El mago de Oz en Sphere", "Disfruta de El mago de Oz como experiencia cinematográfica inmersiva en Sphere. La entrada es para esa proyección, no un concierto ni una visita al recinto."],
+        ["Le Magicien d’Oz à Sphere", "Découvrez Le Magicien d’Oz en cinéma immersif à Sphere. Ce billet concerne cette projection, pas un concert ni une visite du lieu."],
+        ["Der Zauberer von Oz in der Sphere", "Erlebe Der Zauberer von Oz als immersiven Film in der Sphere. Das Ticket gilt für diese Vorführung, nicht für ein Konzert oder eine Gebäudeführung."],
+        ["O Feiticeiro de Oz na Sphere", "Veja O Feiticeiro de Oz como experiência de cinema imersivo na Sphere. O bilhete é para essa sessão, não um concerto nem uma visita ao recinto."],
+      ]],
+      ["grand-canyon-west", "daytrip", [
+        ["A day out to Grand Canyon West", "Leave Las Vegas for Grand Canyon West with a Hoover Dam stop. Check your selected Skywalk option and meal inclusions before reserving this full-day excursion."],
+        ["Un día en Grand Canyon West", "Sal de Las Vegas hacia Grand Canyon West con parada en la presa Hoover. Comprueba la opción de Skywalk y las comidas incluidas en esta excursión de día completo."],
+        ["Une journée à Grand Canyon West", "Quittez Las Vegas pour Grand Canyon West avec arrêt au barrage Hoover. Vérifiez l’option Skywalk et les repas compris dans cette excursion d’une journée."],
+        ["Ein Tag am Grand Canyon West", "Fahre ab Las Vegas zum Grand Canyon West mit Stopp am Hoover Dam. Prüfe Skywalk-Option und enthaltene Mahlzeiten für diesen Tagesausflug."],
+        ["Um dia no Grand Canyon West", "Saia de Las Vegas para o Grand Canyon West com paragem na barragem Hoover. Confirme a opção Skywalk e as refeições incluídas nesta excursão de dia inteiro."],
+      ]],
+      ["shark-reef", "admission", [
+        ["Shark Reef at Mandalay Bay", "Visit Shark Reef Aquarium inside Mandalay Bay. Plan it as a separate aquarium visit, with time to reach the resort from your Strip base."],
+        ["Shark Reef en Mandalay Bay", "Visita el acuario Shark Reef dentro de Mandalay Bay. Organiza una visita al acuario y reserva tiempo para llegar desde tu alojamiento en el Strip."],
+        ["Shark Reef au Mandalay Bay", "Visitez l’aquarium Shark Reef au Mandalay Bay. Prévoyez une visite dédiée et le trajet depuis votre point de départ sur le Strip."],
+        ["Shark Reef im Mandalay Bay", "Besuche das Shark Reef Aquarium im Mandalay Bay. Plane einen eigenen Aquariumsbesuch und die Anfahrt von deinem Ausgangspunkt am Strip ein."],
+        ["Shark Reef no Mandalay Bay", "Visite o aquário Shark Reef no Mandalay Bay. Planeie uma visita dedicada ao aquário e tempo para chegar desde o seu alojamento no Strip."],
+      ]],
+    ],
+  },
+  san_diego: {
+    names: ["San Diego", "San Diego", "San Diego", "San Diego", "San Diego"],
+    intros: ["The USS Midway, San Diego Zoo, the harbour and a whale-watching outing. Four classics on land and water.", "USS Midway, el zoo, el puerto y una salida para observar ballenas. Cuatro clásicos de San Diego en tierra y mar.", "USS Midway, zoo, port et sortie d’observation des baleines. Quatre classiques de San Diego entre terre et mer.", "USS Midway, Zoo, Hafen und eine Walbeobachtungstour. Vier San-Diego-Klassiker an Land und auf dem Wasser.", "USS Midway, zoo, porto e uma saída para observar baleias. Quatro clássicos de San Diego em terra e no mar."],
+    items: [
+      ["midway", "museum", [
+        ["Aboard the USS Midway", "Explore the USS Midway Museum with an audio guide included. This is a museum visit aboard the aircraft carrier, rather than a harbour cruise."],
+        ["A bordo del USS Midway", "Explora el Museo USS Midway con audioguía incluida. Es una visita de museo a bordo del portaaviones, no un crucero por el puerto."],
+        ["À bord de l’USS Midway", "Explorez le musée USS Midway avec audioguide compris. Il s’agit d’une visite à bord du porte-avions, pas d’une croisière dans le port."],
+        ["An Bord der USS Midway", "Erkunde das USS Midway Museum mit enthaltenem Audioguide. Dies ist ein Museumsbesuch auf dem Flugzeugträger, keine Hafenrundfahrt."],
+        ["A bordo do USS Midway", "Explore o Museu USS Midway com audioguia incluído. É uma visita de museu a bordo do porta-aviões, não um cruzeiro pelo porto."],
+      ]],
+      ["san-diego-zoo", "admission", [
+        ["A day at San Diego Zoo", "Choose admission to San Diego Zoo for a dedicated zoo day. Check the location carefully: this is distinct from the separate San Diego Zoo Safari Park."],
+        ["Un día en el zoo de San Diego", "Elige la entrada al zoo de San Diego para dedicarle una visita. Comprueba la ubicación: es distinto del parque separado San Diego Zoo Safari Park."],
+        ["Une journée au zoo de San Diego", "Choisissez une entrée au zoo de San Diego pour une visite dédiée. Vérifiez le lieu : il est distinct du San Diego Zoo Safari Park."],
+        ["Ein Tag im San Diego Zoo", "Plane mit dem Eintritt in den San Diego Zoo einen eigenen Zootag. Prüfe den Standort: Er ist vom separaten San Diego Zoo Safari Park zu unterscheiden."],
+        ["Um dia no zoo de San Diego", "Escolha a entrada no zoo de San Diego para uma visita dedicada. Confirme a localização: é diferente do parque separado San Diego Zoo Safari Park."],
+      ]],
+      ["san-diego-harbour", "cruise", [
+        ["San Diego from the harbour", "See San Diego from the water on a sightseeing harbour cruise. Compare the route and boarding point before fitting it around a waterfront museum visit."],
+        ["San Diego desde el puerto", "Contempla San Diego desde el agua en un crucero panorámico por el puerto. Compara el recorrido y el embarque para combinarlo con tus visitas junto al mar."],
+        ["San Diego depuis le port", "Découvrez San Diego depuis l’eau lors d’une croisière panoramique. Comparez le parcours et l’embarquement pour l’associer à vos visites sur le front de mer."],
+        ["San Diego vom Hafen aus", "Sieh San Diego vom Wasser bei einer Hafenrundfahrt. Vergleiche Route und Anlegestelle, bevor du die Fahrt mit einem Museumsbesuch am Ufer verbindest."],
+        ["San Diego a partir do porto", "Veja San Diego da água num cruzeiro panorâmico pelo porto. Compare o percurso e o embarque para combinar com as visitas junto ao mar."],
+      ]],
+      ["san-diego-whales", "cruise", [
+        ["Out to look for whales and dolphins", "Choose a dedicated whale- and dolphin-watching cruise beyond the harbour. Wildlife sightings aren’t guaranteed; check conditions and the operator’s policy for your departure."],
+        ["En busca de ballenas y delfines", "Elige un crucero dedicado a observar ballenas y delfines más allá del puerto. Los avistamientos no están garantizados; consulta las condiciones y la política del operador."],
+        ["À la recherche des baleines et dauphins", "Choisissez une croisière d’observation des baleines et dauphins au-delà du port. Les rencontres ne sont pas garanties ; vérifiez conditions et politique du prestataire."],
+        ["Auf der Suche nach Walen und Delfinen", "Wähle eine eigene Wal- und Delfinbeobachtungsfahrt außerhalb des Hafens. Sichtungen sind nicht garantiert; prüfe Bedingungen und die Richtlinien des Anbieters."],
+        ["À procura de baleias e golfinhos", "Escolha um cruzeiro dedicado à observação de baleias e golfinhos para além do porto. Os avistamentos não são garantidos; consulte as condições e a política do operador."],
+      ]],
+    ],
+  },
+  orlando: {
+    names: ["Orlando", "Orlando", "Orlando", "Orlando", "Orlando"],
+    intros: ["Universal, two ICON Park attractions, WonderWorks and a space-centre visit outside Orlando. Check each ticket’s exact scope.", "Universal, dos atracciones de ICON Park, WonderWorks y el centro espacial fuera de Orlando. Comprueba qué incluye cada entrada.", "Universal, deux attractions d’ICON Park, WonderWorks et le centre spatial hors d’Orlando. Vérifiez le contenu de chaque billet.", "Universal, zwei ICON-Park-Attraktionen, WonderWorks und das Raumfahrtzentrum außerhalb Orlandos. Prüfe den Umfang jedes Tickets.", "Universal, duas atrações do ICON Park, WonderWorks e o centro espacial fora de Orlando. Confirme o que inclui cada bilhete."],
+    items: [
+      ["universal-orlando", "admission", [
+        ["Plan your Universal Orlando park days", "Choose a Universal Orlando ticket around the parks and days you actually want. Epic Universe and park-to-park access depend on the option selected."],
+        ["Organiza tus días en Universal Orlando", "Elige la entrada a Universal Orlando según los parques y días que quieras. Epic Universe y el acceso entre parques dependen de la opción seleccionada."],
+        ["Organisez vos journées à Universal Orlando", "Choisissez votre billet Universal Orlando selon les parcs et les jours souhaités. Epic Universe et l’accès entre parcs dépendent de l’option sélectionnée."],
+        ["Plane deine Universal-Orlando-Parktage", "Wähle dein Universal-Orlando-Ticket nach den gewünschten Parks und Tagen. Epic Universe und Park-to-Park-Zugang hängen von der ausgewählten Option ab."],
+        ["Planeie os seus dias na Universal Orlando", "Escolha o bilhete Universal Orlando consoante os parques e dias desejados. Epic Universe e o acesso entre parques dependem da opção selecionada."],
+      ]],
+      ["kennedy-space", "admission", [
+        ["A space day at Kennedy Space Center", "Visit Kennedy Space Center near Cape Canaveral, outside Orlando. This is an admission listing; plan the journey separately and check the ticket’s included experiences."],
+        ["Un día espacial en Kennedy Space Center", "Visita Kennedy Space Center cerca de Cabo Cañaveral, fuera de Orlando. Esta oferta es una entrada; organiza el trayecto y consulta las experiencias incluidas."],
+        ["Une journée spatiale au Kennedy Space Center", "Visitez le Kennedy Space Center près de Cap Canaveral, hors d’Orlando. C’est une offre d’entrée ; organisez le trajet et vérifiez les expériences comprises."],
+        ["Ein Raumfahrttag im Kennedy Space Center", "Besuche das Kennedy Space Center bei Cape Canaveral außerhalb Orlandos. Dieses Angebot ist ein Eintritt; plane die Anreise separat und prüfe enthaltene Erlebnisse."],
+        ["Um dia espacial no Kennedy Space Center", "Visite o Kennedy Space Center perto de Cabo Canaveral, fora de Orlando. Esta oferta é uma entrada; organize o trajeto e confirme as experiências incluídas."],
+      ]],
+      ["icon-combo", "admission", [
+        ["SEA LIFE and Madame Tussauds together", "Pair SEA LIFE Orlando Aquarium with Madame Tussauds in one combination ticket. Check redemption instructions for both attractions before planning your ICON Park visit."],
+        ["SEA LIFE y Madame Tussauds juntos", "Combina SEA LIFE Orlando Aquarium y Madame Tussauds en una sola entrada. Consulta las instrucciones de canje para ambas atracciones antes de visitar ICON Park."],
+        ["SEA LIFE et Madame Tussauds réunis", "Associez SEA LIFE Orlando Aquarium et Madame Tussauds avec un billet combiné. Vérifiez les consignes d’échange des deux attractions avant de visiter ICON Park."],
+        ["SEA LIFE und Madame Tussauds zusammen", "Verbinde SEA LIFE Orlando Aquarium und Madame Tussauds mit einem Kombiticket. Prüfe die Einlösehinweise für beide Attraktionen vor deinem ICON-Park-Besuch."],
+        ["SEA LIFE e Madame Tussauds juntos", "Combine SEA LIFE Orlando Aquarium e Madame Tussauds num só bilhete. Consulte as instruções de utilização para ambas as atrações antes de visitar o ICON Park."],
+      ]],
+      ["wonderworks", "admission", [
+        ["Inside WonderWorks Orlando", "Add WonderWorks to your International Drive plans for an interactive indoor visit. Compare the chosen ticket’s activities before booking separate extras."],
+        ["Dentro de WonderWorks Orlando", "Añade WonderWorks a tus planes en International Drive para una visita interactiva en interior. Compara las actividades incluidas antes de reservar extras por separado."],
+        ["À l’intérieur de WonderWorks Orlando", "Ajoutez WonderWorks à vos projets sur International Drive pour une visite interactive en intérieur. Comparez les activités comprises avant de réserver des suppléments."],
+        ["Ein Besuch im WonderWorks Orlando", "Plane WonderWorks als interaktiven Indoorbesuch an der International Drive ein. Vergleiche die enthaltenen Aktivitäten deines Tickets, bevor du Extras separat buchst."],
+        ["Dentro do WonderWorks Orlando", "Inclua o WonderWorks nos seus planos em International Drive para uma visita interativa no interior. Compare as atividades incluídas antes de reservar extras separados."],
+      ]],
+    ],
+  },
+  washington_dc: {
+    names: ["Washington, DC", "Washington D. C.", "Washington, D.C.", "Washington, D.C.", "Washington, D.C."],
+    intros: ["Monuments at night, Capitol Hill, natural history and Arlington. These paid experiences add guiding or transport to the sights.", "Monumentos de noche, Capitol Hill, historia natural y Arlington. Estas experiencias de pago añaden guía o transporte a las visitas.", "Monuments de nuit, Capitol Hill, histoire naturelle et Arlington. Ces expériences payantes ajoutent guidage ou transport aux visites.", "Monumente bei Nacht, Capitol Hill, Naturgeschichte und Arlington. Diese kostenpflichtigen Erlebnisse bieten Führung oder Transport.", "Monumentos à noite, Capitol Hill, história natural e Arlington. Estas experiências pagas acrescentam guia ou transporte às visitas."],
+    items: [
+      ["dc-monuments-night", "guided", [
+        ["The National Mall after dark", "See Washington’s monuments on an evening sightseeing tour by bus. Check the stopping points and any optional entry upgrades; monuments can also be explored independently."],
+        ["El National Mall de noche", "Descubre los monumentos de Washington en una visita nocturna en autobús. Consulta las paradas y entradas opcionales; también puedes explorar los monumentos por tu cuenta."],
+        ["Le National Mall à la nuit tombée", "Découvrez les monuments de Washington en circuit nocturne en bus. Vérifiez les arrêts et entrées optionnelles ; les monuments se visitent aussi de façon autonome."],
+        ["Die National Mall bei Nacht", "Sieh Washingtons Monumente bei einer abendlichen Bustour. Prüfe Stopps und optionale Eintritte; du kannst die Monumente auch selbstständig erkunden."],
+        ["O National Mall à noite", "Veja os monumentos de Washington num passeio noturno de autocarro. Confirme as paragens e entradas opcionais; os monumentos também podem ser explorados por conta própria."],
+      ]],
+      ["capitol-library", "guided", [
+        ["Capitol Hill and the Library of Congress", "Join a paid Capitol Hill walking experience with Library of Congress and Capitol visits. The Capitol’s own official tours are free when arranged directly."],
+        ["Capitol Hill y la Biblioteca del Congreso", "Únete a un recorrido de pago con visitas a la Biblioteca del Congreso y el Capitolio. Las visitas oficiales del Capitolio son gratuitas al gestionarlas directamente."],
+        ["Capitol Hill et la Bibliothèque du Congrès", "Choisissez une promenade payante avec visites de la Bibliothèque du Congrès et du Capitole. Les visites officielles du Capitole sont gratuites en réservation directe."],
+        ["Capitol Hill und die Library of Congress", "Buche einen kostenpflichtigen Rundgang mit Library of Congress und Kapitolbesuch. Die offiziellen Kapitolführungen sind bei direkter Organisation kostenlos."],
+        ["Capitol Hill e a Biblioteca do Congresso", "Participe num passeio pago com visitas à Biblioteca do Congresso e ao Capitólio. As visitas oficiais do Capitólio são gratuitas quando organizadas diretamente."],
+      ]],
+      ["smithsonian-natural", "guided", [
+        ["Natural history, with a guide", "Explore the Smithsonian National Museum of Natural History on a paid guided tour. General museum admission is free and does not require this booking."],
+        ["Historia natural, con guía", "Explora el Museo Nacional de Historia Natural del Smithsonian en una visita guiada de pago. La entrada general al museo es gratuita y no requiere esta reserva."],
+        ["L’histoire naturelle avec un guide", "Explorez le musée national d’Histoire naturelle du Smithsonian en visite guidée payante. L’entrée générale est gratuite et ne nécessite pas cette réservation."],
+        ["Naturgeschichte mit Guide", "Erkunde das Smithsonian National Museum of Natural History bei einer kostenpflichtigen Führung. Der allgemeine Museumseintritt ist kostenlos und erfordert diese Buchung nicht."],
+        ["História natural, com guia", "Explore o Museu Nacional de História Natural do Smithsonian numa visita guiada paga. A entrada geral é gratuita e não exige esta reserva."],
+      ]],
+      ["arlington-walk", "guided", [
+        ["Arlington’s history, on foot", "Visit Arlington National Cemetery with a guide for historical context along the route. The meeting point is in Arlington, Virginia, across the river from Washington."],
+        ["La historia de Arlington, a pie", "Visita el Cementerio Nacional de Arlington con guía para conocer su historia. El encuentro es en Arlington, Virginia, al otro lado del río desde Washington."],
+        ["L’histoire d’Arlington à pied", "Visitez le cimetière national d’Arlington avec un guide pour comprendre son histoire. Le rendez-vous se situe à Arlington, en Virginie, de l’autre côté du fleuve."],
+        ["Arlingtons Geschichte zu Fuß", "Besuche den Nationalfriedhof Arlington mit Guide für historischen Kontext. Der Treffpunkt liegt in Arlington, Virginia, auf der anderen Flussseite von Washington."],
+        ["A história de Arlington, a pé", "Visite o Cemitério Nacional de Arlington com guia para conhecer a história. O encontro é em Arlington, Virgínia, do outro lado do rio a partir de Washington."],
+      ]],
+    ],
+  },
+  seattle: {
+    names: ["Seattle", "Seattle", "Seattle", "Seattle", "Seattle"],
+    intros: ["The Space Needle and Chihuly together, a harbour cruise, underground history and the Museum of Flight.", "Space Needle y Chihuly juntos, un crucero por el puerto, historia subterránea y el Museum of Flight.", "Space Needle et Chihuly réunis, croisière dans le port, histoire souterraine et Museum of Flight.", "Space Needle und Chihuly zusammen, Hafenrundfahrt, unterirdische Geschichte und das Museum of Flight.", "Space Needle e Chihuly juntos, um cruzeiro no porto, história subterrânea e o Museum of Flight."],
+    items: [
+      ["needle-chihuly", "admission", [
+        ["Space Needle and Chihuly in one visit", "Combine the Space Needle with Chihuly Garden and Glass. Check the entry arrangements for both attractions when planning your time around Seattle Center."],
+        ["Space Needle y Chihuly en una visita", "Combina Space Needle con Chihuly Garden and Glass. Comprueba las condiciones de acceso de ambas atracciones para organizar tu visita al Seattle Center."],
+        ["Space Needle et Chihuly en une visite", "Associez la Space Needle à Chihuly Garden and Glass. Vérifiez les modalités d’entrée des deux attractions pour organiser votre temps au Seattle Center."],
+        ["Space Needle und Chihuly gemeinsam", "Verbinde die Space Needle mit Chihuly Garden and Glass. Prüfe die Einlassregelungen beider Attraktionen, wenn du deine Zeit am Seattle Center planst."],
+        ["Space Needle e Chihuly numa visita", "Combine a Space Needle com o Chihuly Garden and Glass. Confirme os acessos a ambas as atrações para organizar o tempo no Seattle Center."],
+      ]],
+      ["seattle-harbour", "cruise", [
+        ["Seattle from Elliott Bay", "Take a narrated harbour cruise for a water-level view of Seattle. Check the pier and departure time before fitting the boat trip into your waterfront plans."],
+        ["Seattle desde Elliott Bay", "Elige un crucero comentado por el puerto para ver Seattle desde el agua. Consulta el muelle y la hora antes de organizar tus planes junto al mar."],
+        ["Seattle depuis Elliott Bay", "Choisissez une croisière commentée pour découvrir Seattle depuis l’eau. Vérifiez le quai et le départ pour l’intégrer à votre journée sur le front de mer."],
+        ["Seattle von der Elliott Bay aus", "Erlebe Seattle vom Wasser bei einer kommentierten Hafenrundfahrt. Prüfe Anlegestelle und Abfahrtszeit, bevor du sie in deinen Tag am Ufer einplanst."],
+        ["Seattle a partir de Elliott Bay", "Faça um cruzeiro comentado no porto para ver Seattle da água. Confirme o cais e a partida para organizar os planos junto ao mar."],
+      ]],
+      ["seattle-underground", "guided", [
+        ["Beneath the Streets of Seattle", "Explore Seattle’s underground history with a guide on Beneath the Streets. Check the walking route and stair access before choosing this below-street-level experience."],
+        ["Bajo las calles de Seattle", "Descubre la historia subterránea de Seattle con guía en Beneath the Streets. Consulta el recorrido y las escaleras antes de elegir esta visita bajo la calle."],
+        ["Sous les rues de Seattle", "Explorez l’histoire souterraine de Seattle avec un guide de Beneath the Streets. Vérifiez le parcours et les escaliers avant de choisir cette visite sous la rue."],
+        ["Unter den Straßen von Seattle", "Entdecke Seattles unterirdische Geschichte mit Guide bei Beneath the Streets. Prüfe Fußweg und Treppenzugang vor der Wahl dieses Erlebnisses unter Straßenniveau."],
+        ["Debaixo das ruas de Seattle", "Explore a história subterrânea de Seattle com guia no Beneath the Streets. Consulte o percurso e as escadas antes de escolher esta visita abaixo da rua."],
+      ]],
+      ["museum-flight", "museum", [
+        ["Time for the Museum of Flight", "Visit the Museum of Flight for an aviation-focused museum day. This ticket is distinct from a Boeing factory tour and its transport arrangements."],
+        ["Tiempo para el Museum of Flight", "Visita el Museum of Flight para dedicar un día a la aviación. Esta entrada es distinta de una visita a la fábrica Boeing y sus traslados."],
+        ["Un moment au Museum of Flight", "Visitez le Museum of Flight pour une journée consacrée à l’aviation. Ce billet est distinct d’une visite de l’usine Boeing et de son transport."],
+        ["Zeit für das Museum of Flight", "Besuche das Museum of Flight für einen Museumstag rund um die Luftfahrt. Dieses Ticket ist von einer Boeing-Werksführung und deren Transport getrennt."],
+        ["Tempo para o Museum of Flight", "Visite o Museum of Flight para um dia dedicado à aviação. Este bilhete é distinto de uma visita à fábrica Boeing e dos seus transportes."],
+      ]],
+    ],
+  },
+  boston: {
+    names: ["Boston", "Boston", "Boston", "Boston", "Boston"],
+    intros: ["The Freedom Trail, Fenway Park, the Tea Party museum and New England Aquarium. Four Boston classics to plan around.", "Freedom Trail, Fenway Park, el museo del Motín del Té y New England Aquarium. Cuatro clásicos de Boston.", "Freedom Trail, Fenway Park, musée de la Boston Tea Party et New England Aquarium. Quatre classiques de Boston.", "Freedom Trail, Fenway Park, Tea-Party-Museum und New England Aquarium. Vier Boston-Klassiker für deinen Aufenthalt.", "Freedom Trail, Fenway Park, o museu da Boston Tea Party e New England Aquarium. Quatro clássicos de Boston."],
+    items: [
+      ["freedom-trail", "guided", [
+        ["Walk the Freedom Trail with a guide", "Follow Boston’s Freedom Trail on a small-group history walk. You’re booking a guided experience; the outdoor trail can also be walked independently."],
+        ["Recorre Freedom Trail con guía", "Sigue Freedom Trail en un paseo histórico en grupo reducido. Reservas una experiencia con guía; también puedes recorrer el itinerario exterior por tu cuenta."],
+        ["Le Freedom Trail avec un guide", "Suivez le Freedom Trail de Boston lors d’une promenade historique en petit groupe. Vous réservez un guide ; le parcours extérieur se découvre aussi de façon autonome."],
+        ["Den Freedom Trail mit Guide gehen", "Folge Bostons Freedom Trail bei einem historischen Rundgang in kleiner Gruppe. Du buchst eine Führung; den Weg im Freien kannst du auch selbstständig gehen."],
+        ["Percorra o Freedom Trail com guia", "Siga o Freedom Trail de Boston num passeio histórico em grupo pequeno. Reserva uma experiência guiada; o percurso exterior também pode ser feito por conta própria."],
+      ]],
+      ["fenway", "guided", [
+        ["Inside historic Fenway Park", "Explore Fenway Park on a guided ballpark tour. This is a stadium visit rather than game admission; check the tour schedule around baseball fixtures."],
+        ["Dentro del histórico Fenway Park", "Explora Fenway Park en una visita guiada al estadio. Esta entrada es para la visita, no un partido; consulta los horarios según el calendario de béisbol."],
+        ["Dans le stade historique de Fenway Park", "Explorez Fenway Park lors d’une visite guidée. Ce billet concerne le stade, pas un match ; vérifiez les horaires selon le calendrier du baseball."],
+        ["Ein Blick ins historische Fenway Park", "Erkunde Fenway Park bei einer geführten Stadiontour. Dies ist eine Besichtigung, kein Spielticket; prüfe die Tourzeiten rund um den Baseballspielplan."],
+        ["Dentro do histórico Fenway Park", "Explore o Fenway Park numa visita guiada ao estádio. Este bilhete é para a visita, não um jogo; consulte os horários em função do calendário de basebol."],
+      ]],
+      ["tea-party", "museum", [
+        ["Boston Tea Party Ships & Museum", "Make time for Boston Tea Party Ships & Museum as a dedicated history visit. Check the entry instructions before pairing it with your Freedom Trail walk."],
+        ["Boston Tea Party Ships & Museum", "Dedica tiempo al Boston Tea Party Ships & Museum para conocer la historia. Consulta el acceso antes de combinarlo con tu paseo por Freedom Trail."],
+        ["Boston Tea Party Ships & Museum", "Gardez du temps pour une visite historique au Boston Tea Party Ships & Museum. Vérifiez l’entrée avant de l’associer à votre promenade sur le Freedom Trail."],
+        ["Boston Tea Party Ships & Museum", "Plane das Boston Tea Party Ships & Museum als eigenen Geschichtsbesuch ein. Prüfe den Einlass, bevor du es mit deinem Freedom-Trail-Rundgang verbindest."],
+        ["Boston Tea Party Ships & Museum", "Reserve tempo para uma visita histórica ao Boston Tea Party Ships & Museum. Consulte o acesso antes de combinar com o passeio pelo Freedom Trail."],
+      ]],
+      ["new-england-aquarium", "admission", [
+        ["New England Aquarium on the waterfront", "Add New England Aquarium to your Boston waterfront plans. Check the admission’s included experiences before adding any separate cruise or screening tickets."],
+        ["New England Aquarium junto al puerto", "Añade New England Aquarium a tus planes junto al puerto de Boston. Consulta las experiencias incluidas antes de comprar entradas separadas para cruceros o proyecciones."],
+        ["New England Aquarium sur le front de mer", "Ajoutez le New England Aquarium à vos projets sur le port de Boston. Vérifiez les expériences comprises avant d’acheter croisières ou projections séparément."],
+        ["New England Aquarium am Wasser", "Plane das New England Aquarium für deinen Tag am Bostoner Hafen ein. Prüfe enthaltene Erlebnisse, bevor du separate Fahrten oder Filmvorführungen hinzubuchst."],
+        ["New England Aquarium junto ao porto", "Inclua o New England Aquarium nos seus planos junto ao porto de Boston. Confirme as experiências incluídas antes de comprar cruzeiros ou sessões de cinema separados."],
+      ]],
+    ],
+  },
+};
+
+export const USA_BATCH_ONE_NOTES = {
+  "sphere-oz": ["Check the screening time, seat category and ticket conditions.", "Comprueba la hora de la proyección, la categoría del asiento y las condiciones.", "Vérifiez l’horaire de projection, la catégorie de place et les conditions du billet.", "Prüfe Vorführungszeit, Sitzplatzkategorie und Ticketbedingungen.", "Confirme a hora da sessão, a categoria do lugar e as condições do bilhete."],
+  "universal-orlando": ["Confirm parks, dates and cancellation terms. Epic Universe is included only in the relevant ticket options.", "Confirma parques, fechas y cancelación. Epic Universe solo está incluido en las opciones correspondientes.", "Confirmez parcs, dates et annulation. Epic Universe n’est compris que dans les options correspondantes.", "Bestätige Parks, Daten und Stornobedingungen. Epic Universe ist nur in entsprechenden Ticketoptionen enthalten.", "Confirme parques, datas e cancelamento. Epic Universe só está incluído nas opções correspondentes."],
+  "capitol-library": ["Official Capitol tours are free. This paid walking tour is listed as not wheelchair accessible; check the route and security instructions.", "Las visitas oficiales del Capitolio son gratuitas. Este recorrido de pago no es accesible en silla de ruedas; consulta la ruta y los controles de seguridad.", "Les visites officielles du Capitole sont gratuites. Ce circuit payant n’est pas accessible en fauteuil roulant ; vérifiez parcours et contrôles de sécurité.", "Offizielle Kapitolführungen sind kostenlos. Dieser kostenpflichtige Rundgang ist nicht rollstuhlgerecht; prüfe Route und Sicherheitshinweise.", "As visitas oficiais do Capitólio são gratuitas. Este percurso pago não é acessível a cadeiras de rodas; consulte a rota e os controlos de segurança."],
+  "smithsonian-natural": ["Museum entry is free without this tour. This specific guided product is listed as not wheelchair accessible.", "La entrada al museo es gratuita sin este tour. Esta visita guiada específica no es accesible en silla de ruedas.", "L’entrée au musée est gratuite sans ce circuit. Cette offre guidée précise n’est pas accessible en fauteuil roulant.", "Der Museumseintritt ist ohne diese Tour kostenlos. Dieses konkrete Führungsangebot ist nicht rollstuhlgerecht.", "A entrada no museu é gratuita sem este passeio. Esta visita guiada específica não é acessível a cadeiras de rodas."],
+};
