@@ -1,20 +1,29 @@
 "use client";
 
-import { ArrowUpRight, ChevronDown, Landmark, Palette, Utensils } from "lucide-react";
+import { ArrowUpRight, BusFront, ChevronDown, Landmark, Palette, Ship, Utensils } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
-import { getCityExperiences, getExperienceAffiliateLink } from "@/lib/cityExperiences";
+import { getCityBusExperience, getCityExperiences, getExperienceAffiliateLink } from "@/lib/cityExperiences";
 import { getCityExperiencesCopy } from "@/lib/i18n/cityExperiences";
 import { trackKpiEvent } from "@/lib/analytics";
 import styles from "./CityExperiencesPanel.module.css";
 
-const ICONS = { art: Palette, food: Utensils, history: Landmark };
+const ICONS = { art: Palette, food: Utensils, history: Landmark, sightseeing: Ship };
 const DETAILS = { en: "About this experience", es: "Sobre esta experiencia", fr: "À propos de cette expérience", de: "Über dieses Erlebnis", pt: "Sobre esta experiência" };
+const BUS_COPY = {
+  en: ["See the city by hop-on/hop-off bus", "Check stops, operating hours and pass duration."],
+  es: ["Recorre la ciudad en autobús turístico", "Comprueba las paradas, los horarios y la duración del pase."],
+  fr: ["Découvrez la ville en bus à arrêts multiples", "Vérifiez les arrêts, les horaires et la durée du pass."],
+  de: ["Entdecke die Stadt mit dem Hop-on/Hop-off-Bus", "Prüfe Haltestellen, Betriebszeiten und Gültigkeit des Passes."],
+  pt: ["Descubra a cidade de autocarro turístico", "Confirme as paragens, os horários e a duração do passe."],
+};
 
 export default function CityExperiencesPanel({ city }) {
   const { locale } = useLocale();
   const experiences = getCityExperiences(city);
   if (!experiences.length) return null;
-  const copy = getCityExperiencesCopy(locale);
+  const copy = getCityExperiencesCopy(locale, city);
+  const bus = getCityBusExperience(city);
+  const busCopy = BUS_COPY[locale] || BUS_COPY.en;
   return (
     <section id="city-experiences" aria-labelledby="city-experiences-title" className={styles.panel}>
       <header className={styles.header}><h2 id="city-experiences-title">{copy.title}</h2><p className={styles.intro}>{copy.intro}</p></header>
@@ -32,6 +41,7 @@ export default function CityExperiencesPanel({ city }) {
           </article></li>;
         })}
       </ul>
+      {bus && <a className={styles.busLink} href={getExperienceAffiliateLink(city, bus.id, locale)} target="_blank" rel="sponsored noopener noreferrer" onClick={() => trackKpiEvent("affiliate_click", { city, targetType: "experience", targetId: bus.id, meta: { partner: "booking_com", placement: "city_sightseeing_bus", locale } })}><BusFront size={21} aria-hidden="true" /><span className={styles.busLabel}><strong>{busCopy[0]}</strong><span>{busCopy[1]}</span></span><span className={styles.busProvider}>Booking.com <ArrowUpRight size={16} aria-hidden="true" /></span></a>}
       <footer className={styles.footer}><p>{copy.bookingNote}</p><p>{copy.support}</p></footer>
     </section>
   );

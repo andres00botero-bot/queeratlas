@@ -47,6 +47,7 @@ import { useLocale } from "@/components/i18n/LocaleProvider";
 import CityDetailsLayer from "@/components/city/CityDetailsLayer";
 import CityEventsRailSection from "@/components/city/CityEventsRailSection";
 import CityExperiencesPanel from "@/components/city/CityExperiencesPanel";
+import { getCityExperiences } from "@/lib/cityExperiences";
 import CityGuideCluster from "@/components/city/CityGuideCluster";
 import CityMapSection from "@/components/city/CityMapSection";
 import CityNavigationCluster from "@/components/city/CityNavigationCluster";
@@ -4864,7 +4865,7 @@ export default function CityPageClient({ indexableContent = null }) {
                 </div>
               </div>
 
-              {city === "madrid" && (
+              {getCityExperiences(city).length > 0 && (
                 <div className={`${["map", "guide"].includes(activeCitySection) ? "block" : "hidden"} ${["home", "guide"].includes(effectiveDesktopContentSection) && !isAddComposerActive ? "xl:block" : "xl:hidden"}`}>
                   <CityExperiencesPanel city={city} />
                 </div>

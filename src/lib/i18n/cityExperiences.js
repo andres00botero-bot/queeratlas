@@ -1,3 +1,5 @@
+import { getExpandedCityExperiencesCopy } from "./cityExperiencesExpansion.js";
+
 const copy = {
   en: {
     eyebrow: "Make a day of it", title: "Experiences in Madrid", intro: "A little art, a long lunch, a different side of the city. Three ideas to build around your Madrid plans.", action: "View dates on Booking.com", bookingNote: "Choose your date on Booking.com to see current prices, availability and cancellation terms.", support: "Booking through these partner links helps keep Queer Atlas running. We may earn a commission at no extra cost to you.", partner: "Booking.com partner links", categories: { art: "Art & culture", food: "Food & drink", history: "History & architecture" },
@@ -31,4 +33,47 @@ const copy = {
   },
 };
 
-export function getCityExperiencesCopy(locale) { return copy[locale] || copy.en; }
+const newYork = {
+  en: {
+    title: "Experiences in New York", intro: "The skyline, the harbour, a few hours with great art. Four well-known New York attractions to build into your visit.",
+    "empire-state": { title: "New York from the Empire State Building", description: "Take in Manhattan from the open-air 86th-floor observation deck. Leave time for the exhibits that tell the building’s story before heading up to the view.", detail: "Observation deck · 86th floor", note: "102nd-floor access and Express entry depend on the ticket option." },
+    "liberty-cruise": { title: "Lady Liberty and the skyline by boat", description: "See New York from the water on a 90-minute sightseeing cruise focused on the Statue of Liberty, bridges and skyline. A different perspective between days on foot.", detail: "Sightseeing cruise · About 90 minutes", note: "Check the route and boarding point for your selected departure." },
+    "moma": { title: "A few hours at MoMA", description: "Leave Midtown’s rush outside for a while. Explore modern and contemporary art at your own pace, with an audio guide included in this admission ticket.", detail: "Museum admission · Audio guide included", note: "Security screening still applies; check entry instructions before arriving." },
+    "911-museum": { title: "Time to reflect at the 9/11 Museum", description: "Explore the museum’s archives, personal objects and accounts of September 11 at your own pace. Give this visit time rather than squeezing it between other stops.", detail: "Museum admission · Timed entry", note: "The outdoor memorial is free; this ticket is for museum admission." },
+  },
+  es: {
+    title: "Experiencias en Nueva York", intro: "El skyline, el puerto y unas horas entre grandes obras de arte. Cuatro atracciones conocidas para completar tu visita a Nueva York.",
+    "empire-state": { title: "Nueva York desde el Empire State", description: "Contempla Manhattan desde el mirador al aire libre de la planta 86. Dedica tiempo a las exposiciones sobre la historia del edificio antes de subir a disfrutar de las vistas.", detail: "Mirador · Planta 86", note: "El acceso a la planta 102 y la entrada Express dependen de la opción elegida." },
+    "liberty-cruise": { title: "La Estatua de la Libertad desde el agua", description: "Descubre Nueva York desde el agua en un crucero panorámico de 90 minutos centrado en la Estatua de la Libertad, los puentes y el skyline. Otra perspectiva entre paseos por la ciudad.", detail: "Crucero panorámico · Unos 90 minutos", note: "Comprueba el recorrido y el punto de embarque de tu salida." },
+    "moma": { title: "Unas horas en el MoMA", description: "Deja atrás por un rato el ritmo de Midtown. Recorre el arte moderno y contemporáneo a tu aire, con audioguía incluida en esta entrada.", detail: "Entrada al museo · Audioguía incluida", note: "El control de seguridad sigue siendo obligatorio; revisa las instrucciones de entrada." },
+    "911-museum": { title: "Una visita para recordar en el Museo del 11-S", description: "Recorre a tu ritmo los archivos, objetos personales y testimonios del 11 de septiembre. Reserva tiempo para esta visita en lugar de encajarla con prisas entre otros planes.", detail: "Entrada al museo · Horario reservado", note: "El memorial exterior es gratuito; esta entrada permite acceder al museo." },
+  },
+  fr: {
+    title: "Expériences à New York", intro: "La skyline, le port et quelques heures au milieu des œuvres. Quatre attractions connues à intégrer à votre séjour new-yorkais.",
+    "empire-state": { title: "New York depuis l’Empire State Building", description: "Admirez Manhattan depuis l’observatoire en plein air du 86e étage. Gardez du temps pour les expositions consacrées à l’histoire du bâtiment avant de monter profiter du panorama.", detail: "Observatoire · 86e étage", note: "L’accès au 102e étage et l’entrée Express dépendent du billet choisi." },
+    "liberty-cruise": { title: "La statue de la Liberté depuis l’eau", description: "Découvrez New York depuis l’eau lors d’une croisière panoramique de 90 minutes autour de la statue de la Liberté, des ponts et de la skyline. Une autre perspective entre deux balades.", detail: "Croisière panoramique · Environ 90 minutes", note: "Vérifiez le parcours et le point d’embarquement du départ choisi." },
+    "moma": { title: "Quelques heures au MoMA", description: "Laissez l’agitation de Midtown dehors pour un moment. Explorez l’art moderne et contemporain à votre rythme, avec un audioguide inclus dans ce billet.", detail: "Entrée au musée · Audioguide inclus", note: "Le contrôle de sécurité reste obligatoire ; consultez les consignes d’entrée." },
+    "911-museum": { title: "Un temps de recueillement au musée du 11-Septembre", description: "Découvrez à votre rythme les archives, objets personnels et témoignages du 11 septembre. Accordez du temps à cette visite plutôt que de l’intercaler entre deux rendez-vous.", detail: "Entrée au musée · Créneau réservé", note: "Le mémorial extérieur est gratuit ; ce billet donne accès au musée." },
+  },
+  de: {
+    title: "Erlebnisse in New York", intro: "Die Skyline, der Hafen und ein paar Stunden mit großer Kunst. Vier bekannte New Yorker Attraktionen für deinen Aufenthalt.",
+    "empire-state": { title: "New York vom Empire State Building aus", description: "Blicke von der offenen Aussichtsplattform im 86. Stock über Manhattan. Nimm dir vor der Fahrt nach oben Zeit für die Ausstellungen zur Geschichte des Gebäudes.", detail: "Aussichtsplattform · 86. Stock", note: "Der Zugang zum 102. Stock und Express-Einlass hängen von der Ticketoption ab." },
+    "liberty-cruise": { title: "Freiheitsstatue und Skyline vom Wasser aus", description: "Erlebe New York bei einer 90-minütigen Bootsfahrt mit Blick auf die Freiheitsstatue, Brücken und Skyline. Eine andere Perspektive zwischen deinen Spaziergängen durch die Stadt.", detail: "Panoramafahrt · Etwa 90 Minuten", note: "Prüfe Route und Anlegestelle deiner gewählten Abfahrt." },
+    "moma": { title: "Ein paar Stunden im MoMA", description: "Lass Midtowns Tempo für eine Weile draußen. Erkunde moderne und zeitgenössische Kunst in deinem eigenen Rhythmus; ein Audioguide ist in diesem Eintrittsticket enthalten.", detail: "Museumseintritt · Audioguide inklusive", note: "Die Sicherheitskontrolle bleibt erforderlich; beachte die Hinweise zum Einlass." },
+    "911-museum": { title: "Zeit zum Innehalten im 9/11 Museum", description: "Erkunde Archive, persönliche Gegenstände und Berichte zum 11. September im eigenen Tempo. Plane für diesen Besuch Zeit ein, statt ihn zwischen andere Termine zu schieben.", detail: "Museumseintritt · Festes Zeitfenster", note: "Die Gedenkstätte im Freien ist kostenlos; dieses Ticket gilt für das Museum." },
+  },
+  pt: {
+    title: "Experiências em Nova Iorque", intro: "O horizonte da cidade, o porto e algumas horas entre grandes obras de arte. Quatro atrações conhecidas para incluir na sua visita a Nova Iorque.",
+    "empire-state": { title: "Nova Iorque vista do Empire State", description: "Contemple Manhattan a partir do miradouro ao ar livre do 86.º andar. Reserve tempo para as exposições sobre a história do edifício antes de subir para apreciar a vista.", detail: "Miradouro · 86.º andar", note: "O acesso ao 102.º andar e a entrada Express dependem do bilhete escolhido." },
+    "liberty-cruise": { title: "A Estátua da Liberdade vista da água", description: "Veja Nova Iorque da água num cruzeiro panorâmico de 90 minutos centrado na Estátua da Liberdade, nas pontes e no horizonte da cidade. Outra perspetiva entre passeios a pé.", detail: "Cruzeiro panorâmico · Cerca de 90 minutos", note: "Confirme o percurso e o ponto de embarque da partida escolhida." },
+    "moma": { title: "Algumas horas no MoMA", description: "Deixe a agitação de Midtown lá fora por um momento. Explore arte moderna e contemporânea ao seu ritmo, com audioguia incluído neste bilhete de entrada.", detail: "Entrada no museu · Audioguia incluído", note: "O controlo de segurança continua a ser obrigatório; consulte as instruções de entrada." },
+    "911-museum": { title: "Tempo para refletir no Museu do 11 de Setembro", description: "Explore ao seu ritmo os arquivos, objetos pessoais e testemunhos do 11 de setembro. Reserve tempo para esta visita, em vez de a encaixar à pressa entre outros planos.", detail: "Entrada no museu · Horário marcado", note: "O memorial exterior é gratuito; este bilhete dá acesso ao museu." },
+  },
+};
+
+export function getCityExperiencesCopy(locale, city = "madrid") {
+  const base = copy[locale] || copy.en;
+  const key = String(city).toLowerCase().replaceAll("-", "_");
+  const override = key === "new_york" ? (newYork[locale] || newYork.en) : getExpandedCityExperiencesCopy(locale, key);
+  return override ? { ...base, ...override } : base;
+}
