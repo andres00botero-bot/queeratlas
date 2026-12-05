@@ -1,3 +1,5 @@
+import { ADDITIONAL_CITY_EXPERIENCES_COPY } from "./cityExperiencesAdditional.js";
+
 const languages = ["en", "es", "fr", "de", "pt"];
 const details = {
   museum: ["Museum admission", "Entrada al museo", "Entrée au musée", "Museumseintritt", "Entrada no museu"],
@@ -18,6 +20,7 @@ const notes = {
 
 // Every row contains individually written EN, ES, FR, DE and PT title/description pairs.
 const cities = {
+  ...ADDITIONAL_CITY_EXPERIENCES_COPY,
   paris: {
     names: ["Paris", "París", "Paris", "Paris", "Paris"],
     intros: ["Great art, a view from the tower and Paris from the river. Four classic stops worth making time for.", "Grandes obras, vistas desde la torre y París desde el río. Cuatro clásicos a los que dedicar tiempo.", "De grandes œuvres, la vue depuis la tour et Paris côté fleuve. Quatre classiques auxquels consacrer du temps.", "Große Kunst, der Blick vom Turm und Paris vom Fluss aus. Vier Klassiker, für die sich Zeit lohnt.", "Grandes obras, a vista da torre e Paris a partir do rio. Quatro clássicos aos quais vale a pena dedicar tempo."],
