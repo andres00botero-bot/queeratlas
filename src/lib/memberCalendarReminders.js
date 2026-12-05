@@ -38,7 +38,7 @@ export async function saveEventReminder({ client, userId, event, mode, going = f
       user_id: userId, client_id: clientId, source_type: "event", source_id: safeId,
       status: going ? "going" : "saved", title: String(event.name || "Saved event").slice(0, 300),
       city: event.city || null, date_key: schedule.dateKey, time_value: null,
-      payload: { eventId: safeId, reminderTimeZone: schedule.timeZone }, updated_at: new Date().toISOString(),
+      payload: { eventId: safeId, reminderTimeZone: schedule.timeZone, endDate: event.end_date || event.endDate || schedule.dateKey, eventStatus: event.event_status || "scheduled" }, updated_at: new Date().toISOString(),
     }, { onConflict: "user_id,client_id" });
     if (entryError) return fail(entryError);
     const { error: reminderError } = await client.from("member_calendar_reminders").upsert({

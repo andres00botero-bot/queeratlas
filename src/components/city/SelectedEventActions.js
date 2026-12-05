@@ -2,36 +2,22 @@
 
 import { normalizeExternalUrl } from "@/features/city/adminDrawerFeature";
 import OfficialExternalLink from "@/components/ui/OfficialExternalLink";
+import AddToCalendarButton from "@/components/events/AddToCalendarButton";
 
 export default function SelectedEventActions({
   selectedEvent,
-  favorites,
-  toggleFavorite,
   showEventOnMap,
   isAdmin,
   isDeletingEventAdmin,
   handleAdminDeleteEvent,
   handleReport,
 }) {
-  const favoriteKey = `event-${selectedEvent.id}`;
-  const isSaved = favorites.includes(favoriteKey);
   const eventLinkUrl = normalizeExternalUrl(selectedEvent?.link || "");
   const ticketUrl = normalizeExternalUrl(selectedEvent?.ticket_url || selectedEvent?.ticketUrl || "");
 
   return (
     <div className="mt-7 flex flex-wrap gap-2 border-t border-white/[0.08] pt-5">
-      <button
-        onClick={() => toggleFavorite(favoriteKey)}
-        className={`qa-action ${isSaved ? "qa-city-cta-primary" : "qa-city-cta-secondary"} rounded-full border px-4 py-2 text-xs font-semibold ${
-          isSaved
-            ? "border-pink-300/30 bg-pink-300/12 text-pink-100"
-            : "border-white/12 bg-white/6 text-white/70 hover:border-white/20 hover:text-white"
-        }`}
-        aria-label={isSaved ? `Remove ${selectedEvent.name} from favorites` : `Save ${selectedEvent.name} to favorites`}
-        aria-pressed={isSaved}
-      >
-        {isSaved ? "Saved in atlas" : "Save to atlas"}
-      </button>
+      <AddToCalendarButton event={selectedEvent} />
       {eventLinkUrl && (
         <OfficialExternalLink
           href={eventLinkUrl}

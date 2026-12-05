@@ -1,195 +1,173 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Bell, CalendarDays, ChevronLeft, ChevronRight, Map, MapPin, Navigation, Plus, Sparkles, X } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { Bell, ChevronLeft, ChevronRight, Plus, Search, UserPlus } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
-import { getAtlasCopy } from "@/lib/i18n/atlasCollections";
-
-function entryTone(kind) {
-  if (kind === "event") return { dot: "bg-[#ff78ad]", rail: "bg-[#ff78ad]", label: "Saved event", text: "text-[#ffd8e7]" };
-  return { dot: "bg-[#d8b678]", rail: "bg-[#d8b678]", label: "Personal", text: "text-[#f4dfb4]" };
-}
-
-function Sheet({ title, eyebrow, onClose, children }) {
-  return (
-    <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/68 px-0 backdrop-blur-sm sm:items-center sm:px-5" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <section role="dialog" aria-modal="true" aria-label={title} className="max-h-[92vh] w-full overflow-y-auto rounded-t-[30px] border border-white/12 bg-[radial-gradient(circle_at_85%_0%,rgba(245,169,198,0.12),transparent_28%),linear-gradient(180deg,#241827_0%,#151019_100%)] p-5 shadow-[0_-24px_80px_rgba(0,0,0,0.52)] sm:max-w-xl sm:rounded-[30px] sm:p-6">
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/18 sm:hidden" />
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            {eyebrow ? <p className="text-[10px] uppercase tracking-[0px] text-[#f5a9c6]/72 sm:tracking-[0.18em]">{eyebrow}</p> : null}
-            <h3 className="mt-1 text-2xl font-semibold tracking-[-0.035em] text-[#fff7fb]">{title}</h3>
-          </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="flex h-11 w-11 flex-none items-center justify-center rounded-full border border-white/10 bg-white/[0.045] text-white/64 transition hover:bg-white/[0.08] hover:text-white">
-            <X size={18} />
-          </button>
-        </div>
-        {children}
-      </section>
-    </div>
-  );
-}
+import { getCalendarWorkspaceCopy } from "@/lib/i18n/calendarWorkspace";
+import styles from "./CalendarMonthExperience.module.css";
 
 export default function CalendarMonthExperience({
-  monthKey,
-  monthCells,
-  entriesByDate,
-  selectedDateKey,
-  todayDateKey,
-  selectedEntries,
-  itemForm,
-  setItemForm,
-  onMoveMonth,
-  onToday,
-  onSelectDate,
-  onSaveItem,
-  onRemovePersonal,
-  onSetEventReminder,
-  onSetPersonalReminder,
-  onToggleGoing,
-  onShowOnMap,
-  onDirections,
-  onEnablePush,
-  pushState,
-  reminderBusy = false,
-  onOpenEvent,
+  monthKey, monthCells, entriesByDate, selectedDateKey, todayDateKey, selectedEntries = [],
+  itemForm, setItemForm, onMoveMonth, onToday, onSelectDate, onSaveItem,
+  onRemovePersonal, onSetEventReminder, onToggleGoing,
+  onShowOnMap, onDirections, onEnablePush, pushState, reminderBusy = false,
+  onOpenEvent, onAddAtlasEvent, onRemoveEvent, onShareEvent,
+  discoveryCities = [], initialCity = "", dataBusy = false, pushAvailable = true,
+  digestEnabled = false, digestBusy = false, onToggleDigest, digestTimezone = "", initialEventId = "",
 }) {
-  const { locale, t } = useLocale();
-  const atlasCopy = getAtlasCopy(locale);
-  const [activeEntry, setActiveEntry] = useState(null);
-  const [isDayOpen, setIsDayOpen] = useState(false);
-  const [isAddOpen, setIsAddOpen] = useState(false);
-  const monthLabel = useMemo(
-    () => new Date(`${monthKey}-01T12:00:00`).toLocaleDateString(locale === "es" ? "es" : locale === "de" ? "de-DE" : locale === "fr" ? "fr-FR" : "en-US", { month: "long", year: "numeric" }),
-    [locale, monthKey]
-  );
+  const { locale } = useLocale();
+  const c = getCalendarWorkspaceCopy(locale);
+  const [panel, setPanel] = useState("day");
+  const [selection, setSelection] = useState(null);
+  const [city, setCity] = useState(initialCity);
+  const [search, setSearch] = useState("");
+  const [discovery, setDiscovery] = useState(null);
+  const [finding, setFinding] = useState(false);
+  const [busy, setBusy] = useState("");
+  const [feedback, setFeedback] = useState("");
+  const requestId = useRef(0);
+  const monthLabel = useMemo(() => new Date(`${monthKey}-01T12:00:00`).toLocaleDateString(locale, { month: "long", year: "numeric" }), [locale, monthKey]);
+  const dayLabel = new Date(`${selectedDateKey}T12:00:00`).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" });
+  const weekdays = useMemo(() => Array.from({ length: 7 }, (_, index) => new Date(2026, 0, 5 + index).toLocaleDateString(locale, { weekday: "short" })), [locale]);
+  // Resolve details from confirmed parent data so reminders and going state cannot go stale.
+  const activeEntry = selection?.routeId === initialEventId ? (selection.date === selectedDateKey ? selectedEntries.find((entry) => entry.id === selection.id) : null) : selectedEntries.find((entry) => entry.kind === "event" && String(entry.sourceId) === String(initialEventId));
+  const results = discovery?.date === selectedDateKey && discovery?.city === city && discovery?.search === search.trim() ? discovery.events : null;
 
-  function selectDay(dateKey) {
-    onSelectDate(dateKey);
-    setIsDayOpen(true);
+  function selectDay(date) {
+    onSelectDate(date);
+    setSelection({ routeId: initialEventId, id: null, date: selectedDateKey });
+    setPanel("day");
+    setFeedback("");
   }
-
-  function openAdd() {
+  function selectEntry(entry, date = selectedDateKey) {
+    onSelectDate(date);
+    setSelection({ routeId: initialEventId, id: entry.id, date });
+    setPanel("day");
+    setFeedback("");
+  }
+  function openPrivate() {
     setItemForm((current) => ({ ...current, date: selectedDateKey || todayDateKey }));
-    setIsDayOpen(false);
-    setIsAddOpen(true);
+    setPanel("private");
+    setFeedback("");
   }
-
-  function submitItem(event) {
-    onSaveItem(event);
-    setIsAddOpen(false);
+  async function act(key, callback, confirmed) {
+    if (busy) return;
+    setBusy(key);
+    setFeedback("");
+    try {
+      const result = await callback();
+      if (result === false) setFeedback(c.failure);
+      else if (result === true && confirmed) confirmed();
+    } catch { setFeedback(c.failure); }
+    finally { setBusy(""); }
   }
-
+  async function findEvents(event) {
+    event.preventDefault();
+    if (!city || finding) return;
+    const id = ++requestId.current;
+    const date = selectedDateKey;
+    const query = search.trim();
+    setFinding(true);
+    setFeedback("");
+    setDiscovery(null);
+    try {
+      const response = await fetch("/api/atlas/calendar-events", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ city, date, search: query }), signal: AbortSignal.timeout(15000),
+      });
+      const body = await response.json();
+      if (!response.ok || body.error || !Array.isArray(body.events)) throw new Error("discovery_failed");
+      if (id === requestId.current) setDiscovery({ date, city, search: query, events: body.events });
+    } catch { if (id === requestId.current) setFeedback(c.searchFailure); }
+    finally { if (id === requestId.current) setFinding(false); }
+  }
+  function dayKeyboard(event, index) {
+    const offset = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -(index % 7), End: 6 - (index % 7) }[event.key];
+    if (offset === undefined) return;
+    const next = monthCells[index + offset];
+    if (!next) return;
+    event.preventDefault();
+    selectDay(next.dateKey);
+    event.currentTarget.closest(`.${styles.grid}`).querySelector(`[data-date="${next.dateKey}"]`)?.focus();
+  }
+  const disabled = Boolean(busy || dataBusy);
   return (
-    <>
-      <div className="overflow-hidden rounded-[30px] border border-white/10 bg-[radial-gradient(circle_at_12%_0%,rgba(245,169,198,0.09),transparent_31%),linear-gradient(180deg,#19131f_0%,#120e17_100%)] shadow-[0_28px_82px_rgba(0,0,0,0.32)]">
-        <header className="flex flex-col gap-4 border-b border-white/8 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.19em] text-[#f5a9c6]/68">{t("favorites.monthOverview", "Month overview")}</p>
-            <h3 className="mt-1 text-2xl font-semibold tracking-[-0.04em] text-[#fff7fb] sm:text-3xl">{monthLabel}</h3>
-          </div>
-          <div className="grid w-full grid-cols-[minmax(0,1fr)_auto] gap-2 sm:flex sm:w-auto sm:items-center sm:justify-end">
-            <div className="flex min-w-0 items-center justify-between rounded-full border border-white/9 bg-white/[0.03] p-1 sm:justify-start">
-              <button type="button" onClick={() => onMoveMonth(-1)} aria-label={t("favorites.previousMonth", "Previous month")} className="flex h-10 w-10 items-center justify-center rounded-full text-white/58 transition hover:bg-white/[0.07] hover:text-white"><ChevronLeft size={18} /></button>
-              <button type="button" onClick={onToday} className="min-h-10 rounded-full px-3 text-xs font-semibold text-[#ffd8e7] transition hover:bg-[#f5a9c6]/9">{t("favorites.today", "Today")}</button>
-              <button type="button" onClick={() => onMoveMonth(1)} aria-label={t("favorites.nextMonth", "Next month")} className="flex h-10 w-10 items-center justify-center rounded-full text-white/58 transition hover:bg-white/[0.07] hover:text-white"><ChevronRight size={18} /></button>
-            </div>
-            <button type="button" onClick={onEnablePush} disabled={pushState === "loading"} className="flex min-h-11 items-center gap-2 rounded-full border border-white/10 bg-white/[0.035] px-3 text-xs font-semibold text-white/62 disabled:opacity-60"><Bell size={15} /> {pushState === "enabled" ? atlasCopy.disableNotifications : atlasCopy.enableNotifications}</button>
-            <button type="button" onClick={openAdd} className="col-span-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#f5a9c6] px-4 text-xs font-semibold text-[#24131d] shadow-[0_10px_28px_rgba(245,169,198,0.18)] transition hover:bg-[#ffc0d7] sm:w-auto"><Plus size={16} /> {t("favorites.addPlan", "Add plan")}</button>
+    <div className={styles.workspace}>
+      <section className={styles.month} aria-label={monthLabel} aria-busy={dataBusy}>
+        <header className={styles.header}>
+          <h3>{monthLabel}</h3>
+          <div className={styles.navigation}>
+            <button type="button" onClick={() => onMoveMonth(-1)} aria-label={c.previous}><ChevronLeft size={18} /></button>
+            <button type="button" onClick={onToday}>{c.today}</button>
+            <button type="button" onClick={() => onMoveMonth(1)} aria-label={c.next}><ChevronRight size={18} /></button>
           </div>
         </header>
-
-        <div className="p-3 sm:p-5">
-          <div className="grid grid-cols-7 text-center text-[9px] font-semibold uppercase tracking-[0.12em] text-white/34 sm:text-[10px]">
-            {[t("favorites.mon", "Mon"), t("favorites.tue", "Tue"), t("favorites.wed", "Wed"), t("favorites.thu", "Thu"), t("favorites.fri", "Fri"), t("favorites.sat", "Sat"), t("favorites.sun", "Sun")].map((day) => <div key={day} className="py-2">{day}</div>)}
-          </div>
-          <div className="grid grid-cols-7 gap-px overflow-hidden rounded-[22px] border border-white/8 bg-white/8">
-            {monthCells.map((day) => {
-              const entries = entriesByDate.get(day.dateKey) || [];
-              const isSelected = day.dateKey === selectedDateKey;
-              const isToday = day.dateKey === todayDateKey;
-              return (
-                <button
-                  key={day.dateKey}
-                  type="button"
-                  onClick={() => selectDay(day.dateKey)}
-                  aria-label={`${day.dateKey}, ${entries.length} ${entries.length === 1 ? "plan" : "plans"}`}
-                  className={`relative min-h-[4.35rem] bg-[#17121d] p-1.5 text-left transition sm:min-h-[7.25rem] sm:p-2.5 ${day.isCurrentMonth ? "opacity-100" : "opacity-38"} ${isSelected ? "z-10 ring-1 ring-inset ring-[#f5a9c6]/62" : "hover:bg-[#211725]"}`}
-                >
-                  <span className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ${isToday ? "bg-[#f5a9c6] text-[#24131d]" : isSelected ? "border border-[#f5a9c6]/60 text-[#fff7fb]" : "text-white/66"}`}>{day.dayNumber}</span>
-                  <div className="mt-2 flex flex-wrap gap-1 sm:hidden">
-                    {entries.slice(0, 3).map((entry) => <span key={`${day.dateKey}-${entry.id}`} className={`h-1.5 w-1.5 rounded-full ${entryTone(entry.kind).dot}`} />)}
-                  </div>
-                  <div className="mt-2 hidden space-y-1 sm:block">
-                    {entries.slice(0, 2).map((entry) => {
-                      const tone = entryTone(entry.kind);
-                      return <span key={`${day.dateKey}-${entry.id}`} className="relative block truncate rounded-md bg-white/[0.045] py-1 pl-2.5 pr-1 text-[10px] text-white/64"><span className={`absolute inset-y-1 left-0 w-0.5 rounded-full ${tone.rail}`} />{entry.time ? `${entry.time} ` : ""}{entry.title}</span>;
-                    })}
-                    {entries.length > 2 ? <span className="block pl-1 text-[9px] text-white/34">+{entries.length - 2} {t("favorites.more", "more")}</span> : null}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-          <div className="mt-4 flex flex-wrap items-center gap-4 px-1 text-[10px] text-white/42">
-            {[{ label: t("favorites.events", "Events"), tone: "bg-[#ff78ad]" }, { label: t("favorites.personal", "Personal"), tone: "bg-[#d8b678]" }].map((item) => <span key={item.label} className="flex items-center gap-1.5"><span className={`h-1.5 w-1.5 rounded-full ${item.tone}`} />{item.label}</span>)}
-          </div>
+        <div className={styles.weekdays} aria-hidden="true">{weekdays.map((day, i) => <span key={i}>{day}</span>)}</div>
+        <div className={styles.grid}>
+          {monthCells.map((day, index) => {
+            const entries = entriesByDate.get(day.dateKey) || [];
+            const selected = day.dateKey === selectedDateKey;
+            const today = day.dateKey === todayDateKey;
+            return <div key={day.dateKey} className={`${styles.cell} ${!day.isCurrentMonth ? styles.outside : ""} ${selected ? styles.selected : ""}`}>
+              <button type="button" data-date={day.dateKey} onKeyDown={(event) => dayKeyboard(event, index)} onClick={() => selectDay(day.dateKey)} aria-pressed={selected} aria-current={today ? "date" : undefined} aria-label={`${new Date(`${day.dateKey}T12:00:00`).toLocaleDateString(locale, { dateStyle: "full" })}, ${entries.length} ${c.planCount}`} className={`${styles.dayButton} ${today ? styles.today : ""}`}>
+                <span>{day.dayNumber}</span>
+              </button>
+              <div className={styles.chips}>{entries.slice(0, 3).map((entry) => <button key={entry.id} type="button" className={`${styles.chip} ${entry.kind === "personal" ? styles.privateChip : ""}`} onClick={() => selectEntry(entry, day.dateKey)} title={`${entry.title} · ${entry.time || c.unknownTime}`}><span>{entry.time || "—"}</span><strong>{entry.title}</strong></button>)}</div>
+              {entries.length > 3 && <button type="button" className={styles.more} onClick={() => selectDay(day.dateKey)}>+{entries.length - 3} {c.more}</button>}
+            </div>;
+          })}
         </div>
-      </div>
+        <div className={styles.legend}><span>{c.events}</span><span>{c.personal}</span></div>
+      </section>
 
-      {isDayOpen ? (
-        <Sheet title={new Date(`${selectedDateKey}T12:00:00`).toLocaleDateString(locale === "es" ? "es" : locale === "de" ? "de-DE" : locale === "fr" ? "fr-FR" : "en-US", { weekday: "long", month: "long", day: "numeric" })} eyebrow={t("favorites.yourDay", "Your day")} onClose={() => setIsDayOpen(false)}>
-          <div className="mt-6 space-y-2">
-            {selectedEntries.length ? selectedEntries.map((entry) => {
-              const tone = entryTone(entry.kind);
-              return (
-                <button key={entry.id} type="button" onClick={() => { setActiveEntry(entry); setIsDayOpen(false); }} className="relative flex min-h-[4.75rem] w-full items-center gap-3 overflow-hidden rounded-[18px] border border-white/9 bg-white/[0.035] px-4 py-3 text-left transition hover:border-white/16 hover:bg-white/[0.055]">
-                  <span className={`absolute inset-y-0 left-0 w-[3px] ${tone.rail}`} />
-                  <span className="w-12 flex-none text-center text-xs font-semibold text-white/66">{entry.time || t("favorites.allDay", "All day")}</span>
-                  <span className="min-w-0 flex-1 border-l border-white/8 pl-3"><span className={`block text-[9px] uppercase tracking-[0.13em] ${tone.text}`}>{entry.status === "going" ? t("favorites.going", "Going") : entry.kind === "event" ? t("favorites.savedEvent", "Saved event") : t("favorites.personal", "Personal")}</span><span className="mt-1 block truncate text-sm font-semibold text-[#fff7fb]">{entry.title}</span><span className="mt-1 block truncate text-xs text-[#bcaeb9]">{entry.city || t("favorites.locationNotSet", "Location not set")}</span></span>
-                </button>
-              );
-            }) : <div className="rounded-[20px] border border-dashed border-white/12 px-5 py-9 text-center"><CalendarDays className="mx-auto text-[#f5a9c6]/58" size={26} /><p className="mt-3 text-sm text-[#bcaeb9]">{t("favorites.nothingPlanned", "Nothing planned yet.")}</p></div>}
-          </div>
-          <button type="button" onClick={openAdd} className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#f5a9c6] text-sm font-semibold text-[#24131d]"><Plus size={16} /> {t("favorites.addToDay", "Add something to this day")}</button>
-        </Sheet>
-      ) : null}
+      <aside className={styles.panel} aria-label={c.day}>
+        <header className={styles.panelHeader}><p>{c.day}</p><h3>{dayLabel}</h3></header>
+        <div className={styles.tools}>
+          <button type="button" className={styles.primary} onClick={openPrivate}><Plus size={16} />{c.add}</button>
+          <button type="button" onClick={() => { setPanel("discover"); setFeedback(""); }}><Search size={16} />{c.discover}</button>
+          <button type="button" onClick={() => { setPanel("notifications"); setFeedback(""); }}><Bell size={16} />{c.notifications}<span className={styles.state}>{pushState === "enabled" ? c.enabled : c.disabled}</span></button>
+        </div>
 
-      {activeEntry ? (
-        <Sheet title={activeEntry.title} eyebrow={activeEntry.kind === "event" ? t("favorites.savedEvent", "Saved event") : t("favorites.personal", "Personal")} onClose={() => setActiveEntry(null)}>
-          <div className="mt-5 flex flex-wrap gap-2 text-xs text-[#bcaeb9]">
-            <span className="flex items-center gap-1.5 rounded-full border border-white/9 bg-white/[0.035] px-3 py-2"><CalendarDays size={14} /> {activeEntry.dateKey}{activeEntry.time ? ` · ${activeEntry.time}` : ""}</span>
-            <span className="flex items-center gap-1.5 rounded-full border border-white/9 bg-white/[0.035] px-3 py-2"><MapPin size={14} /> {activeEntry.city || t("favorites.locationNotSet", "Location not set")}</span>
-            {activeEntry.reminderMode && activeEntry.reminderMode !== "off" ? <span className="flex items-center gap-1.5 rounded-full border border-white/9 bg-white/[0.035] px-3 py-2"><Bell size={14} /> Reminder set</span> : null}
-          </div>
-          {activeEntry.notes ? <p className="mt-5 text-sm leading-6 text-white/62">{activeEntry.notes}</p> : null}
-          <div className="mt-6 grid gap-2 sm:grid-cols-2">
-            {activeEntry.kind === "event" ? <>
-              <button type="button" onClick={() => { onToggleGoing(activeEntry.sourceId); setActiveEntry((current) => ({ ...current, status: current.status === "going" ? "saved" : "going" })); }} className={`flex min-h-12 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold ${activeEntry.status === "going" ? "border border-[#f5a9c6]/28 bg-[#f5a9c6]/12 text-[#ffd8e7]" : "bg-[#f5a9c6] text-[#24131d]"}`}><Sparkles size={15} /> {activeEntry.status === "going" ? t("favorites.going", "Going") : t("favorites.markGoing", "Mark as going")}</button>
-              <button type="button" onClick={() => onOpenEvent(activeEntry)} className="min-h-12 rounded-full border border-white/12 bg-white/[0.045] px-4 text-sm font-semibold text-white/76">{t("favorites.openEvent", "Open event")}</button>
-              <button type="button" onClick={() => onDirections(activeEntry)} className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.045] px-4 text-sm font-semibold text-white/76"><Navigation size={15} /> Directions</button>
-              <button type="button" onClick={() => onShowOnMap(activeEntry)} className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.045] px-4 text-sm font-semibold text-white/76"><Map size={15} /> Show on map</button>
-              <button type="button" disabled={reminderBusy} onClick={async () => { const id = activeEntry.sourceId; const mode = await onSetEventReminder(id, activeEntry.reminderMode === "day_before" ? "off" : "day_before"); if (typeof mode === "string") setActiveEntry((current) => current?.sourceId === id ? { ...current, reminderMode: mode } : current); }} className="min-h-12 rounded-full border border-white/12 bg-white/[0.045] px-4 text-sm font-semibold text-white/76 disabled:opacity-50">{activeEntry.reminderMode === "day_before" ? atlasCopy.reminderOff : atlasCopy.dayBefore}</button>
-            </> : null}
-            {activeEntry.kind === "personal" ? <><button type="button" onClick={() => onSetPersonalReminder(activeEntry.sourceId, activeEntry.reminderMode === "hour_before" ? "off" : "hour_before")} className="min-h-12 rounded-full border border-white/12 bg-white/[0.045] px-4 text-sm font-semibold text-white/76">{activeEntry.reminderMode === "hour_before" ? "Remove reminder" : "Remind 1 hour before"}</button><button type="button" onClick={() => { onRemovePersonal(activeEntry.sourceId); setActiveEntry(null); }} className="min-h-12 rounded-full border border-[#ff8b82]/18 bg-[#ff8b82]/8 px-4 text-sm font-semibold text-[#ffc5bf]">Remove</button></> : null}
-          </div>
-        </Sheet>
-      ) : null}
+        <div className={styles.context}>
+          {panel !== "day" && <button type="button" className={styles.back} onClick={() => { setPanel("day"); setFeedback(""); }}><ChevronLeft size={14} />{c.back}</button>}
+          {panel === "private" && <form className={styles.form} onSubmit={(event) => { event.preventDefault(); act("private", () => onSaveItem(event), () => setPanel("day")); }}>
+            <h4>{c.privateEvent}</h4>
+            {[{ key: "title", label: c.title, required: true }, { key: "date", label: c.date, type: "date", required: true }, { key: "time", label: `${c.time} (${c.optional})`, type: "time" }, { key: "city", label: `${c.city} (${c.optional})` }].map((field) => <label key={field.key}>{field.label}<input required={field.required} type={field.type || "text"} value={itemForm[field.key] || ""} onChange={(event) => setItemForm((current) => ({ ...current, [field.key]: event.target.value }))} /></label>)}
+            <label>{c.notes} ({c.optional})<textarea value={itemForm.notes || ""} onChange={(event) => setItemForm((current) => ({ ...current, notes: event.target.value }))} /></label>
+            <button type="submit" className={styles.primary} disabled={disabled}>{busy === "private" ? c.saving : c.save}</button>
+          </form>}
 
-      {isAddOpen ? (
-        <Sheet title={t("favorites.addPlan", "Add plan")} eyebrow={t("favorites.planEyebrow", "A little something to look forward to")} onClose={() => setIsAddOpen(false)}>
-          <form onSubmit={submitItem} className="mt-6 grid gap-3">
-            <label className="grid gap-1.5 text-xs text-white/54">{t("favorites.title", "Title")}<input required autoFocus value={itemForm.title} onChange={(event) => setItemForm((current) => ({ ...current, title: event.target.value }))} placeholder={t("favorites.planPlaceholder", "Dinner, meetup, show…")} className="min-h-12 rounded-[16px] border border-white/11 bg-black/20 px-4 text-sm text-white outline-none placeholder:text-white/28 focus:border-[#f5a9c6]/44" /></label>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="grid gap-1.5 text-xs text-white/54">Date<input required type="date" value={itemForm.date} onChange={(event) => setItemForm((current) => ({ ...current, date: event.target.value }))} className="min-h-12 rounded-[16px] border border-white/11 bg-black/20 px-4 text-sm text-white outline-none focus:border-[#f5a9c6]/44" /></label>
-              <label className="grid gap-1.5 text-xs text-white/54">Time <span className="sr-only">optional</span><input type="time" value={itemForm.time} onChange={(event) => setItemForm((current) => ({ ...current, time: event.target.value }))} className="min-h-12 rounded-[16px] border border-white/11 bg-black/20 px-4 text-sm text-white outline-none focus:border-[#f5a9c6]/44" /></label>
-            </div>
-            <label className="grid gap-1.5 text-xs text-white/54">City <span className="text-white/28">optional</span><input value={itemForm.city} onChange={(event) => setItemForm((current) => ({ ...current, city: event.target.value }))} placeholder="City" className="min-h-12 rounded-[16px] border border-white/11 bg-black/20 px-4 text-sm text-white outline-none placeholder:text-white/28 focus:border-[#f5a9c6]/44" /></label>
-            <label className="grid gap-1.5 text-xs text-white/54">Notes <span className="text-white/28">optional</span><textarea value={itemForm.notes} onChange={(event) => setItemForm((current) => ({ ...current, notes: event.target.value }))} placeholder="Anything worth remembering" className="min-h-24 resize-none rounded-[16px] border border-white/11 bg-black/20 px-4 py-3 text-sm text-white outline-none placeholder:text-white/28 focus:border-[#f5a9c6]/44" /></label>
-            <button type="submit" className="mt-2 min-h-12 rounded-full bg-[#f5a9c6] px-5 text-sm font-semibold text-[#24131d] shadow-[0_12px_30px_rgba(245,169,198,0.18)]">{t("favorites.savePlan", "Save plan")}</button>
+          {panel === "discover" && <><form className={styles.form} onSubmit={findEvents}>
+            <h4>{c.discover}</h4>
+            <label>{c.city}<select required value={city} onChange={(event) => setCity(event.target.value)}><option value="">{c.chooseCity}</option>{discoveryCities.map((option) => <option key={option.key} value={option.key}>{option.name}</option>)}</select></label>
+            <label>{c.date}<input required type="date" value={selectedDateKey} onChange={(event) => onSelectDate(event.target.value)} /></label>
+            <label>{c.search}<input value={search} maxLength={100} onChange={(event) => setSearch(event.target.value)} /></label>
+            <button type="submit" className={styles.primary} disabled={finding || !city}>{finding ? c.loading : c.find}</button>
           </form>
-        </Sheet>
-      ) : null}
-    </>
+          <div className={styles.results} aria-live="polite">{results?.length === 0 && <p className={styles.muted}>{c.noResults}</p>}{results?.map((event) => {
+            const saved = Array.from(entriesByDate.values()).some((entries) => entries.some((entry) => entry.kind === "event" && String(entry.sourceId) === String(event.id)));
+            return <article className={styles.result} key={event.id}><h4>{event.name}</h4><p>{event.time || c.unknownTime} · {event.city || c.unknownCity}</p>{["cancelled", "postponed"].includes(event.event_status) && <p>{event.event_status === "cancelled" ? c.cancelled : c.postponed}</p>}<button type="button" disabled={disabled || saved || !onAddAtlasEvent || event.event_status === "cancelled"} onClick={() => act(`add-${event.id}`, () => onAddAtlasEvent(event), () => setFeedback(c.savedMessage))}>{busy === `add-${event.id}` ? c.saving : saved ? c.saved : c.add}</button></article>;
+          })}</div></>}
+
+          {panel === "notifications" && <div className={styles.form}><h4>{c.notifications}</h4><p className={styles.muted}>{c.notificationHint}</p><p>{pushState === "enabled" ? c.enabled : c.disabled}</p>{!pushAvailable ? <p className={styles.muted}>{c.unavailable}</p> : pushState === "denied" ? <p className={styles.muted}>{c.blocked}</p> : <button type="button" disabled={pushState === "loading" || disabled} onClick={() => act("push", onEnablePush)}>{pushState === "loading" ? c.loading : pushState === "enabled" ? c.disable : c.enable}</button>}{onToggleDigest && <label className={styles.checkbox}><input type="checkbox" checked={digestEnabled} disabled={digestBusy || disabled} onChange={() => act("digest", onToggleDigest)} />{c.digest}{digestTimezone ? ` · ${digestTimezone}` : ""}</label>}</div>}
+
+          {panel === "day" && (activeEntry ? <div className={styles.detail}>
+            <button type="button" className={styles.back} onClick={() => setSelection({ routeId: initialEventId, id: null, date: selectedDateKey })}><ChevronLeft size={14} />{c.back}</button>
+            <p className={styles.eyebrow}>{activeEntry.kind === "event" ? c.events : c.privateEvent}</p><h4>{activeEntry.title}</h4>
+            <p>{activeEntry.time || c.unknownTime}</p><p className={styles.muted}>{activeEntry.city || c.unknownCity}</p>{activeEntry.notes && <p className={styles.notes}>{activeEntry.notes}</p>}
+            {activeEntry.kind === "event" ? <div className={styles.actions}>
+              <button type="button" disabled={disabled} onClick={() => act("going", () => onToggleGoing(activeEntry.sourceId))}>{activeEntry.status === "going" ? c.going : c.markGoing}</button>
+              <button type="button" onClick={() => onOpenEvent(activeEntry)}>{c.open}</button>
+              <button type="button" onClick={() => onDirections(activeEntry)}>{c.directions}</button>
+              <button type="button" onClick={() => onShowOnMap(activeEntry)}>{c.map}</button>
+              {onShareEvent && <button type="button" onClick={() => onShareEvent(activeEntry)}><UserPlus size={15} />{c.invite}</button>}
+              {onRemoveEvent && <button type="button" disabled={disabled} onClick={() => act("remove", () => onRemoveEvent(activeEntry.sourceId), () => setSelection({ routeId: initialEventId, id: null, date: selectedDateKey }))}>{c.remove}</button>}
+            </div> : <button type="button" disabled={disabled} onClick={() => act("remove", () => onRemovePersonal(activeEntry.sourceId), () => setSelection({ routeId: initialEventId, id: null, date: selectedDateKey }))}>{c.remove}</button>}
+            {activeEntry.kind === "event" && <label className={styles.reminder}>{c.reminder}<select value={activeEntry.reminderMode || "off"} disabled={reminderBusy || disabled} onChange={(event) => { const mode = event.target.value; act("reminder", () => onSetEventReminder(activeEntry.sourceId, mode)); }}><option value="off">{c.off}</option><option value={activeEntry.kind === "event" ? "day_before" : "hour_before"}>{activeEntry.kind === "event" ? c.dayBefore : c.hourBefore}</option>{activeEntry.kind === "event" && activeEntry.reminderMode === "on_the_day" && <option value="on_the_day">{c.today}</option>}</select></label>}
+          </div> : <div className={styles.dayEntries}>{selectedEntries.length ? selectedEntries.map((entry) => <button key={entry.id} type="button" className={styles.entry} onClick={() => selectEntry(entry)}><span className={styles.entryTime}>{entry.time || c.unknownTime}</span><strong>{entry.title}</strong><span>{entry.city || c.unknownCity}</span></button>) : <p className={styles.empty}>{c.empty}</p>}</div>)}
+          {feedback && <p role="status" className={styles.feedback}>{feedback}</p>}
+        </div>
+      </aside>
+    </div>
   );
 }

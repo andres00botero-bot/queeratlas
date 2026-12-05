@@ -1,10 +1,21 @@
 import { createClient } from "npm:@supabase/supabase-js@2.100.1";
 import webpush from "npm:web-push@3.6.7";
 import { deliverCalendarReminder } from "./reminderDelivery.js";
+import { deliverCalendarDigests } from "./digestDelivery.js";
 
 const corsHeaders = { "content-type": "application/json" };
 
 Deno.serve(async (request) => {
+  if (request.method === "GET") {
+    // The VAPID public key is intended for browsers. No private credentials or
+    // calendar data are exposed; POST delivery still requires the cron secret.
+    const publicKey = Deno.env.get("WEB_PUSH_VAPID_PUBLIC_KEY") || "";
+    const ready = Boolean(publicKey && Deno.env.get("WEB_PUSH_VAPID_PRIVATE_KEY") && Deno.env.get("CALENDAR_REMINDER_CRON_SECRET"));
+    return new Response(JSON.stringify({ publicKey: ready ? publicKey : "" }), {
+      status: ready ? 200 : 503,
+      headers: { ...corsHeaders, "access-control-allow-origin": "*", "cache-control": "public, max-age=300" },
+    });
+  }
   const expectedSecret = Deno.env.get("CALENDAR_REMINDER_CRON_SECRET") || "";
   if (!expectedSecret || request.headers.get("authorization") !== `Bearer ${expectedSecret}`) {
     return new Response(JSON.stringify({ ok: false, error: "Unauthorized" }), { status: 401, headers: corsHeaders });
@@ -64,5 +75,15 @@ Deno.serve(async (request) => {
     } catch { failed += 1; }
   }
 
-  return new Response(JSON.stringify({ ok: true, processed: (reminders || []).length, sent, failed, cancelled }), { headers: corsHeaders });
+  let digests;
+  try {
+    digests = await deliverCalendarDigests({ client: supabase,
+      sendPush: (subscription, payload) => webpush.sendNotification({ endpoint: subscription.endpoint,
+        keys: { p256dh: subscription.p256dh, auth: subscription.auth_key } }, payload, { TTL: 3600 }),
+    });
+  } catch {
+    return new Response(JSON.stringify({ ok: false, processed: (reminders || []).length, sent, failed, cancelled,
+      error: "Calendar digest queue unavailable" }), { status: 500, headers: corsHeaders });
+  }
+  return new Response(JSON.stringify({ ok: true, processed: (reminders || []).length, sent, failed, cancelled, digests }), { headers: corsHeaders });
 });

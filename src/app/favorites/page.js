@@ -10,6 +10,9 @@ import { privateAvatar } from "@/lib/memberPrivacy";
 import { prepareMemberImage } from "@/lib/memberImages";
 
 import CalendarMonthExperience from "@/features/favorites/calendar/CalendarMonthExperience";
+import { calendarDate, calendarEntryTime, indexCalendarMonth } from "@/features/favorites/calendar/calendarWorkspaceLogic";
+import { loadCalendarWorkspace, savePersonalEntry, removePersonalEntry, setGoing, setDigestPreference } from "@/lib/memberCalendarWorkspace";
+import { saveCalendarEvent, publishCalendarEventSave, CALENDAR_FAVORITES_CHANGED } from "@/lib/calendarEventSaves";
 
 import "../signal-motion.css";
 import { supabase } from "@/lib/supabase";
@@ -57,7 +60,6 @@ const FAVORITES_PROFILE_MEMORIES_STORAGE_KEY = "qa_favorites_profile_memories_v1
 const FAVORITES_PERSONAL_CALENDAR_STORAGE_KEY = "qa_favorites_personal_calendar_v1";
 const FAVORITES_CALENDAR_REMINDER_STORAGE_KEY = "qa_favorites_calendar_reminders_v1";
 const FAVORITES_CALENDAR_LAST_ALERT_DAY_STORAGE_KEY = "qa_favorites_calendar_last_alert_day_v1";
-const FAVORITES_CALENDAR_VIEW_STORAGE_KEY = "qa_favorites_calendar_view_v1";
 const FAVORITES_CALENDAR_GOING_STORAGE_KEY = "qa_favorites_calendar_going_v1";
 const MEMBER_AVATAR_BUCKET = "member-avatars";
 
@@ -309,6 +311,14 @@ function FavoritesPageContent() {
 
   const [activeProfileTab, setActiveProfileTab] = useState("about");
   const [calendarReminderBusy, setCalendarReminderBusy] = useState(false);
+  const [calendarDataBusy, setCalendarDataBusy] = useState(false);
+  const [calendarCloudLoading, setCalendarCloudLoading] = useState(false);
+  const [digestEnabled, setDigestEnabled] = useState(false);
+  const [digestBusy, setDigestBusy] = useState(false);
+  const [digestTimezone, setDigestTimezone] = useState("");
+  const [calendarPushKey, setCalendarPushKey] = useState(String(process.env.NEXT_PUBLIC_WEB_PUSH_VAPID_PUBLIC_KEY || "").trim());
+  const [calendarRoute, setCalendarRoute] = useState({ date: "", eventId: "" });
+  const calendarMutation = useRef(false);
   const [atlasDataOwner, setAtlasDataOwner] = useState("");
   const calendarReminderBusyRef = useRef(false);
   const calendarOwnerRef = useRef(user?.id);
@@ -325,10 +335,6 @@ function FavoritesPageContent() {
     formatCalendarDateKey(new Date())
   );
   const [calendarMonthKey, setCalendarMonthKey] = useState(() => getCalendarMonthKey(new Date()));
-  const [calendarView, setCalendarView] = useState(() => {
-    const storedView = readLocalJson(FAVORITES_CALENDAR_VIEW_STORAGE_KEY, "agenda");
-    return storedView === "month" ? "month" : "agenda";
-  });
   const [calendarGoingByEventId, setCalendarGoingByEventId] = useMemberCalendarState(user?.id, FAVORITES_CALENDAR_GOING_STORAGE_KEY, {});
   const [calendarPushState, setCalendarPushState] = useState("idle");
   const [calendarItemForm, setCalendarItemForm] = useState(() => ({
@@ -417,6 +423,7 @@ function FavoritesPageContent() {
     if (typeof window === "undefined") return undefined;
     const syncRouteParams = () => {
       const params = new URLSearchParams(window.location.search || "");
+      setCalendarRoute({ date: calendarDate(params.get("date")), eventId: String(params.get("event") || "") });
       setProfileRouteParams({
         member: String(params.get("member") || "").trim(),
         memberName: String(params.get("member_name") || "").trim(),
@@ -1311,7 +1318,8 @@ function FavoritesPageContent() {
   const calendarEvents = useMemo(() => {
     return [...savedEvents]
       .map((event) => {
-        const parsed = new Date(event?.date || "");
+        const dateKey = calendarDate(event?.date);
+        const parsed = dateKey ? new Date(`${dateKey}T12:00:00`) : new Date(NaN);
         return {
           ...event,
           calendarDate: parsed,
@@ -1332,12 +1340,12 @@ function FavoritesPageContent() {
   }, [activeProfileTab, setNowTs]);
   const todayDateKey = useMemo(() => {
     const referenceTs = Number(nowTs || 0);
-    return new Date(referenceTs).toISOString().slice(0, 10);
+    return formatCalendarDateKey(new Date(referenceTs));
   }, [nowTs]);
   const todayCalendarEvents = useMemo(
     () =>
       calendarEvents.filter((event) => {
-        const eventDateKey = event.calendarDate.toISOString().slice(0, 10);
+        const eventDateKey = calendarDate(event.date);
         return eventDateKey === todayDateKey;
       }),
     [calendarEvents, todayDateKey]
@@ -1367,8 +1375,8 @@ function FavoritesPageContent() {
       kind: "event",
       title: event.name || "Saved event",
       city: event.city || "",
-      dateKey: event.calendarDate.toISOString().slice(0, 10),
-      time: String(event.time || event.start_time || "").slice(0, 5),
+      dateKey: calendarDate(event.date),
+      time: calendarEntryTime(event),
       reminderMode: String(calendarReminderByEventId?.[String(event.id || "")] || "off"),
       status: calendarGoingByEventId?.[String(event.id || "")] ? "going" : "saved",
       raw: event,
@@ -1379,48 +1387,10 @@ function FavoritesPageContent() {
       return String(a.time || "99:99").localeCompare(String(b.time || "99:99"));
     });
   }, [calendarEvents, calendarGoingByEventId, calendarReminderByEventId, personalCalendarEntries]);
-  const calendarEntriesByDate = useMemo(() => {
-    const lookup = new Map();
-    unifiedCalendarEntries.forEach((entry) => {
-      const key = String(entry.dateKey || "");
-      if (!key) return;
-      if (!lookup.has(key)) lookup.set(key, []);
-      lookup.get(key).push(entry);
-    });
-    return lookup;
-  }, [unifiedCalendarEntries]);
-  const calendarMonthCells = useMemo(
-    () => buildCalendarMonthCells(calendarMonthKey),
-    [calendarMonthKey]
-  );
-  const selectedCalendarEntries = useMemo(
-    () => calendarEntriesByDate.get(selectedCalendarDateKey) || [],
-    [calendarEntriesByDate, selectedCalendarDateKey]
-  );
-
-  const calendarAgendaGroups = useMemo(() => {
-    const groups = new Map();
-    unifiedCalendarEntries
-      .filter((entry) => String(entry.dateKey || "") >= todayDateKey)
-      .forEach((entry) => {
-        if (!groups.has(entry.dateKey)) groups.set(entry.dateKey, []);
-        groups.get(entry.dateKey).push(entry);
-      });
-    return Array.from(groups, ([dateKey, entries]) => ({ dateKey, entries })).slice(0, 16);
-  }, [todayDateKey, unifiedCalendarEntries]);
-  const calendarDateStrip = useMemo(() => {
-    const today = new Date(`${todayDateKey}T12:00:00`);
-    return Array.from({ length: 7 }, (_, index) => {
-      const date = new Date(today);
-      date.setDate(today.getDate() + index);
-      return {
-        dateKey: formatCalendarDateKey(date),
-        weekday: date.toLocaleDateString("en-US", { weekday: "short" }),
-        day: date.getDate(),
-      };
-    });
-  }, [todayDateKey]);
-
+  const calendarMonthCells = useMemo(() => buildCalendarMonthCells(calendarMonthKey), [calendarMonthKey]);
+  const calendarEntriesByDate = useMemo(() => indexCalendarMonth(unifiedCalendarEntries, calendarMonthCells), [unifiedCalendarEntries, calendarMonthCells]);
+  const selectedCalendarEntries = useMemo(() => calendarEntriesByDate.get(selectedCalendarDateKey) || [], [calendarEntriesByDate, selectedCalendarDateKey]);
+  const discoveryCities = useMemo(() => Object.entries(cityConfig).map(([key, config]) => ({ key: key.replaceAll("_", "-"), name: String(config.title || key).replace(/^Queer\s+/i, "") })).sort((a,b) => a.name.localeCompare(b.name, locale)), [locale]);
   const totalPlaces = savedPlaces.length;
   const totalEvents = savedEvents.length;
 
@@ -1850,6 +1820,71 @@ function FavoritesPageContent() {
 
   const showCalendarSection = isProfileCalendarTab;
 
+  useEffect(() => {
+    if (!user?.id || calendarPushKey) return;
+    let active = true;
+    const url = String(process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
+    if (!url) return;
+    void fetch(`${url}/functions/v1/send-calendar-reminders`, { cache: "force-cache" }).then(async (response) => {
+      if (!response.ok) return;
+      const { publicKey } = await response.json();
+      if (active && typeof publicKey === "string" && /^[-_A-Za-z0-9]{80,160}$/.test(publicKey)) setCalendarPushKey(publicKey);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [user?.id, calendarPushKey]);
+
+  useEffect(() => {
+    if (!calendarRoute.date) return;
+    queueMicrotask(() => {
+      setCalendarMonthKey(calendarRoute.date.slice(0, 7));
+      setSelectedCalendarDateKey(calendarRoute.date);
+      setCalendarItemForm((current) => ({ ...current, date: calendarRoute.date }));
+    });
+  }, [calendarRoute.date]);
+
+  useEffect(() => {
+    const owner = user?.id;
+    if (!owner || !showCalendarSection) return;
+    let active = true;
+    queueMicrotask(() => { if (active) setCalendarCloudLoading(true); });
+    void (async () => {
+      const result = await loadCalendarWorkspace(owner, { client: supabase });
+      if (!active || calendarOwnerRef.current !== owner) return;
+      if (result.error) { setSyncWarning(atlasCopy.syncError); setCalendarCloudLoading(false); return; }
+      const cached = readLocalJson(`${FAVORITES_PERSONAL_CALENDAR_STORAGE_KEY}:${owner}`, []);
+      const missing = (Array.isArray(cached) ? cached : []).map(normalizePersonalCalendarItem).filter((entry) => entry && !result.personalEntries.some((saved) => saved.id === entry.id));
+      // Migrate only this account's existing local entries, with bounded writes.
+      const migrated = [];
+      for (let offset = 0; offset < missing.length; offset += 4) {
+        if (!active || calendarOwnerRef.current !== owner) return;
+        const batch = await Promise.all(missing.slice(offset, offset + 4).map((entry) => savePersonalEntry(owner, entry, { client: supabase })));
+        batch.forEach((saved, index) => {
+          migrated.push(saved.entry || missing[offset + index]);
+          if (saved.error) setSyncWarning(atlasCopy.syncError);
+        });
+      }
+      if (!active || calendarOwnerRef.current !== owner) return;
+      setPersonalCalendarItems([...result.personalEntries, ...migrated]);
+      setCalendarGoingByEventId((current) => ({ ...current, ...result.goingByEventId }));
+      setDigestEnabled(result.digestEnabled);
+      setDigestTimezone(result.digestEnabled ? result.timeZone : Intl.DateTimeFormat().resolvedOptions().timeZone);
+      setCalendarCloudLoading(false);
+    })().catch(() => { if (active) { setSyncWarning(atlasCopy.syncError); setCalendarCloudLoading(false); } });
+    return () => { active = false; };
+  }, [user?.id, showCalendarSection, setPersonalCalendarItems, setCalendarGoingByEventId, setSyncWarning, atlasCopy]);
+
+  useEffect(() => {
+    const owner = user?.id;
+    const changed = (event) => {
+      const detail = event.detail;
+      if (!owner || detail?.userId !== owner) return;
+      setFavorites((current) => detail.saved ? [...new Set([...current, detail.favoriteId])] : current.filter((id) => id !== detail.favoriteId));
+      if (detail.saved && detail.event) setEvents((current) => current.some((item) => String(item.id) === String(detail.eventId)) ? current : [...current, detail.event]);
+    };
+    window.addEventListener(CALENDAR_FAVORITES_CHANGED, changed);
+    return () => window.removeEventListener(CALENDAR_FAVORITES_CHANGED, changed);
+  }, [user?.id, setFavorites, setEvents]);
+
   const selectAtlasTab = useCallback((tab) => {
     if (!["saved", "calendar", "about"].includes(tab)) return;
     setActiveProfileTab(tab);
@@ -1882,9 +1917,6 @@ function FavoritesPageContent() {
     }, 40);
   }, [router]);
 
-  useEffect(() => {
-    writeLocalJson(FAVORITES_CALENDAR_VIEW_STORAGE_KEY, calendarView);
-  }, [calendarView]);
 
   useEffect(() => {
     const owner = user?.id;
@@ -1935,6 +1967,7 @@ function FavoritesPageContent() {
     setAdded(nextState.added);
     writeLocalJson(FAVORITES_STORAGE_KEY, nextState.favorites);
     writeLocalJson(ADDED_STORAGE_KEY, nextState.added);
+    window.dispatchEvent(new CustomEvent(CALENDAR_FAVORITES_CHANGED, { detail: { userId: owner, favoriteId: String(favoriteId), saved: false } }));
     showActionFeedback(showToast, "favoriteRemoved", { label });
     return true;
   };
@@ -1957,18 +1990,19 @@ function FavoritesPageContent() {
     finally { calendarReminderBusyRef.current = false; if (calendarOwnerRef.current === owner) setCalendarReminderBusy(false); }
   }, [calendarEvents, calendarGoingByEventId, setCalendarReminderByEventId, showToast, user?.id, atlasCopy]);
 
-  const toggleCalendarGoing = useCallback((eventId) => {
-    const safeId = String(eventId || "").trim();
-    if (!safeId) return;
-    setCalendarGoingByEventId((current) => {
-      const next = { ...(current || {}) };
-      if (next[safeId]) delete next[safeId];
-      else next[safeId] = true;
-      return next;
-    });
-    const wasGoing = Boolean(calendarGoingByEventId?.[safeId]);
-    showToast(wasGoing ? "Moved back to Saved." : "You’re going — lovely.", { tone: wasGoing ? "info" : "ok", duration: 1700 });
-  }, [calendarGoingByEventId, setCalendarGoingByEventId, showToast]);
+  const toggleCalendarGoing = useCallback(async (eventId) => {
+    const owner = user?.id;
+    const event = calendarEvents.find((entry) => String(entry.id) === String(eventId));
+    if (!owner || !event || calendarMutation.current) return false;
+    calendarMutation.current = true; setCalendarDataBusy(true);
+    try {
+      const result = await setGoing(owner, event, !calendarGoingByEventId[String(eventId)], { client: supabase });
+      if (calendarOwnerRef.current !== owner) return false;
+      if (result.error) { showToast(atlasCopy.syncError, { tone: "warn" }); return false; }
+      setCalendarGoingByEventId((current) => ({ ...current, [String(eventId)]: result.going }));
+      return true;
+    } finally { calendarMutation.current = false; if (calendarOwnerRef.current === owner) setCalendarDataBusy(false); }
+  }, [calendarEvents, calendarGoingByEventId, setCalendarGoingByEventId, user?.id, atlasCopy, showToast]);
 
   const openCalendarEntryOnMap = useCallback((entry) => {
     if (!entry?.city) return;
@@ -2007,7 +2041,7 @@ function FavoritesPageContent() {
   const enableCalendarPush = useCallback(async () => {
     const owner = user?.id;
     if (!owner) return;
-    const vapidPublicKey = String(process.env.NEXT_PUBLIC_WEB_PUSH_VAPID_PUBLIC_KEY || "").trim();
+    const vapidPublicKey = calendarPushKey;
     if (!vapidPublicKey) { showToast(atlasCopy.notificationsUnavailable, { tone: "info", duration: 3000 }); return; }
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) { showToast(atlasCopy.notificationsUnsupported, { tone: "info", duration: 3000 }); return; }
     setCalendarPushState("loading");
@@ -2026,7 +2060,7 @@ function FavoritesPageContent() {
       setCalendarPushState("enabled");
       showToast(atlasCopy.notificationsOn, { tone: "ok" });
     } catch { if (calendarOwnerRef.current === owner) { setCalendarPushState("error"); showToast(atlasCopy.notificationsUnavailable, { tone: "warn", duration: 3000 }); } }
-  }, [showToast, user?.id, atlasCopy]);
+  }, [showToast, user?.id, atlasCopy, calendarPushKey]);
 
   const disableCalendarPush = useCallback(async () => {
     const owner = user?.id;
@@ -2045,22 +2079,34 @@ function FavoritesPageContent() {
     } catch { if (calendarOwnerRef.current === owner) { setCalendarPushState("error"); showToast(atlasCopy.reminderError, { tone: "warn" }); } }
   }, [user?.id, atlasCopy, showToast]);
 
-  const importOlderCalendar = useCallback(() => {
-    if (!window.confirm(atlasCopy.importCalendarConfirm)) return;
+  const importOlderCalendar = useCallback(async () => {
+    const owner = user?.id;
+    if (!owner || calendarMutation.current || !window.confirm(atlasCopy.importCalendarConfirm)) return;
     const raw = readLocalJson(FAVORITES_PERSONAL_CALENDAR_STORAGE_KEY, []);
     const older = (Array.isArray(raw) ? raw : []).map(normalizePersonalCalendarItem).filter(Boolean);
-    if (!older.length) { showToast(atlasCopy.importCalendarEmpty, { tone: "info" }); return; }
-    setPersonalCalendarItems((current) => [...current, ...older.filter((entry) => !current.some((item) => item.id === entry.id))].slice(0, 160));
-    showToast(atlasCopy.importCalendarDone);
-  }, [atlasCopy, setPersonalCalendarItems, showToast]);
+    if (!older.length) { showToast(atlasCopy.importCalendarEmpty, { tone: 'info' }); return; }
+    calendarMutation.current = true; setCalendarDataBusy(true);
+    let failed = false;
+    try {
+      for (const entry of older.filter((item) => !personalCalendarItems.some((saved) => saved.id === item.id))) {
+        const result = await savePersonalEntry(owner, entry, { client: supabase });
+        if (calendarOwnerRef.current !== owner) return;
+        if (result.error) { failed = true; break; }
+        setPersonalCalendarItems((current) => [...current.filter((item) => item.id !== result.entry.id), result.entry]);
+      }
+      showToast(failed ? atlasCopy.syncError : atlasCopy.importCalendarDone, { tone: failed ? 'warn' : 'ok' });
+    } finally { calendarMutation.current = false; if (calendarOwnerRef.current === owner) setCalendarDataBusy(false); }
+  }, [atlasCopy, user?.id, personalCalendarItems, setPersonalCalendarItems, showToast]);
 
   const moveCalendarMonth = useCallback((offset) => {
-    setCalendarMonthKey((current) => {
-      const [year, month] = String(current || getCalendarMonthKey()).split("-").map(Number);
-      const next = new Date(year || new Date().getFullYear(), (month || 1) - 1 + offset, 1);
-      return getCalendarMonthKey(next);
-    });
-  }, []);
+    const [year, month] = calendarMonthKey.split('-').map(Number);
+    const next = new Date(year, month - 1 + offset, 1);
+    const last = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
+    next.setDate(Math.min(Number(selectedCalendarDateKey.slice(-2)) || 1, last));
+    const date = formatCalendarDateKey(next);
+    setCalendarMonthKey(date.slice(0,7)); setSelectedCalendarDateKey(date);
+    setCalendarItemForm((current) => ({ ...current, date }));
+  }, [calendarMonthKey, selectedCalendarDateKey]);
 
   const selectCalendarDate = useCallback((dateKey) => {
     const safeDateKey = getCalendarDateKey(dateKey);
@@ -2072,57 +2118,81 @@ function FavoritesPageContent() {
     }));
   }, []);
 
-  const savePersonalCalendarItem = useCallback((event) => {
-    event.preventDefault();
-    const normalized = normalizePersonalCalendarItem({
-      ...calendarItemForm,
-      id: `personal-${Date.now()}`,
-      createdAt: new Date().toISOString(),
-    });
-    if (!normalized) {
-      showToast("Add a title and date first.", { tone: "warn", duration: 1800 });
-      return;
-    }
-    setPersonalCalendarItems((current) => [normalized, ...(current || [])].slice(0, 160));
-    setSelectedCalendarDateKey(normalized.date);
-    setCalendarMonthKey(getCalendarMonthKey(new Date(`${normalized.date}T12:00:00`)));
-    setCalendarItemForm({
-      title: "",
-      type: "plan",
-      date: normalized.date,
-      time: "",
-      city: normalized.city,
-      notes: "",
-      reminderMode: "off",
-    });
-    showToast("Calendar item saved.", { tone: "ok", duration: 1600 });
-  }, [calendarItemForm, setPersonalCalendarItems, showToast]);
+  const savePersonalCalendarItem = useCallback(async (event) => {
+    event?.preventDefault();
+    const owner = user?.id;
+    if (!owner || calendarMutation.current) return false;
+    calendarMutation.current = true; setCalendarDataBusy(true);
+    try {
+      const result = await savePersonalEntry(owner, { ...calendarItemForm, id: 'personal-' + crypto.randomUUID(), reminderMode: 'off' }, { client: supabase });
+      if (calendarOwnerRef.current !== owner) return false;
+      if (result.error) { showToast(atlasCopy.syncError, { tone: 'warn' }); return false; }
+      const entry = result.entry;
+      setPersonalCalendarItems((current) => [entry, ...current]);
+      setSelectedCalendarDateKey(entry.date);
+      setCalendarMonthKey(entry.date.slice(0,7));
+      setCalendarItemForm({ title: '', type: 'plan', date: entry.date, time: '', city: entry.city, notes: '', reminderMode: 'off' });
+      showToast(atlasCopy.saved);
+      return true;
+    } finally { calendarMutation.current = false; if (calendarOwnerRef.current === owner) setCalendarDataBusy(false); }
+  }, [calendarItemForm, setPersonalCalendarItems, user?.id, atlasCopy, showToast]);
 
-  const removePersonalCalendarItem = useCallback((itemId) => {
-    const safeId = String(itemId || "").trim();
-    if (!safeId) return;
-    setPersonalCalendarItems((current) =>
-      (current || []).filter((item) => String(item.id || "") !== safeId)
-    );
-    showToast("Calendar item removed.", { tone: "info", duration: 1400 });
-  }, [setPersonalCalendarItems, showToast]);
+  const removePersonalCalendarItem = useCallback(async (id) => {
+    const owner = user?.id;
+    if (!owner || calendarMutation.current) return false;
+    calendarMutation.current = true; setCalendarDataBusy(true);
+    try {
+      const result = await removePersonalEntry(owner, id, { client: supabase });
+      if (calendarOwnerRef.current !== owner) return false;
+      if (result.error) { showToast(atlasCopy.syncError, { tone: 'warn' }); return false; }
+      setPersonalCalendarItems((current) => current.filter((entry) => entry.id !== id));
+      return true;
+    } finally { calendarMutation.current = false; if (calendarOwnerRef.current === owner) setCalendarDataBusy(false); }
+  }, [user?.id, atlasCopy, setPersonalCalendarItems, showToast]);
 
-  const setPersonalCalendarReminderMode = useCallback((itemId, mode) => {
-    const safeId = String(itemId || "").trim();
-    const safeMode = ["day_before", "day_of", "hour_before"].includes(String(mode || ""))
-      ? String(mode)
-      : "off";
-    if (!safeId) return;
-    setPersonalCalendarItems((current) =>
-      (current || []).map((item) =>
-        String(item.id || "") === safeId ? { ...item, reminderMode: safeMode } : item
-      )
-    );
-    showToast(safeMode === "off" ? "Reminder removed." : "Reminder saved.", {
-      tone: safeMode === "off" ? "info" : "ok",
-      duration: 1400,
-    });
-  }, [setPersonalCalendarItems, showToast]);
+  const addAtlasEventToCalendar = useCallback(async (event) => {
+    const owner = user?.id;
+    if (!owner || calendarMutation.current) return false;
+    calendarMutation.current = true; setCalendarDataBusy(true);
+    try {
+      const result = await saveCalendarEvent(event, owner, { client: supabase });
+      if (calendarOwnerRef.current !== owner) return false;
+      if (!result.ok) { showToast(atlasCopy.syncError, { tone: 'warn' }); return false; }
+      setFavorites((current) => [...new Set([...current, result.favoriteId])]);
+      setEvents((current) => current.some((entry) => String(entry.id) === String(event.id)) ? current : [...current, event]);
+      publishCalendarEventSave(event, owner);
+      return true;
+    } finally { calendarMutation.current = false; if (calendarOwnerRef.current === owner) setCalendarDataBusy(false); }
+  }, [user?.id, setFavorites, setEvents, atlasCopy, showToast]);
+
+  const toggleCalendarDigest = useCallback(async () => {
+    const owner = user?.id;
+    if (!owner || digestBusy) return false;
+    setDigestBusy(true);
+    try {
+      if (!digestEnabled) {
+        const seeds = calendarEvents.filter((event) => !/^\d+$/.test(String(event.id)));
+        for (let offset = 0; offset < seeds.length; offset += 4) {
+          const snapshots = await Promise.all(seeds.slice(offset, offset + 4).map((event) => setGoing(owner, event, Boolean(calendarGoingByEventId[String(event.id)]), { client: supabase })));
+          if (calendarOwnerRef.current !== owner) return false;
+          if (snapshots.some((result) => result.error)) { showToast(atlasCopy.syncError, { tone: "warn" }); return false; }
+        }
+      }
+      const result = await setDigestPreference(owner, { enabled: !digestEnabled, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }, { client: supabase });
+      if (calendarOwnerRef.current !== owner) return false;
+      if (result.error) { showToast(atlasCopy.syncError, { tone: 'warn' }); return false; }
+      setDigestEnabled(result.enabled); setDigestTimezone(result.timeZone);
+      return true;
+    } finally { if (calendarOwnerRef.current === owner) setDigestBusy(false); }
+  }, [user?.id, digestBusy, digestEnabled, calendarEvents, calendarGoingByEventId, showToast, atlasCopy]);
+
+  const shareCalendarEvent = useCallback(async (entry) => {
+    const url = 'https://www.queeratlas.app' + toLocalePath(citySelectionPath(entry.city, { eventId: entry.sourceId }), locale);
+    try {
+      if (navigator.share) await navigator.share({ title: entry.title, text: entry.title, url });
+      else { await navigator.clipboard.writeText(url); showToast(t('favorites.eventLinkCopied', 'Event link copied. Share it with a friend.')); }
+    } catch (error) { if (error?.name !== 'AbortError') showToast(t('favorites.shareUnavailable', 'Open the event to copy its link.'), { tone: 'info' }); }
+  }, [locale, showToast, t]);
 
   const toggleFollowMember = async (targetUserId) => {
     const normalizedTarget = String(targetUserId || "");
@@ -2218,19 +2288,19 @@ function FavoritesPageContent() {
   return (
     <main className="qa-page min-h-screen bg-[#07080c] px-4 py-6 pb-8 text-white sm:px-6 sm:py-8 sm:pb-12">
       <ActionToast toast={toast} />
-      <div className="qa-shell relative">
-        <section className="qa-panel qa-premium-card relative mb-4 overflow-hidden rounded-[24px] border border-white/10 bg-[#0d1528] p-5 shadow-[0_20px_54px_rgba(0,0,0,0.28)] sm:mb-5 sm:rounded-[28px] sm:p-7">
+      <div className={`qa-shell relative ${isProfileCalendarTab ? "!max-w-[1480px]" : ""}`}>
+        <section className={`qa-panel qa-premium-card relative mb-4 overflow-hidden rounded-[24px] border border-white/10 bg-[#0d1528] shadow-[0_20px_54px_rgba(0,0,0,0.28)] ${isProfileCalendarTab ? "px-5 py-3 sm:px-7 sm:py-4" : "p-5 sm:mb-5 sm:rounded-[28px] sm:p-7"}`}>
           <div className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-[#88d9d4]/[0.09] blur-3xl" />
           <div className="pointer-events-none absolute inset-x-8 bottom-0 h-px bg-gradient-to-r from-transparent via-[#f5a9c6]/45 to-transparent" />
           <div className="relative z-10 max-w-4xl">
-            <p className="max-w-[calc(100%-0.25rem)] text-base font-medium tracking-[-0.01em] text-white/68 sm:text-xl">
+            <p className={`${isProfileCalendarTab ? "hidden" : ""} max-w-[calc(100%-0.25rem)] text-base font-medium tracking-[-0.01em] text-white/68 sm:text-xl`}>
               {isReadOnlyPublicProfileView ? `${effectiveDisplayName}'s profile` : `${greeting}, ${displayName}`}
             </p>
-            <h1 className="qa-display qa-h1 mt-3 inline-flex items-center gap-3 text-3xl font-bold tracking-[-0.05em] text-[#fff8fc] sm:gap-4 sm:text-5xl">
-              <BrandMark iconOnly className="h-9 w-9 sm:h-12 sm:w-12" />
+            <h1 className={`qa-display inline-flex items-center gap-3 font-bold tracking-[-0.05em] text-[#fff8fc] ${isProfileCalendarTab ? "text-xl sm:text-2xl" : "qa-h1 mt-3 text-3xl sm:gap-4 sm:text-5xl"}`}>
+              <BrandMark iconOnly className={isProfileCalendarTab ? "h-7 w-7" : "h-9 w-9 sm:h-12 sm:w-12"} />
               {isReadOnlyPublicProfileView ? t("favorites.memberProfile", "Member Profile") : "My Atlas"}
             </h1>
-            <p className="qa-lead mt-3 max-w-2xl text-sm text-white/60 sm:mt-4 sm:text-base">
+            <p className={`${isProfileCalendarTab ? "hidden" : ""} qa-lead mt-3 max-w-2xl text-sm text-white/60 sm:mt-4 sm:text-base`}>
               {isReadOnlyPublicProfileView
                 ? t("favorites.publicSignal", "Public queer signal across identity, vibe, and contributor presence.")
                 : t("favorites.profileIntro", "Your profile, saved places and events, and personal calendar.")}
@@ -3004,499 +3074,33 @@ function FavoritesPageContent() {
             reminderBusy={calendarReminderBusy}
             onReminder={setCalendarReminderMode}
             pushState={calendarPushState}
-            pushAvailable={Boolean(process.env.NEXT_PUBLIC_WEB_PUSH_VAPID_PUBLIC_KEY)}
+            pushAvailable={Boolean(calendarPushKey)}
             onEnablePush={enableCalendarPush}
             onDisablePush={disableCalendarPush}
           />
         ) : null}
 
         {showCalendarSection ? (
-        <section className="qa-atlas-section mb-6">
-          <details className="mb-5 text-xs text-white/60"><summary className="cursor-pointer py-3">{atlasCopy.legacyCalendar}</summary><button type="button" onClick={importOlderCalendar} className="min-h-11 rounded-xl border border-white/15 px-4 text-cyan-100">{atlasCopy.importCalendar}</button></details>
-          <div className="mb-5 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="text-xs uppercase tracking-[0.22em] text-rose-100/78">{t("favorites.calendarEyebrow", "My Calendar")}</p>
-              <h2 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl">
-                {t("favorites.calendarTitle", "Your plans, beautifully in sync.")}
-              </h2>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-white/62">
-                {t("favorites.calendarSavedIntro", "Saved events and personal moments, together in your calendar.")}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 self-start">
-              {goingEventCount > 0 ? (
-                <span className="inline-flex min-h-10 items-center rounded-full border border-[#f5a9c6]/25 bg-[#f5a9c6]/10 px-3 text-[11px] font-semibold text-[#ffd8e7]">
-                  {t("favorites.goingPlans", "{count} going").replace("{count}", String(goingEventCount))}
-                </span>
-              ) : null}
-              <div className="flex items-center rounded-full border border-white/10 bg-[#17121d]/90 p-1 shadow-[0_14px_38px_rgba(0,0,0,0.26)]">
-               {[{ id: "agenda", label: t("favorites.agenda", "Agenda") }, { id: "month", label: t("favorites.month", "Month") }].map((view) => (
-                <button
-                  key={`calendar-view-${view.id}`}
-                  type="button"
-                  onClick={() => setCalendarView(view.id)}
-                  aria-pressed={calendarView === view.id}
-                  className={`min-h-10 rounded-full px-4 text-xs font-semibold transition ${
-                    calendarView === view.id
-                      ? "bg-[#f5a9c6] text-[#24131d] shadow-[0_8px_24px_rgba(245,169,198,0.20)]"
-                      : "text-white/58 hover:bg-white/[0.055] hover:text-white"
-                  }`}
-                >
-                  {view.label}
-                </button>
-              ))}
-              </div>
-            </div>
-          </div>
-
-          {calendarView === "agenda" ? (
-            <div className="overflow-hidden rounded-[30px] border border-white/10 bg-[radial-gradient(circle_at_12%_0%,rgba(245,169,198,0.10),transparent_30%),linear-gradient(180deg,#19131f_0%,#120e17_100%)] shadow-[0_28px_82px_rgba(0,0,0,0.32)]">
-              <div className="border-b border-white/8 px-4 pb-4 pt-5 sm:px-6 sm:pt-6">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#f5a9c6]/70">{t("favorites.comingUp", "Coming up")}</p>
-                    <h3 className="mt-1 text-2xl font-semibold tracking-[-0.035em] text-[#fff7fb]">{t("favorites.yourAgenda", "Your agenda")}</h3>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-end gap-2">
-                    <button type="button" onClick={calendarPushState === "enabled" ? disableCalendarPush : enableCalendarPush} disabled={calendarPushState === "loading"} className="min-h-10 rounded-full border border-white/10 bg-white/[0.035] px-3 text-xs font-semibold text-white/62 disabled:opacity-60">
-                      {calendarPushState === "enabled" ? atlasCopy.disableNotifications : calendarPushState === "loading" ? atlasCopy.loading : atlasCopy.enableNotifications}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => router.push("/events")}
-                      className="min-h-10 rounded-full border border-[#f5a9c6]/22 bg-[#f5a9c6]/10 px-4 text-xs font-semibold text-[#ffd8e7] transition hover:border-[#f5a9c6]/38 hover:bg-[#f5a9c6]/14"
-                    >
-                        {t("favorites.browseEvents", "Browse events")}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="mt-5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  {calendarDateStrip.map((day, index) => {
-                    const isSelected = selectedCalendarDateKey === day.dateKey;
-                    const itemCount = (calendarEntriesByDate.get(day.dateKey) || []).length;
-                    return (
-                      <button
-                        key={`agenda-strip-${day.dateKey}`}
-                        type="button"
-                        onClick={() => {
-                          selectCalendarDate(day.dateKey);
-                          document.getElementById(`agenda-date-${day.dateKey}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-                        }}
-                        aria-label={`${day.weekday} ${day.day}${itemCount ? `, ${itemCount} plans` : ", no plans"}`}
-                        className={`relative flex min-h-[4.4rem] min-w-[3.6rem] flex-col items-center justify-center rounded-[18px] border px-3 transition ${
-                          isSelected
-                            ? "border-[#f5a9c6]/48 bg-[#f5a9c6]/15 text-[#fff7fb]"
-                            : index === 0
-                              ? "border-[#f5a9c6]/24 bg-[#241825] text-[#fff7fb]"
-                              : "border-white/8 bg-white/[0.025] text-white/58 hover:border-white/16 hover:bg-white/[0.045]"
-                        }`}
-                      >
-                        <span className="text-[9px] uppercase tracking-[0.13em]">{day.weekday}</span>
-                        <span className="mt-1 text-lg font-semibold">{day.day}</span>
-                        {itemCount > 0 ? <span className="absolute bottom-1.5 h-1 w-1 rounded-full bg-[#ff78ad]" /> : null}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="px-4 py-5 sm:px-6 sm:py-7">
-                {calendarAgendaGroups.length > 0 ? (
-                  <div className="mx-auto max-w-3xl space-y-8">
-                    {calendarAgendaGroups.map((group) => {
-                      const dayOffset = Math.round((new Date(`${group.dateKey}T12:00:00`).getTime() - new Date(`${todayDateKey}T12:00:00`).getTime()) / 86400000);
-                      const dateLabel = dayOffset === 0
-                          ? t("favorites.today", "Today")
-                        : dayOffset === 1
-                          ? t("favorites.tomorrow", "Tomorrow")
-                          : new Date(`${group.dateKey}T12:00:00`).toLocaleDateString(locale === "fr" ? "fr-FR" : locale === "de" ? "de-DE" : locale === "es" ? "es-ES" : "en-US", { weekday: "long", month: "short", day: "numeric" });
-                      return (
-                        <section key={`agenda-group-${group.dateKey}`} id={`agenda-date-${group.dateKey}`} className="scroll-mt-36">
-                          <div className="mb-3 flex items-baseline justify-between gap-3 border-b border-white/8 pb-2">
-                            <h4 className="text-sm font-semibold text-[#fff7fb]">{dateLabel}</h4>
-                            <span className="text-[10px] uppercase tracking-[0.14em] text-white/34">{group.entries.length} {group.entries.length === 1 ? t("favorites.plan", "plan") : t("favorites.plans", "plans")}</span>
-                          </div>
-                          <div className="space-y-2">
-                            {group.entries.map((entry) => {
-                              const isEvent = entry.kind === "event";
-                              const railClass = isEvent ? (entry.status === "going" ? "bg-[#f5a9c6]" : "bg-[#d7c0ff]") : "bg-[#d8b678]";
-                              const sourceLabel = isEvent ? (entry.status === "going" ? t("favorites.going", "Going") : t("favorites.savedEvent", "Saved event")) : entry.type || t("favorites.personal", "Personal");
-                              return (
-                                <article key={`agenda-${entry.id}`} className="group relative overflow-hidden rounded-[18px] border border-white/8 bg-white/[0.028] transition hover:border-white/14 hover:bg-white/[0.045]">
-                                  <span className={`absolute inset-y-0 left-0 w-[3px] ${railClass}`} />
-                                  <div className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
-                                    <div className="w-12 flex-none text-center">
-                                      <span className="block text-sm font-semibold text-[#fff7fb]">{entry.time || t("favorites.allDay", "All day")}</span>
-                                    </div>
-                                    <div className="min-w-0 flex-1 border-l border-white/8 pl-3 sm:pl-4">
-                                      <p className="text-[9px] uppercase tracking-[0.15em] text-white/38">{sourceLabel}</p>
-                                      <h5 className="mt-1 truncate text-sm font-semibold text-[#fff7fb] sm:text-base">{entry.title}</h5>
-                                       <p className="mt-1 truncate text-xs text-[#bcaeb9]">{entry.city ? formatCityLabel(entry.city) : t("favorites.locationNotSet", "Location not set")}</p>
-                                    </div>
-                                    {isEvent ? (
-                                      <button
-                                        type="button"
-                                        onClick={() => toggleCalendarGoing(entry.sourceId)}
-                                        className={`min-h-10 flex-none rounded-full px-3 text-[10px] font-semibold uppercase tracking-[0.1em] transition ${entry.status === "going" ? "border border-[#f5a9c6]/26 bg-[#f5a9c6]/12 text-[#ffd8e7]" : "bg-[#f5a9c6] text-[#24131d] hover:bg-[#ffc0d7]"}`}
-                                      >
-                                        {entry.status === "going" ? t("favorites.going", "Going") : t("favorites.markGoing", "Mark as going")}
-                                      </button>
-                                    ) : null}
-                                  </div>
-                                </article>
-                              );
-                            })}
-                          </div>
-                        </section>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="mx-auto flex min-h-72 max-w-md flex-col items-center justify-center px-5 text-center">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#f5a9c6]/18 bg-[#f5a9c6]/8 text-2xl" aria-hidden="true">✦</div>
-                     <h3 className="mt-5 text-xl font-semibold tracking-[-0.025em] text-[#fff7fb]">{t("favorites.nextPlanTitle", "Your next plan starts here")}</h3>
-                     <p className="mt-2 text-sm leading-6 text-[#bcaeb9]">{t("favorites.nextPlanDescription", "Save an event and it will appear here automatically.")}</p>
-                     <button type="button" onClick={() => router.push("/events")} className="mt-5 min-h-11 rounded-full bg-[#f5a9c6] px-5 text-sm font-semibold text-[#24131d]">{t("favorites.exploreEvents", "Explore events")}</button>
-                  </div>
-                )}
-              </div>
-            </div>
-          ) : calendarView === "month" ? (
+          <section className="mb-6">
+            {calendarCloudLoading ? <p className="mb-3 text-xs text-white/60" role="status">{atlasCopy.loading}</p> : null}
             <CalendarMonthExperience
-              monthKey={calendarMonthKey}
-              monthCells={calendarMonthCells}
-              entriesByDate={calendarEntriesByDate}
-              selectedDateKey={selectedCalendarDateKey}
-              todayDateKey={todayDateKey}
-              selectedEntries={selectedCalendarEntries}
-              itemForm={calendarItemForm}
-              setItemForm={setCalendarItemForm}
-              onMoveMonth={moveCalendarMonth}
-              onToday={() => {
-                const today = formatCalendarDateKey(new Date());
-                setCalendarMonthKey(getCalendarMonthKey(new Date()));
-                selectCalendarDate(today);
-              }}
-              onSelectDate={selectCalendarDate}
-              onSaveItem={savePersonalCalendarItem}
-              onRemovePersonal={removePersonalCalendarItem}
-              onSetEventReminder={setCalendarReminderMode}
-              onSetPersonalReminder={setPersonalCalendarReminderMode}
-              onToggleGoing={toggleCalendarGoing}
-              onShowOnMap={openCalendarEntryOnMap}
-              onDirections={openCalendarDirections}
-
-              onEnablePush={calendarPushState === "enabled" ? disableCalendarPush : enableCalendarPush}
-              pushState={calendarPushState}
-              reminderBusy={calendarReminderBusy}
-              onOpenEvent={(entry) => router.push(citySelectionPath(entry.city, { eventId: entry.sourceId }))}
-
+              monthKey={calendarMonthKey} monthCells={calendarMonthCells} entriesByDate={calendarEntriesByDate}
+              selectedDateKey={selectedCalendarDateKey} todayDateKey={todayDateKey} selectedEntries={selectedCalendarEntries}
+              itemForm={calendarItemForm} setItemForm={setCalendarItemForm} onMoveMonth={moveCalendarMonth}
+              onToday={() => { const day = formatCalendarDateKey(new Date()); setCalendarMonthKey(day.slice(0,7)); selectCalendarDate(day); }}
+              onSelectDate={selectCalendarDate} onSaveItem={savePersonalCalendarItem} onRemovePersonal={removePersonalCalendarItem}
+              onSetEventReminder={setCalendarReminderMode} onToggleGoing={toggleCalendarGoing}
+              onShowOnMap={openCalendarEntryOnMap} onDirections={openCalendarDirections}
+              onEnablePush={calendarPushState === 'enabled' ? disableCalendarPush : enableCalendarPush} pushState={calendarPushState}
+              reminderBusy={calendarReminderBusy} pushAvailable={Boolean(calendarPushKey)}
+              onOpenEvent={(entry) => router.push(toLocalePath(citySelectionPath(entry.city, { eventId: entry.sourceId }), locale))}
+              onAddAtlasEvent={addAtlasEventToCalendar} onRemoveEvent={(id) => removeFavorite('event-' + id)} onShareEvent={shareCalendarEvent}
+              discoveryCities={discoveryCities} initialCity={String(memberProfile?.homeCity || '').toLowerCase().replaceAll('_','-').replaceAll(' ','-')}
+              initialEventId={calendarRoute.eventId} dataBusy={calendarDataBusy || calendarCloudLoading}
+              digestEnabled={digestEnabled} digestBusy={digestBusy} onToggleDigest={toggleCalendarDigest} digestTimezone={digestTimezone ? `09:00 · ${digestTimezone}` : ""}
             />
-          ) : (
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,1.18fr)_minmax(24rem,0.82fr)] xl:items-stretch">
-            <div className="qa-premium-card rounded-[30px] border border-white/12 bg-[radial-gradient(circle_at_top_left,rgba(251,113,133,0.13),transparent_32%),radial-gradient(circle_at_92%_4%,rgba(34,211,238,0.10),transparent_30%),linear-gradient(180deg,rgba(18,16,22,0.96),rgba(9,9,11,0.99))] p-4 shadow-[0_28px_82px_rgba(0,0,0,0.38)] sm:p-5 xl:h-[54rem] xl:overflow-y-auto">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="text-[10px] uppercase tracking-[0.18em] text-white/48">{locale === "pt" ? "Vista mensal" : "Month view"}</p>
-                  <h3 className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-white">
-                    {new Date(`${calendarMonthKey}-01T12:00:00`).toLocaleDateString("en-US", {
-                      month: "long",
-                      year: "numeric",
-                    })}
-                  </h3>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => moveCalendarMonth(-1)}
-                    className="rounded-full border border-white/14 bg-white/7 px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-white/72 transition hover:border-white/26"
-                  >
-                    Prev
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const today = formatCalendarDateKey(new Date());
-                      setCalendarMonthKey(getCalendarMonthKey(new Date()));
-                      selectCalendarDate(today);
-                    }}
-                    className="rounded-full border border-rose-200/24 bg-rose-200/12 px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-rose-100 transition hover:border-rose-200/42"
-                  >
-                    Today
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => moveCalendarMonth(1)}
-                    className="rounded-full border border-white/14 bg-white/7 px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-white/72 transition hover:border-white/26"
-                  >
-                    Next
-                  </button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-7 gap-2 text-center text-[10px] uppercase tracking-[0.14em] text-white/42">
-                {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((dayLabel) => (
-                  <div key={`calendar-weekday-${dayLabel}`} className="py-1">
-                    {dayLabel}
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-2 grid grid-cols-7 gap-2">
-                {calendarMonthCells.map((day) => {
-                  const entries = calendarEntriesByDate.get(day.dateKey) || [];
-                  const isSelected = selectedCalendarDateKey === day.dateKey;
-                  const isToday = todayDateKey === day.dateKey;
-                  const hasEvent = entries.some((entry) => entry.kind === "event");
-                  const hasPersonal = entries.some((entry) => entry.kind === "personal");
-                  return (
-                    <button
-                      key={`calendar-day-${day.dateKey}`}
-                      type="button"
-                      onClick={() => selectCalendarDate(day.dateKey)}
-                      className={`min-h-[5.8rem] rounded-[20px] border p-2 text-left transition ${
-                        isSelected
-                          ? "border-cyan-100/48 bg-cyan-200/14 shadow-[0_0_0_1px_rgba(34,211,238,0.25),0_18px_42px_rgba(34,211,238,0.10)]"
-                          : isToday
-                            ? "border-rose-200/34 bg-rose-200/12"
-                            : day.isCurrentMonth
-                              ? "border-white/10 bg-white/[0.035] hover:border-white/22 hover:bg-white/[0.055]"
-                              : "border-white/6 bg-white/[0.018] opacity-45 hover:opacity-75"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-1">
-                        <span className={`text-sm font-semibold ${isSelected ? "text-cyan-50" : "text-white/82"}`}>
-                          {day.dayNumber}
-                        </span>
-                        {entries.length > 0 ? (
-                          <span className="rounded-full border border-white/12 bg-black/30 px-1.5 py-0.5 text-[10px] text-white/70">
-                            {entries.length}
-                          </span>
-                        ) : null}
-                      </div>
-                      <div className="mt-3 flex flex-wrap gap-1">
-                        {hasEvent ? <span className="h-2 w-2 rounded-full bg-rose-300" /> : null}
-
-                        {hasPersonal ? <span className="h-2 w-2 rounded-full bg-amber-300" /> : null}
-                      </div>
-                      {entries[0]?.title ? (
-                        <p className="mt-2 line-clamp-2 text-[10px] leading-4 text-white/54">
-                          {entries[0].title}
-                        </p>
-                      ) : null}
-                    </button>
-                  );
-                })}
-              </div>
-
-            </div>
-
-            <aside className="qa-premium-card rounded-[30px] border border-white/12 bg-[radial-gradient(circle_at_top_right,rgba(251,113,133,0.12),transparent_34%),linear-gradient(180deg,rgba(22,15,20,0.96),rgba(9,9,11,0.99))] p-5 shadow-[0_28px_82px_rgba(0,0,0,0.38)] xl:h-[54rem] xl:overflow-y-auto">
-              <div className="mb-4">
-                <p className="text-[10px] uppercase tracking-[0.18em] text-rose-100/70">{locale === "pt" ? "Dia selecionado" : "Selected day"}</p>
-                <h3 className="mt-2 text-xl font-semibold tracking-[-0.03em] text-white">
-                  {formatDate(selectedCalendarDateKey)}
-                </h3>
-                <p className="mt-2 text-xs leading-5 text-white/56">
-                  {selectedCalendarEntries.length > 0
-                    ? `${selectedCalendarEntries.length} item${selectedCalendarEntries.length === 1 ? "" : "s"} planned.`
-                    : "Nothing planned yet. Add something cute."}
-                </p>
-              </div>
-
-              <div className="space-y-3">
-                {selectedCalendarEntries.length > 0 ? (
-                  selectedCalendarEntries.map((entry) => {
-                    const isPersonal = entry.kind === "personal";
-                    const isEvent = entry.kind === "event";
-                    const toneClass = isEvent
-                      ? "border-rose-200/18 bg-rose-200/[0.075] text-rose-100"
-                      : "border-amber-200/18 bg-amber-200/[0.075] text-amber-100";
-                    return (
-                      <article
-                        key={`selected-calendar-${entry.id}`}
-                        className="rounded-[22px] border border-white/10 bg-white/[0.04] p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <span className={`rounded-full border px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] ${toneClass}`}>
-                              {isEvent ? "Saved event" : entry.type || "Personal"}
-                            </span>
-                            <h4 className="mt-2 truncate text-sm font-semibold text-white">{entry.title}</h4>
-                            <p className="mt-1 text-xs text-white/54">
-                              {entry.time ? `${entry.time} - ` : ""}
-                              {entry.city ? formatCityLabel(entry.city) : "No city set"}
-                            </p>
-                            {entry.notes ? (
-                              <p className="mt-2 text-xs leading-5 text-white/58">{entry.notes}</p>
-                            ) : null}
-                          </div>
-                          {entry.reminderMode && entry.reminderMode !== "off" ? (
-                            <span className="rounded-full border border-emerald-200/20 bg-emerald-200/10 px-2 py-1 text-[10px] text-emerald-100">
-                              Reminder
-                            </span>
-                          ) : null}
-                        </div>
-
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          {isEvent ? (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => setCalendarReminderMode(entry.sourceId, entry.reminderMode === "day_of" ? "off" : "day_of")}
-                                className={`rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.11em] transition ${
-                                  entry.reminderMode === "day_of"
-                                    ? "border-cyan-200/36 bg-cyan-200/16 text-cyan-100"
-                                    : "border-white/14 bg-white/8 text-white/70 hover:border-white/26"
-                                }`}
-                              >
-                                Day-of
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setCalendarReminderMode(entry.sourceId, entry.reminderMode === "day_before" ? "off" : "day_before")}
-                                className={`rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.11em] transition ${
-                                  entry.reminderMode === "day_before"
-                                    ? "border-amber-200/36 bg-amber-200/16 text-amber-100"
-                                    : "border-white/14 bg-white/8 text-white/70 hover:border-white/26"
-                                }`}
-                              >
-                                1 day before
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => router.push(citySelectionPath(entry.city, { eventId: entry.sourceId }))}
-                                className="rounded-full border border-rose-200/24 bg-rose-200/12 px-3 py-1 text-[10px] uppercase tracking-[0.11em] text-rose-100 transition hover:border-rose-200/42"
-                              >
-                                Open
-                              </button>
-
-                            </>
-                          ) : null}
-                          {isPersonal ? (
-                            <>
-                              {[
-                                { id: "day_of", label: "Day-of" },
-                                { id: "day_before", label: "1 day before" },
-                                { id: "hour_before", label: "1 hour" },
-                              ].map((mode) => (
-                                <button
-                                  key={`personal-reminder-${entry.id}-${mode.id}`}
-                                  type="button"
-                                  onClick={() => setPersonalCalendarReminderMode(entry.sourceId, entry.reminderMode === mode.id ? "off" : mode.id)}
-                                  className={`rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.11em] transition ${
-                                    entry.reminderMode === mode.id
-                                      ? "border-amber-200/36 bg-amber-200/16 text-amber-100"
-                                      : "border-white/14 bg-white/8 text-white/70 hover:border-white/26"
-                                  }`}
-                                >
-                                  {mode.label}
-                                </button>
-                              ))}
-                              <button
-                                type="button"
-                                onClick={() => removePersonalCalendarItem(entry.sourceId)}
-                                className="rounded-full border border-rose-200/20 bg-rose-200/10 px-3 py-1 text-[10px] uppercase tracking-[0.11em] text-rose-100 transition hover:border-rose-200/38"
-                              >
-                                Remove
-                              </button>
-                            </>
-                          ) : null}
-                          {null}
-                        </div>
-                      </article>
-                    );
-                  })
-                ) : (
-                  <div className="rounded-[22px] border border-dashed border-white/12 bg-white/[0.025] px-4 py-6 text-sm leading-6 text-white/48">
-                    No items on this day yet. Add a plan, reminder, meetup, or travel note below.
-                  </div>
-                )}
-              </div>
-
-              <form onSubmit={savePersonalCalendarItem} className="mt-5 rounded-[24px] border border-white/10 bg-white/[0.04] p-4">
-                <p className="text-[10px] uppercase tracking-[0.18em] text-white/46">{locale === "pt" ? "Adicionar ao calendário" : "Add to calendar"}</p>
-                <div className="mt-3 grid gap-2">
-                  <input
-                    value={calendarItemForm.title}
-                    onChange={(event) => setCalendarItemForm((current) => ({ ...current, title: event.target.value }))}
-                    placeholder="Title"
-                    className="rounded-2xl border border-white/12 bg-black/30 px-3.5 py-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-rose-200/40"
-                  />
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    <select
-                      value={calendarItemForm.type}
-                      onChange={(event) => setCalendarItemForm((current) => ({ ...current, type: event.target.value }))}
-                      className="rounded-2xl border border-white/12 bg-[#151018] px-3.5 py-3 text-sm text-white outline-none focus:border-rose-200/40 [&_option]:bg-[#151018]"
-                    >
-                      <option value="plan">Plan</option>
-                      <option value="reminder">Reminder</option>
-                      <option value="meetup">Meetup</option>
-                      <option value="travel">Travel</option>
-                      <option value="personal">Personal</option>
-                    </select>
-                    <input
-                      type="date"
-                      value={calendarItemForm.date}
-                      onChange={(event) => {
-                        const nextDate = event.target.value;
-                        setCalendarItemForm((current) => ({ ...current, date: nextDate }));
-                        selectCalendarDate(nextDate);
-                        setCalendarMonthKey(getCalendarMonthKey(new Date(`${nextDate}T12:00:00`)));
-                      }}
-                      className="rounded-2xl border border-white/12 bg-black/30 px-3.5 py-3 text-sm text-white outline-none focus:border-rose-200/40"
-                    />
-                  </div>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    <input
-                      type="time"
-                      value={calendarItemForm.time}
-                      onChange={(event) => setCalendarItemForm((current) => ({ ...current, time: event.target.value }))}
-                      className="rounded-2xl border border-white/12 bg-black/30 px-3.5 py-3 text-sm text-white outline-none focus:border-rose-200/40"
-                    />
-                    <input
-                      value={calendarItemForm.city}
-                      onChange={(event) => setCalendarItemForm((current) => ({ ...current, city: event.target.value }))}
-                      placeholder="City optional"
-                      className="rounded-2xl border border-white/12 bg-black/30 px-3.5 py-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-rose-200/40"
-                    />
-                  </div>
-                  <select
-                    value={calendarItemForm.reminderMode}
-                    onChange={(event) => setCalendarItemForm((current) => ({ ...current, reminderMode: event.target.value }))}
-                    className="rounded-2xl border border-white/12 bg-[#151018] px-3.5 py-3 text-sm text-white outline-none focus:border-rose-200/40 [&_option]:bg-[#151018]"
-                  >
-                    <option value="off">{locale === "pt" ? "Sem lembrete" : "No reminder"}</option>
-                    <option value="day_of">{locale === "pt" ? "Lembrete no próprio dia" : "Day-of reminder"}</option>
-                    <option value="day_before">1 day before</option>
-                    <option value="hour_before">1 hour before</option>
-                  </select>
-                  <textarea
-                    value={calendarItemForm.notes}
-                    onChange={(event) => setCalendarItemForm((current) => ({ ...current, notes: event.target.value }))}
-                    placeholder="Notes optional"
-                    className="min-h-20 resize-none rounded-2xl border border-white/12 bg-black/30 px-3.5 py-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-rose-200/40"
-                  />
-                  <button
-                    type="submit"
-                    className="rounded-full bg-gradient-to-r from-rose-200 via-fuchsia-200 to-cyan-200 px-4 py-3 text-sm font-semibold text-black shadow-[0_16px_40px_rgba(244,114,182,0.18)] transition hover:brightness-105"
-                  >
-                    Save calendar item
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => router.push("/events")}
-                    className="rounded-full border border-white/14 bg-white/[0.065] px-4 py-2.5 text-xs uppercase tracking-[0.12em] text-white/72 transition hover:border-white/26"
-                  >
-                    Browse events
-                  </button>
-                </div>
-              </form>
-            </aside>
-          </div>
-          )}
-        </section>
+            <details className="mt-4 text-xs text-white/60"><summary className="cursor-pointer py-3">{atlasCopy.legacyCalendar}</summary><button type="button" onClick={importOlderCalendar} className="min-h-11 rounded-xl border border-white/15 px-4 text-cyan-100">{atlasCopy.importCalendar}</button></details>
+          </section>
         ) : null}
 
       </div>

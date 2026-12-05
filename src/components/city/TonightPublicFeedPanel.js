@@ -1,5 +1,7 @@
 "use client";
 
+import AddToCalendarButton from "@/components/events/AddToCalendarButton";
+
 import EventPulseEmptyState from "@/components/city/EventPulseEmptyState";
 import SectionSkeleton from "@/components/city/SectionSkeleton";
 import { normalizeEventRange } from "@/features/city/eventRailFeature";
@@ -47,19 +49,8 @@ export default function TonightPublicFeedPanel({
 
       {featuredEvent ? (
         <div
-          onClick={() => openEvent(featuredEvent)}
-          role="button"
-          tabIndex={0}
-          aria-pressed={String(selectedEvent?.id) === String(featuredEvent.id)}
-          aria-label={`Open event details for ${featuredEvent.name}`}
           onMouseEnter={() => setHoveredEventId(String(featuredEvent.id))}
           onMouseLeave={() => setHoveredEventId(null)}
-          onKeyDown={(keyEvent) => {
-            if (keyEvent.key === "Enter" || keyEvent.key === " ") {
-              keyEvent.preventDefault();
-              openEvent(featuredEvent);
-            }
-          }}
           className={`qa-event-ticket qa-cinematic-hover qa-city-card qa-city-content-card animate-rise-in relative cursor-pointer overflow-hidden rounded-[20px] border p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a47c]/55 ${
             String(hoveredEventId) === String(featuredEvent.id)
               ? "border-violet-200/45 shadow-[0_24px_70px_rgba(139,92,246,0.22)]"
@@ -77,7 +68,7 @@ export default function TonightPublicFeedPanel({
                 Coming up next
               </p>
               <h3 className="text-xl font-semibold leading-tight tracking-[-0.01em] text-white">
-                {featuredEvent.name}
+                <button type="button" onClick={() => openEvent(featuredEvent)} className="text-left transition hover:text-cyan-100 focus-visible:outline-2 focus-visible:outline-cyan-100">{featuredEvent.name}</button>
               </h3>
             </div>
             {normalizeEventRange(featuredEvent).startDate ? (
@@ -89,6 +80,7 @@ export default function TonightPublicFeedPanel({
           <p className="line-clamp-2 text-sm leading-6 text-white/72">
             {polishEventDescription(featuredEvent, cityName)}
           </p>
+              <div className="relative z-10 mt-3"><AddToCalendarButton event={featuredEvent} /></div>
         </div>
       ) : null}
 
@@ -98,19 +90,8 @@ export default function TonightPublicFeedPanel({
             return (
             <div
               key={event.id}
-              onClick={() => openEvent(event)}
-              role="button"
-              tabIndex={0}
-              aria-pressed={String(selectedEvent?.id) === String(event.id)}
-              aria-label={`Open event details for ${event.name}`}
               onMouseEnter={() => setHoveredEventId(String(event.id))}
               onMouseLeave={() => setHoveredEventId(null)}
-              onKeyDown={(keyEvent) => {
-                if (keyEvent.key === "Enter" || keyEvent.key === " ") {
-                  keyEvent.preventDefault();
-                  openEvent(event);
-                }
-              }}
               className={`qa-event-ticket group qa-cinematic-hover animate-rise-in relative cursor-pointer overflow-hidden border p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a47c]/55 sm:p-5 ${
                 String(selectedEvent?.id) === String(event.id)
                   ? "is-selected"
@@ -130,7 +111,7 @@ export default function TonightPublicFeedPanel({
                 <div className="min-w-0 flex-1">
                 <div className="min-w-0">
                   <p className="text-base font-semibold leading-tight tracking-[-0.01em] text-white">
-                    {event.name}
+                    <button type="button" onClick={() => openEvent(event)} className="text-left transition hover:text-cyan-100 focus-visible:outline-2 focus-visible:outline-cyan-100">{event.name}</button>
                   </p>
                 </div>
                 <ChevronRight className="mt-1 h-5 w-5 shrink-0 text-[#e8a47c] transition group-hover:translate-x-0.5" aria-hidden="true" />
@@ -139,6 +120,7 @@ export default function TonightPublicFeedPanel({
               <p className="line-clamp-2 text-sm leading-6 text-white/74">
                 {polishEventDescription(event, cityName)}
               </p>
+              <div className="relative z-10 mt-3"><AddToCalendarButton event={event} /></div>
             </div>
             );
           })}

@@ -1,5 +1,7 @@
 "use client";
 
+import AddToCalendarButton from "@/components/events/AddToCalendarButton";
+
 import { getEntityQuality, getQualityStatus } from "@/lib/quality";
 import EventPulseEmptyState from "@/components/city/EventPulseEmptyState";
 import SectionSkeleton from "@/components/city/SectionSkeleton";
@@ -76,19 +78,8 @@ export default function CityEventsRailSection({
             <div className="mb-4">
               <h3 className="mb-2 text-sm text-[#e8a47c]">{t("city.comingUpNext", "Coming up next")}</h3>
               <div
-                onClick={() => openEvent(featuredEvent)}
-                role="button"
-                tabIndex={0}
-                aria-pressed={String(selectedEvent?.id) === String(featuredEvent.id)}
-                aria-label={t("city.openEventDetails", "Open event details for {event}").replace("{event}", featuredEvent.name)}
                 onMouseEnter={() => setHoveredEventId(String(featuredEvent.id))}
                 onMouseLeave={() => setHoveredEventId(null)}
-                onKeyDown={(keyEvent) => {
-                  if (keyEvent.key === "Enter" || keyEvent.key === " ") {
-                    keyEvent.preventDefault();
-                    openEvent(featuredEvent);
-                  }
-                }}
                 className={`qa-cinematic-hover qa-city-card qa-city-content-card animate-rise-in relative cursor-pointer overflow-hidden rounded-[20px] border p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-200/45 ${
                   String(hoveredEventId) === String(featuredEvent.id)
                     ? "border-violet-200/45 shadow-[0_24px_70px_rgba(139,92,246,0.22)]"
@@ -102,7 +93,7 @@ export default function CityEventsRailSection({
                 <div className="pointer-events-none absolute -right-10 -top-14 h-44 w-44 rounded-full bg-violet-300/18 blur-3xl" />
                 <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <h3 className="text-lg font-semibold leading-tight text-white">
-                    {featuredEvent.name}
+                    <button type="button" onClick={() => openEvent(featuredEvent)} className="text-left transition hover:text-cyan-100 focus-visible:outline-2 focus-visible:outline-cyan-100">{featuredEvent.name}</button>
                   </h3>
                   {normalizeEventRange(featuredEvent).startDate && (
                     <span className="qa-event-date shrink-0 self-start sm:self-auto">
@@ -113,6 +104,7 @@ export default function CityEventsRailSection({
                 <p className="mb-2 line-clamp-2 text-sm leading-6 text-white/72">
                   {polishEventDescription(featuredEvent, cityName)}
                 </p>
+              <div className="relative z-10 mt-3"><AddToCalendarButton event={featuredEvent} /></div>
                 <p className="mb-2 truncate text-xs text-violet-100/76">
                   {featuredEvent.location || t("city.addressNotAvailable", "Address not available yet")}
                 </p>
@@ -163,19 +155,8 @@ export default function CityEventsRailSection({
           return (
             <div
               key={event.id}
-              onClick={() => openEvent(event)}
-              role="button"
-              tabIndex={0}
-              aria-pressed={String(selectedEvent?.id) === String(event.id)}
-              aria-label={t("city.openEventDetails", "Open event details for {event}").replace("{event}", event.name)}
               onMouseEnter={() => setHoveredEventId(String(event.id))}
               onMouseLeave={() => setHoveredEventId(null)}
-              onKeyDown={(keyEvent) => {
-                if (keyEvent.key === "Enter" || keyEvent.key === " ") {
-                  keyEvent.preventDefault();
-                  openEvent(event);
-                }
-              }}
               className={`qa-cinematic-hover qa-city-card qa-city-content-card animate-rise-in mb-3 cursor-pointer rounded-[20px] border p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-200/45 ${
                 String(selectedEvent?.id) === String(event.id)
                   ? "border-violet-200/24 bg-[linear-gradient(180deg,rgba(90,35,170,0.35),rgba(15,15,15,0.96))]"
@@ -190,7 +171,7 @@ export default function CityEventsRailSection({
             >
               <div className="mb-1 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <p className="font-semibold leading-tight text-white">
-                  {event.name}
+                  <button type="button" onClick={() => openEvent(event)} className="text-left transition hover:text-cyan-100 focus-visible:outline-2 focus-visible:outline-cyan-100">{event.name}</button>
                 </p>
                 {normalizeEventRange(event).startDate && (
                   <span className="qa-event-date shrink-0 self-start sm:self-auto">
@@ -201,6 +182,7 @@ export default function CityEventsRailSection({
               <p className="mb-2 line-clamp-2 text-sm leading-6 text-white/70">
                 {polishEventDescription(event, cityName)}
               </p>
+              <div className="relative z-10 mt-3"><AddToCalendarButton event={event} /></div>
               <p className="mb-2 truncate text-xs text-violet-100/76">
                 {event.location || t("city.addressNotAvailable", "Address not available yet")}
               </p>
