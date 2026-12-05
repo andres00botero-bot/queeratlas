@@ -1,7 +1,10 @@
 import { ADDITIONAL_CITY_EXPERIENCES_COPY } from "./cityExperiencesAdditional.js";
+import { BATCH_THREE_CITY_EXPERIENCES_COPY } from "./cityExperiencesBatchThree.js";
 
 const languages = ["en", "es", "fr", "de", "pt"];
 const details = {
+  temples: ["Guided tour · entrance fees extra", "Visita guiada · entradas aparte", "Visite guidée · entrées en supplément", "Führung · Eintritte extra", "Visita guiada · entradas à parte"],
+  dinner: ["Dinner cruise", "Crucero con cena", "Dîner-croisière", "Dinnerfahrt", "Cruzeiro com jantar"],
   museum: ["Museum admission", "Entrada al museo", "Entrée au musée", "Museumseintritt", "Entrada no museu"],
   admission: ["Admission ticket", "Entrada", "Billet d’entrée", "Eintrittsticket", "Bilhete de entrada"],
   guided: ["Guided tour", "Visita guiada", "Visite guidée", "Geführte Tour", "Visita guiada"],
@@ -10,6 +13,8 @@ const details = {
   daytrip: ["Day trip from {city}", "Excursión desde {city}", "Excursion depuis {city}", "Tagesausflug ab {city}", "Excursão a partir de {city}"],
 };
 const notes = {
+  temples: ["Site entrances cost extra. Check the dress code and accessibility; this tour is not wheelchair accessible.", "Las entradas se pagan aparte. Consulta la vestimenta y la accesibilidad; el recorrido no es accesible en silla de ruedas.", "Les entrées sont en supplément. Vérifiez la tenue et l’accessibilité ; ce circuit n’est pas accessible en fauteuil roulant.", "Eintritte kosten extra. Prüfe Kleiderordnung und Zugänglichkeit; diese Tour ist nicht rollstuhlgerecht.", "As entradas são pagas à parte. Consulte o vestuário e a acessibilidade; o passeio não é acessível a cadeiras de rodas."],
+  dinner: ["Check the pier, menu, dietary options and drinks included before booking.", "Comprueba el muelle, el menú, las opciones alimentarias y las bebidas incluidas antes de reservar.", "Vérifiez le quai, le menu, les régimes alimentaires pris en charge et les boissons comprises.", "Prüfe Anlegestelle, Menü, Ernährungsoptionen und enthaltene Getränke vor der Buchung.", "Confirme o cais, o menu, as opções alimentares e as bebidas incluídas antes de reservar."],
   museum: ["Check the entrance instructions and included exhibitions before booking.", "Comprueba el acceso y las exposiciones incluidas antes de reservar.", "Vérifiez les consignes d’entrée et les expositions incluses avant de réserver.", "Prüfe vor der Buchung den Einlass und die enthaltenen Ausstellungen.", "Confirme as instruções de entrada e as exposições incluídas antes de reservar."],
   admission: ["Check exactly what your selected ticket includes.", "Comprueba qué incluye exactamente la entrada elegida.", "Vérifiez précisément ce que comprend le billet choisi.", "Prüfe genau, was dein gewähltes Ticket beinhaltet.", "Confirme exatamente o que inclui o bilhete escolhido."],
   guided: ["Check the guiding language and meeting point for your departure.", "Comprueba el idioma y el punto de encuentro de tu salida.", "Vérifiez la langue et le point de rendez-vous du départ choisi.", "Prüfe Sprache und Treffpunkt für deinen Termin.", "Confirme o idioma e o ponto de encontro da sua partida."],
@@ -21,6 +26,7 @@ const notes = {
 // Every row contains individually written EN, ES, FR, DE and PT title/description pairs.
 const cities = {
   ...ADDITIONAL_CITY_EXPERIENCES_COPY,
+  ...BATCH_THREE_CITY_EXPERIENCES_COPY,
   paris: {
     names: ["Paris", "París", "Paris", "Paris", "Paris"],
     intros: ["Great art, a view from the tower and Paris from the river. Four classic stops worth making time for.", "Grandes obras, vistas desde la torre y París desde el río. Cuatro clásicos a los que dedicar tiempo.", "De grandes œuvres, la vue depuis la tour et Paris côté fleuve. Quatre classiques auxquels consacrer du temps.", "Große Kunst, der Blick vom Turm und Paris vom Fluss aus. Vier Klassiker, für die sich Zeit lohnt.", "Grandes obras, a vista da torre e Paris a partir do rio. Quatro clássicos aos quais vale a pena dedicar tempo."],
@@ -263,6 +269,7 @@ const cities = {
 
 const headings = ["Experiences in {city}", "Experiencias en {city}", "Expériences à {city}", "Erlebnisse in {city}", "Experiências em {city}"];
 const specificNotes = {
+  "last-supper": ["Use each visitor’s name exactly as on their photo ID. Check arrival instructions before booking.", "Indica el nombre de cada visitante tal como aparece en su documento con foto. Comprueba las instrucciones de llegada.", "Indiquez le nom de chaque visiteur comme sur sa pièce d’identité avec photo. Vérifiez les consignes d’arrivée.", "Gib die Namen aller Besucher genau wie auf ihrem Lichtbildausweis an. Prüfe die Ankunftshinweise.", "Indique o nome de cada visitante tal como no documento de identificação com fotografia. Confirme as instruções de chegada."],
   "castel-angelo": ["Collect the ticket from the host before entry. This listing is not wheelchair accessible.", "Recoge la entrada con el anfitrión antes de acceder. Esta oferta no es accesible en silla de ruedas.", "Récupérez le billet auprès de l’hôte avant l’entrée. Cette offre n’est pas accessible en fauteuil roulant.", "Hole das Ticket vor dem Einlass beim Gastgeber ab. Dieses Angebot ist nicht rollstuhlgerecht.", "Recolha o bilhete junto do anfitrião antes da entrada. Esta oferta não é acessível a cadeiras de rodas."],
   "sf-bay": ["Compare routes if you also book the Alcatraz and bay-cruise combination.", "Compara los recorridos si también reservas la combinación de Alcatraz y crucero por la bahía.", "Comparez les parcours si vous réservez aussi la formule Alcatraz et croisière dans la baie.", "Vergleiche die Routen, falls du auch die Kombination aus Alcatraz und Buchtfahrt buchst.", "Compare os percursos se também reservar a combinação de Alcatraz e cruzeiro na baía."],
 };
