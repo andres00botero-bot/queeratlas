@@ -14,9 +14,11 @@ Las Vegas, San Diego, Orlando, Washington DC, Seattle, Boston.
 
 Four offers per city. Separate bus/trolley links for all except Orlando. The I-RIDE pass is local transit and is not presented as a sightseeing tour. Seattle bus is seasonal. Universal Orlando product verified through the official catalogue: `prgtgn0rsxgd`; avoid substituting the USA/Canada-resident-only product. Capitol and Smithsonian paid guided products explicitly explain the free official visits/general admission. Accessibility limits belong to the specific tour, not the museum or Capitol as a whole.
 
-## Next batch: urban destinations
+## Batch 2: urban destinations
 
 Philadelphia, New Orleans, Atlanta, Dallas, Denver, Austin.
+
+Four offers per city, with separate verified hop-on/hop-off links in Philadelphia and New Orleans. Atlanta uses a clearly described multi-attraction CityPASS, not a standalone aquarium ticket. Atlanta trolley, Denver bus and Dallas open-air van are guided routes, not hop-on/hop-off passes. Dallas trolley excluded from the bus row: despite its legacy URL, the current operator describes a fixed tour without stops. Meow Wolf Grapevine is outside central Dallas; Red Rocks is an excursion outside Denver, not a concert ticket. Lake Austin is distinct from Lady Bird Lake. USA coverage is now 17 of 20 destinations; only the final batch remains.
 
 ## Final batch: smaller destinations
 

@@ -3,6 +3,7 @@ import { BATCH_THREE_CITY_EXPERIENCES, BATCH_THREE_SIGHTSEEING_BUSES } from "./c
 import { BATCH_FOUR_CITY_EXPERIENCES, BATCH_FOUR_SIGHTSEEING_BUSES } from "./cityExperiencesBatchFour.js";
 import { BATCH_FIVE_CITY_EXPERIENCES, BATCH_FIVE_SIGHTSEEING_BUSES } from "./cityExperiencesBatchFive.js";
 import { USA_BATCH_ONE_EXPERIENCES, USA_BATCH_ONE_BUSES } from "./cityExperiencesUsaOne.js";
+import { USA_BATCH_TWO_EXPERIENCES, USA_BATCH_TWO_BUSES } from "./cityExperiencesUsaTwo.js";
 
 // Verified editorial selection, not an absolute popularity ranking. Research snapshot: 2026-12-05.
 export const EXPANDED_CITY_EXPERIENCES = {
@@ -11,6 +12,7 @@ export const EXPANDED_CITY_EXPERIENCES = {
   ...BATCH_FOUR_CITY_EXPERIENCES,
   ...BATCH_FIVE_CITY_EXPERIENCES,
   ...USA_BATCH_ONE_EXPERIENCES,
+  ...USA_BATCH_TWO_EXPERIENCES,
   "paris": [
     {
       "id": "louvre",
@@ -257,6 +259,7 @@ export const CITY_SIGHTSEEING_BUSES = {
   ...BATCH_FOUR_SIGHTSEEING_BUSES,
   ...BATCH_FIVE_SIGHTSEEING_BUSES,
   ...USA_BATCH_ONE_BUSES,
+  ...USA_BATCH_TWO_BUSES,
   "new_york": {
     "id": "city-bus",
     "category": "sightseeing",
