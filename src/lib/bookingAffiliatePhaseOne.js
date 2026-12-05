@@ -3194,6 +3194,12 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6532",city:"manchester",hotelName:"New Union Hotel",bookingUrl:"https://www.booking.com/hotel/gb/the-new-union.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-04"},
   {placeId:"6533",city:"manchester",hotelName:"Malmaison Manchester",bookingUrl:"https://www.booking.com/hotel/gb/malmaison-manchester.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-04"},
   {placeId:"6534",city:"manchester",hotelName:"Dakota Manchester",bookingUrl:"https://www.booking.com/hotel/gb/dakota-manchester.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-04"},
+  {placeId:"6543",city:"newcastle",hotelName:"Royal Station Hotel",bookingUrl:"https://www.booking.com/hotel/gb/royalstationhotel.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-05"},
+  {placeId:"6544",city:"newcastle",hotelName:"Holiday Inn Express Newcastle City Centre",bookingUrl:"https://www.booking.com/hotel/gb/exbhinewcastlecitycentre.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-05"},
+  {placeId:"6545",city:"newcastle",hotelName:"Kabannas Newcastle",bookingUrl:"https://www.booking.com/hotel/gb/kabannas-newcastle.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-05"},
+  {placeId:"6550",city:"austin",hotelName:"The Stephen F. Austin Royal Sonesta Hotel",bookingUrl:"https://www.booking.com/hotel/us/the-stephen-f-austin-royal-sonesta-hotel.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-05"},
+  {placeId:"6551",city:"austin",hotelName:"Austin Motel",bookingUrl:"https://www.booking.com/hotel/us/austin-motel.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-05"},
+  {placeId:"6552",city:"austin",hotelName:"Firehouse Hostel",bookingUrl:"https://www.booking.com/hotel/us/firehouse-hostel.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-05"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
