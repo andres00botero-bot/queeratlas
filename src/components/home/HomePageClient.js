@@ -18,7 +18,8 @@ import { resolveAdminAccess } from "@/lib/adminAccess";
 import { formatDateShort } from "@/lib/dateDisplay";
 import { ChevronDown, Globe2, Heart, Search } from "lucide-react";
 import HomeVenueIntelligence from "@/components/home/HomeVenueIntelligence";
-import { DonationCallout, HomeDiscoverySection, MembershipPreview } from "@/components/home/HomeDeferredSections";
+import HomeAtlasFeatures from "@/components/home/HomeAtlasFeatures";
+import { DonationCallout, HomeDiscoverySection } from "@/components/home/HomeDeferredSections";
 import { isEventStatusDiscoverable } from "@/features/events/eventStatus";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { getPublishedLocales } from "@/lib/i18n/locales";
@@ -889,22 +890,6 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
         router.push("/now");
       },
     },
-    {
-      title: t("home.collections", "Collections"),
-      description: t("home.collectionsDescription", "Handpicked places, trips and experiences."),
-      shortDescription: t("home.collectionsShortDescription", "Handpicked places and trips."),
-      icon: "Collections",
-      metric: t("home.editorialPicks", "Editorial picks"),
-      surface: "border-[#d7c0ff]/22 bg-[#201d32] hover:border-[#d7c0ff]/44",
-      glow: "bg-[#d7c0ff]/18",
-      accentLine: "from-transparent via-[#d7c0ff]/75 to-transparent",
-      iconSurface: "border-[#d7c0ff]/25 bg-[#d7c0ff]/12 text-[#f7f2f7]",
-      metricClass: "text-[#e5d9ff]/82",
-      onClick: () => {
-        trackHomeAction("collections", "/now/collections");
-        router.push("/now/collections");
-      },
-    },
   ];
   const participationActions = [
     {
@@ -1042,8 +1027,7 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
 
 
   const membership = (
-<MembershipPreview compact={!!fieldGuide}
-            isMember={isMember}
+<HomeAtlasFeatures
             onAction={() => {
               trackHomeAction("membership_preview", isMember ? "/favorites" : "signup", { member_status: isMember ? "member" : "visitor" });
               if (isMember) {

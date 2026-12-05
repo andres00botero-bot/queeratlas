@@ -3,7 +3,7 @@ import { normalizeLocale } from "@/lib/i18n/locales";
 import HomePageClient from "@/components/home/HomePageClient";
 import { fetchInitialHomeDataPayload } from "@/lib/homeDataApi";
 
-import { AtlasCollections, HomeShortcuts } from "@/components/home/HomeCollections";
+import { HomeShortcuts } from "@/components/home/HomeCollections";
 
 export const revalidate = 60;
 
@@ -21,7 +21,7 @@ export default async function HomePage() {
     <HomePageClient
       initialHomeData={initialHomeData}
       shortcuts={<HomeShortcuts locale={locale} />}
-      fieldGuide={<AtlasCollections locale={locale} />}
+      fieldGuide={true}
     />
   );
 }
