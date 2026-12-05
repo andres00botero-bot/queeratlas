@@ -3200,6 +3200,11 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6550",city:"austin",hotelName:"The Stephen F. Austin Royal Sonesta Hotel",bookingUrl:"https://www.booking.com/hotel/us/the-stephen-f-austin-royal-sonesta-hotel.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-05"},
   {placeId:"6551",city:"austin",hotelName:"Austin Motel",bookingUrl:"https://www.booking.com/hotel/us/austin-motel.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-05"},
   {placeId:"6552",city:"austin",hotelName:"Firehouse Hostel",bookingUrl:"https://www.booking.com/hotel/us/firehouse-hostel.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-05"},
+  {placeId:"4073",city:"sofia",hotelName:"Hyatt Regency Sofia",bookingUrl:"https://www.booking.com/hotel/bg/hyatt-regency-sofia.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-05"},
+  {placeId:"6557",city:"sofia",hotelName:"InterContinental Sofia by IHG",bookingUrl:"https://www.booking.com/hotel/bg/intercontinental-sofia.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-05"},
+  {placeId:"6563",city:"sofia",hotelName:"BlaBla Hostel",bookingUrl:"https://www.booking.com/hotel/bg/h2o-family.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-05"},
+  {placeId:"6564",city:"sofia",hotelName:"B1 Boutique Hotel Sofia",bookingUrl:"https://www.booking.com/hotel/bg/one-sofia.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-05"},
+  {placeId:"6565",city:"sofia",hotelName:"Elegance Hostel & Guesthouse",bookingUrl:"https://www.booking.com/hotel/bg/the-danish-hostel-in-sofia.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-05"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
