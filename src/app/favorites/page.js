@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, Suspense } from "rea
 
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { PrivateMemberProfile } from "@/components/community/MemberPrivacy";
 import { privateAvatar } from "@/lib/memberPrivacy";
 import { prepareMemberImage } from "@/lib/memberImages";
@@ -45,6 +46,11 @@ import PageOpeningState from "@/components/ui/PageOpeningState";
 import { toLocalePath } from "@/lib/i18n/localeRouting";
 import FavoritesProfileHome from "@/components/favorites/FavoritesProfileHome";
 import { useFavoritesStateController } from "@/features/favorites/useFavoritesStateController";
+import { getAtlasCopy } from "@/lib/i18n/atlasCollections";
+import { saveEventReminder, loadEventReminderModes } from "@/lib/memberCalendarReminders";
+import { useMemberCalendarState } from "@/features/favorites/useMemberCalendarState";
+
+const AtlasCollections = dynamic(() => import("@/components/favorites/AtlasCollections"));
 
 const FAVORITES_PROFILE_EXTRAS_STORAGE_KEY = "qa_favorites_profile_extras_v1";
 const FAVORITES_PROFILE_MEMORIES_STORAGE_KEY = "qa_favorites_profile_memories_v1";
@@ -302,15 +308,19 @@ function FavoritesPageContent() {
   const { toast, showToast } = useActionToast();
 
   const [activeProfileTab, setActiveProfileTab] = useState("about");
+  const [calendarReminderBusy, setCalendarReminderBusy] = useState(false);
+  const [atlasDataOwner, setAtlasDataOwner] = useState("");
+  const calendarReminderBusyRef = useRef(false);
+  const calendarOwnerRef = useRef(user?.id);
+  useEffect(() => {
+    calendarOwnerRef.current = user?.id;
+    calendarReminderBusyRef.current = false;
+    queueMicrotask(() => setCalendarReminderBusy(false));
+  }, [user?.id]);
+  const atlasCopy = getAtlasCopy(locale);
 
-  const [calendarReminderByEventId, setCalendarReminderByEventId] = useState(() =>
-    readLocalJson(FAVORITES_CALENDAR_REMINDER_STORAGE_KEY, {})
-  );
-  const [personalCalendarItems, setPersonalCalendarItems] = useState(() =>
-    (readLocalJson(FAVORITES_PERSONAL_CALENDAR_STORAGE_KEY, []) || [])
-      .map((item) => normalizePersonalCalendarItem(item))
-      .filter(Boolean)
-  );
+  const [calendarReminderByEventId, setCalendarReminderByEventId] = useMemberCalendarState(user?.id, FAVORITES_CALENDAR_REMINDER_STORAGE_KEY, {});
+  const [personalCalendarItems, setPersonalCalendarItems] = useMemberCalendarState(user?.id, FAVORITES_PERSONAL_CALENDAR_STORAGE_KEY, []);
   const [selectedCalendarDateKey, setSelectedCalendarDateKey] = useState(() =>
     formatCalendarDateKey(new Date())
   );
@@ -319,9 +329,7 @@ function FavoritesPageContent() {
     const storedView = readLocalJson(FAVORITES_CALENDAR_VIEW_STORAGE_KEY, "agenda");
     return storedView === "month" ? "month" : "agenda";
   });
-  const [calendarGoingByEventId, setCalendarGoingByEventId] = useState(() =>
-    readLocalJson(FAVORITES_CALENDAR_GOING_STORAGE_KEY, {}) || {}
-  );
+  const [calendarGoingByEventId, setCalendarGoingByEventId] = useMemberCalendarState(user?.id, FAVORITES_CALENDAR_GOING_STORAGE_KEY, {});
   const [calendarPushState, setCalendarPushState] = useState("idle");
   const [calendarItemForm, setCalendarItemForm] = useState(() => ({
     title: "",
@@ -422,9 +430,9 @@ function FavoritesPageContent() {
   }, []);
 
   useEffect(() => {
-    if (viewedTab === "about") {
+    if (["about", "saved", "calendar"].includes(viewedTab)) {
       queueMicrotask(() => {
-        setActiveProfileTab("about");
+        setActiveProfileTab(viewedTab);
       });
     }
   }, [viewedTab]);
@@ -742,19 +750,22 @@ function FavoritesPageContent() {
   }, [setAdded, setFavorites, setSyncWarning]);
 
   const loadAtlasData = useCallback(async (favoriteIds = []) => {
+    const owner = user?.id;
     setIsAtlasLoading(true);
     setAtlasLoadError("");
     try {
       const result = await fetchFavoriteItems(favoriteIds);
+      if (calendarOwnerRef.current !== owner) return;
       setPlaces(result.places);
       setEvents(result.events);
+      setAtlasDataOwner(owner || "");
       if (result.error) setAtlasLoadError("Some saved items could not be loaded. Please try again.");
     } catch {
-      setAtlasLoadError("Your saved items could not be loaded. Please try again.");
+      if (calendarOwnerRef.current === owner) setAtlasLoadError("Your saved items could not be loaded. Please try again.");
     } finally {
-      setIsAtlasLoading(false);
+      if (calendarOwnerRef.current === owner) setIsAtlasLoading(false);
     }
-  }, [setAtlasLoadError, setEvents, setIsAtlasLoading, setPlaces]);
+  }, [setAtlasLoadError, setEvents, setIsAtlasLoading, setPlaces, user?.id]);
 
   const blocked = useMemo(() => {
     return buildBlockedLookup(blockedItems);
@@ -1821,27 +1832,32 @@ function FavoritesPageContent() {
       isReadOnlyPublicProfileView
         ? [{ id: "about", label: t("favorites.profileHome", "Profile Home") }]
         : [
-            { id: "about", label: t("favorites.profile", "Profile") },
-
-            { id: "saved", label: t("favorites.saved", "Saved") },
-            { id: "calendar", label: t("favorites.myCalendar", "My Calendar") },
+            { id: "about", label: atlasCopy.profile },
+            { id: "calendar", label: atlasCopy.calendar },
+            { id: "saved", label: atlasCopy.collections },
           ],
-    [isReadOnlyPublicProfileView, t]
+    [isReadOnlyPublicProfileView, t, atlasCopy]
   );
   useEffect(() => {
-    if (!Array.isArray(profileTabs) || profileTabs.length === 0) return;
-    const firstTabId = String(profileTabs[0]?.id || "");
-    if (!firstTabId) return;
     queueMicrotask(() => {
-      setActiveProfileTab(firstTabId);
+      setActiveProfileTab(isReadOnlyPublicProfileView ? "about" : ["about", "saved", "calendar"].includes(viewedTab) ? viewedTab : "about");
     });
-  }, [profileTabs]);
+  }, [isReadOnlyPublicProfileView, viewedTab]);
 
   const isProfileAboutTab = activeProfileTab === "about";
 
   const isProfileCalendarTab = activeProfileTab === "calendar";
 
   const showCalendarSection = isProfileCalendarTab;
+
+  const selectAtlasTab = useCallback((tab) => {
+    if (!["saved", "calendar", "about"].includes(tab)) return;
+    setActiveProfileTab(tab);
+    setProfileRouteParams((current) => ({ ...current, tab }));
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", tab);
+    window.history.replaceState(window.history.state, "", url);
+  }, []);
 
   const openMemberProfileFromFriend = useCallback((friend) => {
     const friendUserId = String(friend?.userId || friend?.user_id || "").trim();
@@ -1867,20 +1883,18 @@ function FavoritesPageContent() {
   }, [router]);
 
   useEffect(() => {
-    writeLocalJson(FAVORITES_CALENDAR_REMINDER_STORAGE_KEY, calendarReminderByEventId || {});
-  }, [calendarReminderByEventId]);
-
-  useEffect(() => {
-    writeLocalJson(FAVORITES_PERSONAL_CALENDAR_STORAGE_KEY, personalCalendarItems || []);
-  }, [personalCalendarItems]);
-
-  useEffect(() => {
     writeLocalJson(FAVORITES_CALENDAR_VIEW_STORAGE_KEY, calendarView);
   }, [calendarView]);
 
   useEffect(() => {
-    writeLocalJson(FAVORITES_CALENDAR_GOING_STORAGE_KEY, calendarGoingByEventId || {});
-  }, [calendarGoingByEventId]);
+    const owner = user?.id;
+    if (!owner) return;
+    let active = true;
+    void loadEventReminderModes({ client: supabase, userId: owner }).then((result) => {
+      if (active && calendarOwnerRef.current === owner && !result.error) setCalendarReminderByEventId(result.modes);
+    });
+    return () => { active = false; };
+  }, [user?.id, setCalendarReminderByEventId]);
 
   useEffect(() => {
     if (activeProfileTab !== "calendar") return;
@@ -1894,7 +1908,7 @@ function FavoritesPageContent() {
     const reminderCount = todayWithReminder.length + todayPersonalReminders.length;
     if (reminderCount === 0) return;
     const lastShownDay = String(
-      readLocalJson(FAVORITES_CALENDAR_LAST_ALERT_DAY_STORAGE_KEY, "") || ""
+      readLocalJson(`${FAVORITES_CALENDAR_LAST_ALERT_DAY_STORAGE_KEY}:${user?.id || ""}`, "") || ""
     );
     if (lastShownDay === todayDateKey) return;
     showToast(
@@ -1903,93 +1917,45 @@ function FavoritesPageContent() {
       } today.`,
       { tone: "info", duration: 2800 }
     );
-    writeLocalJson(FAVORITES_CALENDAR_LAST_ALERT_DAY_STORAGE_KEY, todayDateKey);
-  }, [activeProfileTab, calendarReminderByEventId, personalCalendarItems, showToast, todayCalendarEvents, todayDateKey]);
+    writeLocalJson(`${FAVORITES_CALENDAR_LAST_ALERT_DAY_STORAGE_KEY}:${user?.id || ""}`, todayDateKey);
+  }, [activeProfileTab, calendarReminderByEventId, personalCalendarItems, showToast, todayCalendarEvents, todayDateKey, user?.id]);
 
   const removeFavorite = async (favoriteId, label = "Item") => {
+    const owner = user?.id;
+    if (!owner) return false;
+    const { error } = await supabase.from("member_favorites").delete().eq("user_id", owner).eq("favorite_id", String(favoriteId));
+    if (error) { showToast(atlasCopy.syncError, { tone: "warn" }); return false; }
+    if (String(favoriteId).startsWith("event-")) {
+      const { error: reminderError } = await supabase.from("member_calendar_reminders").delete().eq("user_id", owner).eq("entry_client_id", String(favoriteId));
+      if (reminderError) setSyncWarning(atlasCopy.syncError);
+    }
+    if (calendarOwnerRef.current !== owner) return true;
     const nextState = removeFavoriteLocalState({ favorites, added, favoriteId });
     setFavorites(nextState.favorites);
+    setAdded(nextState.added);
     writeLocalJson(FAVORITES_STORAGE_KEY, nextState.favorites);
     writeLocalJson(ADDED_STORAGE_KEY, nextState.added);
-    setAdded(nextState.added);
-
-    if (user?.id) {
-      const { error } = await supabase
-        .from("member_favorites")
-        .delete()
-        .eq("user_id", user.id)
-        .eq("favorite_id", String(favoriteId));
-
-      if (error) {
-        setSyncWarning("Favorite removed locally. Cloud sync unavailable.");
-      }
-    }
-
     showActionFeedback(showToast, "favoriteRemoved", { label });
+    return true;
   };
 
-  const setCalendarReminderMode = useCallback((eventId, mode) => {
-    const safeId = String(eventId || "").trim();
-    const safeMode = mode === "day_before" || mode === "day_of" ? mode : "off";
-    if (!safeId) return;
-    setCalendarReminderByEventId((current) => ({
-      ...(current || {}),
-      [safeId]: safeMode,
-    }));
-    if (user?.id) {
-      const calendarEvent = calendarEvents.find((item) => String(item.id || "") === safeId);
-      if (calendarEvent) {
-        void (async () => {
-          const clientId = `event-${safeId}`;
-          if (safeMode === "off") {
-            await supabase.from("member_calendar_reminders").delete().eq("user_id", user.id).eq("entry_client_id", clientId);
-            return;
-          }
-          const dateKey = calendarEvent.calendarDate.toISOString().slice(0, 10);
-          const timeValue = String(calendarEvent.time || calendarEvent.start_time || "20:00").slice(0, 5);
-          const startsAt = new Date(`${dateKey}T${timeValue}:00`);
-          const scheduledFor = safeMode === "day_before"
-            ? new Date(startsAt.getTime() - 86400000)
-            : new Date(`${dateKey}T09:00:00`);
-          const { error: entryError } = await supabase.from("member_calendar_entries").upsert({
-            user_id: user.id,
-            client_id: clientId,
-            source_type: "event",
-            source_id: safeId,
-            status: calendarGoingByEventId?.[safeId] ? "going" : "saved",
-            title: calendarEvent.name || "Saved event",
-            city: calendarEvent.city || null,
-            date_key: dateKey,
-            time_value: timeValue,
-            payload: { eventId: safeId },
-            updated_at: new Date().toISOString(),
-          }, { onConflict: "user_id,client_id" });
-          if (entryError) return;
-          await supabase.from("member_calendar_reminders").upsert({
-            user_id: user.id,
-            entry_client_id: clientId,
-            mode: safeMode,
-            scheduled_for: scheduledFor.toISOString(),
-            status: "pending",
-            attempt_count: 0,
-            delivered_at: null,
-            last_error: null,
-            updated_at: new Date().toISOString(),
-          }, { onConflict: "user_id,entry_client_id,mode" });
-        })();
-      }
-    }
-    if (safeMode === "off") {
-      showToast("Reminder removed.", { tone: "info", duration: 1400 });
-      return;
-    }
-    showToast(
-      safeMode === "day_before"
-        ? "Reminder set: 1 day before."
-        : "Reminder set: on event day.",
-      { tone: "ok", duration: 1600 }
-    );
-  }, [calendarEvents, calendarGoingByEventId, showToast, user]);
+  const setCalendarReminderMode = useCallback(async (eventId, mode) => {
+    const owner = user?.id;
+    if (!owner || calendarReminderBusyRef.current) return;
+    const event = calendarEvents.find((item) => String(item.id) === String(eventId));
+    if (!event) return;
+    calendarReminderBusyRef.current = true;
+    setCalendarReminderBusy(true);
+    try {
+      const result = await saveEventReminder({ client: supabase, userId: owner, event, mode, going: Boolean(calendarGoingByEventId[String(eventId)]), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+      if (calendarOwnerRef.current !== owner) return;
+      if (result.cleared || !result.error) setCalendarReminderByEventId((current) => ({ ...current, [String(eventId)]: result.mode || "off" }));
+      if (result.error) showToast(result.error.message === "reminder_time_passed" ? atlasCopy.reminderPast : atlasCopy.reminderError, { tone: "warn", duration: 3000 });
+      else showToast(mode === "off" ? atlasCopy.reminderOff : atlasCopy.saved, { tone: "ok" });
+      return result.error ? result.cleared ? "off" : null : result.mode;
+    } catch { if (calendarOwnerRef.current === owner) showToast(atlasCopy.reminderError, { tone: "warn" }); }
+    finally { calendarReminderBusyRef.current = false; if (calendarOwnerRef.current === owner) setCalendarReminderBusy(false); }
+  }, [calendarEvents, calendarGoingByEventId, setCalendarReminderByEventId, showToast, user?.id, atlasCopy]);
 
   const toggleCalendarGoing = useCallback((eventId) => {
     const safeId = String(eventId || "").trim();
@@ -2002,7 +1968,7 @@ function FavoritesPageContent() {
     });
     const wasGoing = Boolean(calendarGoingByEventId?.[safeId]);
     showToast(wasGoing ? "Moved back to Saved." : "You’re going — lovely.", { tone: wasGoing ? "info" : "ok", duration: 1700 });
-  }, [calendarGoingByEventId, showToast]);
+  }, [calendarGoingByEventId, setCalendarGoingByEventId, showToast]);
 
   const openCalendarEntryOnMap = useCallback((entry) => {
     if (!entry?.city) return;
@@ -2023,47 +1989,70 @@ function FavoritesPageContent() {
     window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`, "_blank", "noopener,noreferrer");
   }, [showToast]);
 
+  useEffect(() => {
+    const owner = user?.id;
+    if (!owner || !("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    let active = true;
+    queueMicrotask(() => { if (active) setCalendarPushState("idle"); });
+    void (async () => {
+      const registration = await navigator.serviceWorker.getRegistration();
+      const subscription = await registration?.pushManager.getSubscription();
+      if (!subscription) return;
+      const { data, error } = await supabase.from("member_push_subscriptions").select("active,calendar_enabled").eq("user_id", owner).eq("endpoint", subscription.endpoint).maybeSingle();
+      if (active && calendarOwnerRef.current === owner && !error) setCalendarPushState(data?.active && data?.calendar_enabled ? "enabled" : "idle");
+    })().catch(() => {});
+    return () => { active = false; };
+  }, [user?.id]);
+
   const enableCalendarPush = useCallback(async () => {
+    const owner = user?.id;
+    if (!owner) return;
     const vapidPublicKey = String(process.env.NEXT_PUBLIC_WEB_PUSH_VAPID_PUBLIC_KEY || "").trim();
-    if (!vapidPublicKey) {
-      showToast("Push reminders need the VAPID public key before they can be enabled.", { tone: "info", duration: 2400 });
-      return;
-    }
-    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-      showToast("Push reminders are not supported by this browser.", { tone: "info", duration: 2200 });
-      return;
-    }
+    if (!vapidPublicKey) { showToast(atlasCopy.notificationsUnavailable, { tone: "info", duration: 3000 }); return; }
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) { showToast(atlasCopy.notificationsUnsupported, { tone: "info", duration: 3000 }); return; }
     setCalendarPushState("loading");
     try {
       const permission = await Notification.requestPermission();
-      if (permission !== "granted") {
-        setCalendarPushState("denied");
-        showToast("Notifications remain off. You can enable them later.", { tone: "info", duration: 2200 });
-        return;
-      }
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: decodeVapidPublicKey(vapidPublicKey),
-      });
+      if (calendarOwnerRef.current !== owner) return;
+      if (permission !== "granted") { setCalendarPushState("denied"); showToast(atlasCopy.notificationsDenied, { tone: "info", duration: 3000 }); return; }
+      const registration = await navigator.serviceWorker.getRegistration() || await navigator.serviceWorker.register("/sw.js");
+      const ready = registration.active ? registration : await Promise.race([navigator.serviceWorker.ready, new Promise((_, reject) => setTimeout(() => reject(new Error("worker_timeout")), 10000))]);
+      const subscription = await ready.pushManager.getSubscription() || await ready.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodeVapidPublicKey(vapidPublicKey) });
+      if (calendarOwnerRef.current !== owner) return;
       const json = subscription.toJSON();
-      const { error } = await supabase.from("member_push_subscriptions").upsert({
-        user_id: user.id,
-        endpoint: subscription.endpoint,
-        p256dh: String(json.keys?.p256dh || ""),
-        auth_key: String(json.keys?.auth || ""),
-        user_agent: navigator.userAgent,
-        active: true,
-        updated_at: new Date().toISOString(),
-      }, { onConflict: "user_id,endpoint" });
+      const { error } = await supabase.from("member_push_subscriptions").upsert({ user_id: owner, endpoint: subscription.endpoint, p256dh: String(json.keys?.p256dh || ""), auth_key: String(json.keys?.auth || ""), user_agent: navigator.userAgent, active: true, calendar_enabled: true, updated_at: new Date().toISOString() }, { onConflict: "user_id,endpoint" });
       if (error) throw error;
+      if (calendarOwnerRef.current !== owner) return;
       setCalendarPushState("enabled");
-      showToast("Push reminders enabled.", { tone: "ok", duration: 1900 });
-    } catch {
-      setCalendarPushState("error");
-      showToast("Push reminders could not be enabled yet.", { tone: "warn", duration: 2200 });
-    }
-  }, [showToast, user]);
+      showToast(atlasCopy.notificationsOn, { tone: "ok" });
+    } catch { if (calendarOwnerRef.current === owner) { setCalendarPushState("error"); showToast(atlasCopy.notificationsUnavailable, { tone: "warn", duration: 3000 }); } }
+  }, [showToast, user?.id, atlasCopy]);
+
+  const disableCalendarPush = useCallback(async () => {
+    const owner = user?.id;
+    if (!owner || !("serviceWorker" in navigator)) return;
+    setCalendarPushState("loading");
+    try {
+      const registration = await navigator.serviceWorker.getRegistration();
+      const subscription = await registration?.pushManager.getSubscription();
+      if (subscription) {
+        const { error } = await supabase.from("member_push_subscriptions").update({ calendar_enabled: false, updated_at: new Date().toISOString() }).eq("user_id", owner).eq("endpoint", subscription.endpoint);
+        if (error) throw error;
+      }
+      if (calendarOwnerRef.current !== owner) return;
+      setCalendarPushState("idle");
+      showToast(atlasCopy.reminderOff, { tone: "info" });
+    } catch { if (calendarOwnerRef.current === owner) { setCalendarPushState("error"); showToast(atlasCopy.reminderError, { tone: "warn" }); } }
+  }, [user?.id, atlasCopy, showToast]);
+
+  const importOlderCalendar = useCallback(() => {
+    if (!window.confirm(atlasCopy.importCalendarConfirm)) return;
+    const raw = readLocalJson(FAVORITES_PERSONAL_CALENDAR_STORAGE_KEY, []);
+    const older = (Array.isArray(raw) ? raw : []).map(normalizePersonalCalendarItem).filter(Boolean);
+    if (!older.length) { showToast(atlasCopy.importCalendarEmpty, { tone: "info" }); return; }
+    setPersonalCalendarItems((current) => [...current, ...older.filter((entry) => !current.some((item) => item.id === entry.id))].slice(0, 160));
+    showToast(atlasCopy.importCalendarDone);
+  }, [atlasCopy, setPersonalCalendarItems, showToast]);
 
   const moveCalendarMonth = useCallback((offset) => {
     setCalendarMonthKey((current) => {
@@ -2107,7 +2096,7 @@ function FavoritesPageContent() {
       reminderMode: "off",
     });
     showToast("Calendar item saved.", { tone: "ok", duration: 1600 });
-  }, [calendarItemForm, showToast]);
+  }, [calendarItemForm, setPersonalCalendarItems, showToast]);
 
   const removePersonalCalendarItem = useCallback((itemId) => {
     const safeId = String(itemId || "").trim();
@@ -2116,7 +2105,7 @@ function FavoritesPageContent() {
       (current || []).filter((item) => String(item.id || "") !== safeId)
     );
     showToast("Calendar item removed.", { tone: "info", duration: 1400 });
-  }, [showToast]);
+  }, [setPersonalCalendarItems, showToast]);
 
   const setPersonalCalendarReminderMode = useCallback((itemId, mode) => {
     const safeId = String(itemId || "").trim();
@@ -2133,7 +2122,7 @@ function FavoritesPageContent() {
       tone: safeMode === "off" ? "info" : "ok",
       duration: 1400,
     });
-  }, [showToast]);
+  }, [setPersonalCalendarItems, showToast]);
 
   const toggleFollowMember = async (targetUserId) => {
     const normalizedTarget = String(targetUserId || "");
@@ -2239,7 +2228,7 @@ function FavoritesPageContent() {
             </p>
             <h1 className="qa-display qa-h1 mt-3 inline-flex items-center gap-3 text-3xl font-bold tracking-[-0.05em] text-[#fff8fc] sm:gap-4 sm:text-5xl">
               <BrandMark iconOnly className="h-9 w-9 sm:h-12 sm:w-12" />
-              {isReadOnlyPublicProfileView ? t("favorites.memberProfile", "Member Profile") : t("favorites.yourAtlas", "Your Atlas")}
+              {isReadOnlyPublicProfileView ? t("favorites.memberProfile", "Member Profile") : "My Atlas"}
             </h1>
             <p className="qa-lead mt-3 max-w-2xl text-sm text-white/60 sm:mt-4 sm:text-base">
               {isReadOnlyPublicProfileView
@@ -2280,12 +2269,12 @@ function FavoritesPageContent() {
                 mobileCompact
                 mobileLayout="fit"
                 mobileLabelsById={{
-                  about: t("favorites.profile", "Profile"),
-                  saved: t("favorites.saved", "Saved"),
-                  calendar: t("favorites.calendar", "Calendar"),
+                  about: atlasCopy.profile,
+                  calendar: atlasCopy.calendar,
+                  saved: atlasCopy.collections,
                 }}
                 activeId={activeProfileTab}
-                onSelect={(tabId) => setActiveProfileTab(tabId)}
+                onSelect={selectAtlasTab}
               />
             </div>
           ) : null}
@@ -2319,7 +2308,7 @@ function FavoritesPageContent() {
                   { label: "Friends", value: effectiveProfileFriends.length },
                 ]
               : [
-                  { label: "Saved", value: totalPlaces + totalEvents, onClick: () => setActiveProfileTab("saved") },
+                  { label: atlasCopy.collections, value: totalPlaces + totalEvents, onClick: () => selectAtlasTab("saved") },
                   { label: "Cities", value: totalCities, onClick: () => router.push("/cities") },
                   { label: "Friends", value: effectiveProfileFriends.length },
                 ]}
@@ -3002,27 +2991,28 @@ function FavoritesPageContent() {
         </section>
         ) : null}
 
-        {activeProfileTab === "saved" ? (
-          <section className="qa-panel mb-6 rounded-[24px] border border-white/10 bg-[#171525] p-5 sm:p-7" aria-labelledby="saved-items-heading">
-            <h2 id="saved-items-heading" className="text-2xl font-semibold tracking-[-0.03em] text-white">{t("favorites.saved", "Saved")}</h2>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {[...savedPlaces.map((item) => ({ ...item, savedType: "place" })), ...savedEvents.map((item) => ({ ...item, savedType: "event" }))].map((item) => (
-                <article key={item.savedType + item.id} className="rounded-[18px] border border-white/10 bg-white/[0.035] p-4">
-                  <Link href={citySelectionPath(item.city, item.savedType === "event" ? { eventId: item.id } : { placeId: item.id })} className="block rounded-lg focus-visible:outline-2 focus-visible:outline-cyan-100">
-                    <p className="text-xs text-cyan-100/70">{formatCityLabel(item.city)}</p>
-                    <h3 className="mt-2 text-lg font-semibold text-white">{item.name}</h3>
-                    {item.date ? <p className="mt-2 text-xs text-white/55">{formatDate(item.date)}</p> : null}
-                  </Link>
-                  <button type="button" onClick={() => removeFavorite(item.savedType === "event" ? "event-" + item.id : item.id)} className="mt-4 min-h-10 rounded-full border border-white/15 px-4 text-xs text-white/65 transition hover:border-rose-200/40 hover:text-rose-100">{t("favorites.remove", "Remove")}</button>
-                </article>
-              ))}
-            </div>
-            {!isAtlasLoading && !savedPlaces.length && !savedEvents.length ? <p className="mt-4 text-sm text-white/60">{t("favorites.noSavedItems", "Save a place or event to find it here.")}</p> : null}
-          </section>
+        {activeProfileTab === "saved" && !isReadOnlyPublicProfileView ? (
+          <AtlasCollections
+            key={user?.id || "signed-out"}
+            userId={user?.id}
+            savedPlaces={atlasDataOwner === user?.id ? savedPlaces : []}
+            savedEvents={atlasDataOwner === user?.id ? savedEvents : []}
+            loading={isAtlasLoading || atlasDataOwner !== user?.id}
+            onUnsave={removeFavorite}
+            onOpenCalendar={() => selectAtlasTab("calendar")}
+            reminderModes={calendarReminderByEventId}
+            reminderBusy={calendarReminderBusy}
+            onReminder={setCalendarReminderMode}
+            pushState={calendarPushState}
+            pushAvailable={Boolean(process.env.NEXT_PUBLIC_WEB_PUSH_VAPID_PUBLIC_KEY)}
+            onEnablePush={enableCalendarPush}
+            onDisablePush={disableCalendarPush}
+          />
         ) : null}
 
         {showCalendarSection ? (
         <section className="qa-atlas-section mb-6">
+          <details className="mb-5 text-xs text-white/60"><summary className="cursor-pointer py-3">{atlasCopy.legacyCalendar}</summary><button type="button" onClick={importOlderCalendar} className="min-h-11 rounded-xl border border-white/15 px-4 text-cyan-100">{atlasCopy.importCalendar}</button></details>
           <div className="mb-5 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="text-xs uppercase tracking-[0.22em] text-rose-100/78">{t("favorites.calendarEyebrow", "My Calendar")}</p>
@@ -3068,8 +3058,8 @@ function FavoritesPageContent() {
                     <h3 className="mt-1 text-2xl font-semibold tracking-[-0.035em] text-[#fff7fb]">{t("favorites.yourAgenda", "Your agenda")}</h3>
                   </div>
                   <div className="flex flex-wrap items-center justify-end gap-2">
-                    <button type="button" onClick={enableCalendarPush} disabled={calendarPushState === "loading" || calendarPushState === "enabled"} className="min-h-10 rounded-full border border-white/10 bg-white/[0.035] px-3 text-xs font-semibold text-white/62 disabled:opacity-60">
-                      {calendarPushState === "enabled" ? t("favorites.remindersOn", "Reminders on") : calendarPushState === "loading" ? t("favorites.enablingReminders", "Enabling…") : t("favorites.enableReminders", "Enable reminders")}
+                    <button type="button" onClick={calendarPushState === "enabled" ? disableCalendarPush : enableCalendarPush} disabled={calendarPushState === "loading"} className="min-h-10 rounded-full border border-white/10 bg-white/[0.035] px-3 text-xs font-semibold text-white/62 disabled:opacity-60">
+                      {calendarPushState === "enabled" ? atlasCopy.disableNotifications : calendarPushState === "loading" ? atlasCopy.loading : atlasCopy.enableNotifications}
                     </button>
                     <button
                       type="button"
@@ -3197,8 +3187,9 @@ function FavoritesPageContent() {
               onShowOnMap={openCalendarEntryOnMap}
               onDirections={openCalendarDirections}
 
-              onEnablePush={enableCalendarPush}
+              onEnablePush={calendarPushState === "enabled" ? disableCalendarPush : enableCalendarPush}
               pushState={calendarPushState}
+              reminderBusy={calendarReminderBusy}
               onOpenEvent={(entry) => router.push(citySelectionPath(entry.city, { eventId: entry.sourceId }))}
 
             />

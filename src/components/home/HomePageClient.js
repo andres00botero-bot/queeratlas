@@ -12,6 +12,7 @@ import { cityPath, citySelectionPath } from "@/lib/cityRouting";
 import { cityCoreConfig } from "@/lib/cityCore";
 import { trackKpiEvent } from "@/lib/analytics";
 import { readLocalJson, writeLocalJson, writeLocalValue } from "@/lib/storage";
+import { memberReturnTarget } from "@/lib/memberReturnTarget";
 import { readRuntimeCache, writeRuntimeCache } from "@/lib/runtimeCache";
 import { resolveAdminAccess } from "@/lib/adminAccess";
 import { formatDateShort } from "@/lib/dateDisplay";
@@ -509,7 +510,10 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
 
     queueMicrotask(() => {
       if (ambassadorSignIn) openSignup("/ambassador", "signin", "ambassador");
-      else openSignup("/", "signup", "join_link");
+      else {
+        const target = memberReturnTarget(localStorage.getItem("qa_post_login_target") || localStorage.getItem("qa_redirect") || "/");
+        openSignup(target, "signup", "join_link");
+      }
       window.history.replaceState({}, "", "/");
     });
   }, [isPasswordRecovery, openSignup]);

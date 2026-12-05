@@ -1,10 +1,13 @@
 "use client";
 
 import Image from "next/image";
+import { useParams } from "next/navigation";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import FollowCityButton from "@/components/favorites/FollowCityButton";
 
 export default function CityHeroCard({
   cityName,
+  cityKey,
   placesChipLabel,
   eventsChipLabel,
   servicesChipLabel,
@@ -14,6 +17,8 @@ export default function CityHeroCard({
   showOnLargerScreens = true,
 }) {
   const { t } = useLocale();
+  const routeParams = useParams();
+  const followCityKey = cityKey || (typeof routeParams?.city === "string" ? routeParams.city : "");
   const introCopy =
     String(heroIntro || "").trim() ||
     t("city.fallbackIntro", "{city}'s queer nightlife, trusted spots, and live city signal in one view.").replace("{city}", cityName);
@@ -89,6 +94,7 @@ export default function CityHeroCard({
           <h1 className="max-w-3xl text-4xl font-bold leading-[0.98] tracking-[-0.035em] text-[#f7f2f7] sm:text-5xl lg:text-6xl">
             {cityName}
           </h1>
+          <FollowCityButton cityKey={followCityKey} />
           <p className="qa-city-copy-left mt-4 h-auto max-w-2xl text-pretty text-sm leading-[1.65] text-[#bdb3c2] sm:mt-5 sm:text-base sm:leading-7">
             {introCopy}
           </p>

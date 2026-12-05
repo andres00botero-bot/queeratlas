@@ -1,5 +1,6 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.100.1";
 import webpush from "npm:web-push@3.6.7";
+import { deliverCalendarReminder } from "./reminderDelivery.js";
 
 const corsHeaders = { "content-type": "application/json" };
 
@@ -21,6 +22,12 @@ Deno.serve(async (request) => {
   webpush.setVapidDetails(vapidSubject, vapidPublicKey, vapidPrivateKey);
   const supabase = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
   const dueBefore = new Date().toISOString();
+  // An interrupted process may have sent its notification before crashing.
+  // Expire its claim rather than redeliver and potentially alert twice.
+  const { error: expiryError } = await supabase.from("member_calendar_reminders")
+    .update({ status: "failed", last_error: "Delivery interrupted", updated_at: dueBefore })
+    .eq("status", "sending").lt("updated_at", new Date(Date.now() - 15 * 60 * 1000).toISOString());
+  if (expiryError) return new Response(JSON.stringify({ ok: false, error: "Reminder queue unavailable" }), { status: 500, headers: corsHeaders });
   const { data: reminders, error } = await supabase
     .from("member_calendar_reminders")
     .select("id,user_id,entry_client_id,mode,scheduled_for,attempt_count")
@@ -33,55 +40,29 @@ Deno.serve(async (request) => {
 
   let sent = 0;
   let failed = 0;
+  let cancelled = 0;
   for (const reminder of reminders || []) {
-    const { data: claimed } = await supabase
+    const attemptCount = Number(reminder.attempt_count || 0) + 1;
+    const { data: claimed, error: claimError } = await supabase
       .from("member_calendar_reminders")
-      .update({ status: "sending", attempt_count: Number(reminder.attempt_count || 0) + 1, updated_at: new Date().toISOString() })
+      .update({ status: "sending", attempt_count: attemptCount, updated_at: new Date().toISOString() })
       .eq("id", reminder.id)
       .eq("status", "pending")
+      .eq("scheduled_for", reminder.scheduled_for)
       .select("id")
       .maybeSingle();
+    if (claimError) { failed += 1; continue; }
     if (!claimed) continue;
-
-    const { data: subscriptions } = await supabase
-      .from("member_push_subscriptions")
-      .select("id,endpoint,p256dh,auth_key")
-      .eq("user_id", reminder.user_id)
-      .eq("active", true);
-    const { data: entry } = await supabase
-      .from("member_calendar_entries")
-      .select("title,city,date_key,time_value,status")
-      .eq("user_id", reminder.user_id)
-      .eq("client_id", reminder.entry_client_id)
-      .maybeSingle();
-    const payload = JSON.stringify({
-      title: "QueerAtlas reminder",
-      body: entry?.title ? `${entry.title}${entry.city ? ` · ${entry.city}` : ""}` : "You have a plan coming up.",
-      tag: `calendar-${reminder.id}`,
-      url: "/favorites?tab=calendar",
-    });
-
-    let delivered = false;
-    let lastError = "No active push subscription";
-    for (const subscription of subscriptions || []) {
-      try {
-        await webpush.sendNotification({ endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth_key } }, payload);
-        delivered = true;
-      } catch (pushError) {
-        lastError = String(pushError?.message || pushError);
-        if (pushError?.statusCode === 404 || pushError?.statusCode === 410) {
-          await supabase.from("member_push_subscriptions").update({ active: false, updated_at: new Date().toISOString() }).eq("id", subscription.id);
-        }
-      }
-    }
-
-    await supabase.from("member_calendar_reminders").update(delivered
-      ? { status: "sent", delivered_at: new Date().toISOString(), last_error: null, updated_at: new Date().toISOString() }
-      : { status: "failed", last_error: lastError.slice(0, 500), updated_at: new Date().toISOString() }
-    ).eq("id", reminder.id);
-    if (delivered) sent += 1;
-    else failed += 1;
+    try {
+      const result = await deliverCalendarReminder({
+        reminder: { ...reminder, attempt_count: attemptCount }, client: supabase,
+        sendPush: (subscription, payload) => webpush.sendNotification({ endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth_key } }, payload, { TTL: Math.max(1, Math.min(3600, Math.floor((Date.parse(reminder.scheduled_for) + 3600000 - Date.now()) / 1000))) }),
+      });
+      if (result === "sent") sent += 1;
+      else if (result === "cancelled") cancelled += 1;
+      else failed += 1;
+    } catch { failed += 1; }
   }
 
-  return new Response(JSON.stringify({ ok: true, processed: (reminders || []).length, sent, failed }), { headers: corsHeaders });
+  return new Response(JSON.stringify({ ok: true, processed: (reminders || []).length, sent, failed, cancelled }), { headers: corsHeaders });
 });

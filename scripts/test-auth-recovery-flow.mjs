@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
+import { memberReturnTarget } from "../src/lib/memberReturnTarget.js";
 
 const readSource = (name) => readFile(new URL(`../src/lib/${name}`, import.meta.url), "utf8");
 const [recoverySource, supabaseSource, authSource] = await Promise.all([
@@ -70,6 +71,7 @@ function harness({ hash = "", profileComplete = true, holdPrivacy = false } = {}
     },
   };
   const context = vm.createContext({
+    memberReturnTarget,
     window, localStorage, sessionStorage, console, URLSearchParams, URL, Event, AbortController,
     process: { env: { NEXT_PUBLIC_SUPABASE_URL: "https://project.example.test", NEXT_PUBLIC_SUPABASE_KEY: "fixture-public-key" } },
     queueMicrotask, setTimeout, clearTimeout, setInterval: () => 1, clearInterval() {},

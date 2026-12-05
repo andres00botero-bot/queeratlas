@@ -9,9 +9,9 @@ import { resolveAdminAccess } from "@/lib/adminAccess";
 import { privacyCall, privateAvatar } from "@/lib/memberPrivacy";
 import { prepareMemberImage } from "@/lib/memberImages";
 import { getLocaleFromPathname, toLocalePath } from "@/lib/i18n/localeRouting";
+import { memberReturnTarget } from "@/lib/memberReturnTarget";
 
 const AuthContext = createContext(null);
-const ALLOWED_POST_LOGIN_PREFIXES = ["/", "/privacy-settings", "/ambassador"];
 const MEMBER_AVATAR_BUCKET = "member-avatars";
 const MAX_MEMBER_AVATAR_BYTES = 5 * 1024 * 1024;
 
@@ -77,11 +77,7 @@ function consumePostLoginTarget() {
     return "/";
   }
 
-  const allowed = ALLOWED_POST_LOGIN_PREFIXES.some(
-    (prefix) => raw === prefix || raw.startsWith(`${prefix}?`)
-  );
-
-  return allowed ? raw : "/";
+  return memberReturnTarget(raw);
 }
 
 function clearLocalAuthState() {

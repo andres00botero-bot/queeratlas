@@ -50,6 +50,8 @@ export async function POST(request) {
     const { error: hideError } = await userClient.rpc("qa_privacy_request_deletion");
     if (hideError) return reply({ error: "privacy_unavailable" }, 503);
     hidden = true;
+    const { error: collectionEraseError } = await service.from("member_atlas_collections").delete().eq("user_id", identity.user.id);
+    if (collectionEraseError) throw collectionEraseError;
     const { data: buckets, error: bucketError } = await service.storage.listBuckets();
     if (bucketError) throw bucketError;
     for (const bucket of buckets || []) {

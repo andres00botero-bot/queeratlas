@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Bell, CalendarDays, ChevronLeft, ChevronRight, Map, MapPin, Navigation, Plus, Sparkles, X } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { getAtlasCopy } from "@/lib/i18n/atlasCollections";
 
 function entryTone(kind) {
   if (kind === "event") return { dot: "bg-[#ff78ad]", rail: "bg-[#ff78ad]", label: "Saved event", text: "text-[#ffd8e7]" };
@@ -50,9 +51,11 @@ export default function CalendarMonthExperience({
   onDirections,
   onEnablePush,
   pushState,
+  reminderBusy = false,
   onOpenEvent,
 }) {
   const { locale, t } = useLocale();
+  const atlasCopy = getAtlasCopy(locale);
   const [activeEntry, setActiveEntry] = useState(null);
   const [isDayOpen, setIsDayOpen] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -91,7 +94,7 @@ export default function CalendarMonthExperience({
               <button type="button" onClick={onToday} className="min-h-10 rounded-full px-3 text-xs font-semibold text-[#ffd8e7] transition hover:bg-[#f5a9c6]/9">{t("favorites.today", "Today")}</button>
               <button type="button" onClick={() => onMoveMonth(1)} aria-label={t("favorites.nextMonth", "Next month")} className="flex h-10 w-10 items-center justify-center rounded-full text-white/58 transition hover:bg-white/[0.07] hover:text-white"><ChevronRight size={18} /></button>
             </div>
-            <button type="button" onClick={onEnablePush} disabled={pushState === "loading" || pushState === "enabled"} className="flex min-h-11 items-center gap-2 rounded-full border border-white/10 bg-white/[0.035] px-3 text-xs font-semibold text-white/62 disabled:opacity-60"><Bell size={15} /> {pushState === "enabled" ? t("favorites.on", "On") : t("favorites.reminders", "Reminders")}</button>
+            <button type="button" onClick={onEnablePush} disabled={pushState === "loading"} className="flex min-h-11 items-center gap-2 rounded-full border border-white/10 bg-white/[0.035] px-3 text-xs font-semibold text-white/62 disabled:opacity-60"><Bell size={15} /> {pushState === "enabled" ? atlasCopy.disableNotifications : atlasCopy.enableNotifications}</button>
             <button type="button" onClick={openAdd} className="col-span-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#f5a9c6] px-4 text-xs font-semibold text-[#24131d] shadow-[0_10px_28px_rgba(245,169,198,0.18)] transition hover:bg-[#ffc0d7] sm:w-auto"><Plus size={16} /> {t("favorites.addPlan", "Add plan")}</button>
           </div>
         </header>
@@ -166,7 +169,7 @@ export default function CalendarMonthExperience({
               <button type="button" onClick={() => onOpenEvent(activeEntry)} className="min-h-12 rounded-full border border-white/12 bg-white/[0.045] px-4 text-sm font-semibold text-white/76">{t("favorites.openEvent", "Open event")}</button>
               <button type="button" onClick={() => onDirections(activeEntry)} className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.045] px-4 text-sm font-semibold text-white/76"><Navigation size={15} /> Directions</button>
               <button type="button" onClick={() => onShowOnMap(activeEntry)} className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.045] px-4 text-sm font-semibold text-white/76"><Map size={15} /> Show on map</button>
-              <button type="button" onClick={() => { onSetEventReminder(activeEntry.sourceId, activeEntry.reminderMode === "day_before" ? "off" : "day_before"); setActiveEntry((current) => ({ ...current, reminderMode: current.reminderMode === "day_before" ? "off" : "day_before" })); }} className="min-h-12 rounded-full border border-white/12 bg-white/[0.045] px-4 text-sm font-semibold text-white/76">{activeEntry.reminderMode === "day_before" ? "Remove reminder" : "Remind day before"}</button>
+              <button type="button" disabled={reminderBusy} onClick={async () => { const id = activeEntry.sourceId; const mode = await onSetEventReminder(id, activeEntry.reminderMode === "day_before" ? "off" : "day_before"); if (typeof mode === "string") setActiveEntry((current) => current?.sourceId === id ? { ...current, reminderMode: mode } : current); }} className="min-h-12 rounded-full border border-white/12 bg-white/[0.045] px-4 text-sm font-semibold text-white/76 disabled:opacity-50">{activeEntry.reminderMode === "day_before" ? atlasCopy.reminderOff : atlasCopy.dayBefore}</button>
             </> : null}
             {activeEntry.kind === "personal" ? <><button type="button" onClick={() => onSetPersonalReminder(activeEntry.sourceId, activeEntry.reminderMode === "hour_before" ? "off" : "hour_before")} className="min-h-12 rounded-full border border-white/12 bg-white/[0.045] px-4 text-sm font-semibold text-white/76">{activeEntry.reminderMode === "hour_before" ? "Remove reminder" : "Remind 1 hour before"}</button><button type="button" onClick={() => { onRemovePersonal(activeEntry.sourceId); setActiveEntry(null); }} className="min-h-12 rounded-full border border-[#ff8b82]/18 bg-[#ff8b82]/8 px-4 text-sm font-semibold text-[#ffc5bf]">Remove</button></> : null}
           </div>
