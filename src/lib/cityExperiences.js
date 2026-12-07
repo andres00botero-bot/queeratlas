@@ -1,4 +1,5 @@
 import { EXPANDED_CITY_EXPERIENCES, CITY_SIGHTSEEING_BUSES } from "./cityExperiencesExpansion.js";
+import { MADRID_ADDITIONAL_EXPERIENCES } from "./cityExperiencesSpain.js";
 
 /** Editorial selection. No live prices, dates, ratings or customer identifiers are displayed. */
 const ATTRACTIONS_CJ_BASE = "https://www.kqzyfj.com/click-101928789-17362886";
@@ -6,6 +7,7 @@ const ATTRACTIONS_CJ_BASE = "https://www.kqzyfj.com/click-101928789-17362886";
 export const CITY_EXPERIENCES = {
   ...EXPANDED_CITY_EXPERIENCES,
   madrid: [
+    ...MADRID_ADDITIONAL_EXPERIENCES,
     { id: "reina-sofia", category: "art", bookingUrl: "https://www.booking.com/attractions/es/prko9vezwv4j-reina-sofia-museum-admission.html", checkedAt: "2026-12-05", source: "Booking.com product page and attractions search", active: true },
     { id: "tapas-walk", category: "food", bookingUrl: "https://www.booking.com/attractions/es/prufz46r7zob-guided-walking-tour-with-tapas-tastings.html", checkedAt: "2026-12-05", source: "Booking.com product page; operator WONDER TOURS SL", active: true },
     { id: "royal-palace", category: "history", bookingUrl: "https://www.booking.com/attractions/es/pryxnnuzvdfc-madrid-royal-palace-guided-tour-with-skip-the-line-ticket.html", checkedAt: "2026-12-05", source: "Booking.com attractions search product PRyxNNuzVdFC", active: true },

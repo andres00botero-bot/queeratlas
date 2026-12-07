@@ -56,7 +56,7 @@ export default function CityExperiencesPanel({ city }) {
           </article></li>;
         })}
       </ul>
-      {bus && <a className={styles.busLink} href={getExperienceAffiliateLink(city, bus.id, locale)} target="_blank" rel="sponsored noopener noreferrer" onClick={() => trackKpiEvent("affiliate_click", { city, targetType: "experience", targetId: bus.id, meta: { partner: "booking_com", placement: "city_sightseeing_bus", locale } })}><BusFront size={21} aria-hidden="true" /><span className={styles.busLabel}><strong>{busCopy[0]}</strong><span>{busNote}</span></span><span className={styles.busProvider}>Booking.com <ArrowUpRight size={16} aria-hidden="true" /></span></a>}
+      {bus && <a className={styles.busLink} href={getExperienceAffiliateLink(city, bus.id, locale)} target="_blank" rel="sponsored noopener noreferrer" onClick={() => trackKpiEvent("affiliate_click", { city, targetType: "experience", targetId: bus.id, meta: { partner: "booking_com", placement: "city_sightseeing_bus", locale } })}><BusFront size={21} aria-hidden="true" /><span className={styles.busLabel}><strong>{copy.busTitle || busCopy[0]}</strong><span>{busNote}</span></span><span className={styles.busProvider}>Booking.com <ArrowUpRight size={16} aria-hidden="true" /></span></a>}
       <footer className={styles.footer}><p>{copy.bookingNote}</p><p>{copy.support}</p></footer>
     </section>
   );
