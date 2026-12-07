@@ -4,9 +4,12 @@ import { BATCH_FOUR_CITY_EXPERIENCES_COPY, BATCH_FOUR_EXPERIENCE_NOTES } from ".
 import { BATCH_FIVE_CITY_EXPERIENCES_COPY, BATCH_FIVE_EXPERIENCE_NOTES } from "./cityExperiencesBatchFive.js";
 import { USA_BATCH_ONE_COPY, USA_BATCH_ONE_NOTES } from "./cityExperiencesUsaOne.js";
 import { USA_BATCH_TWO_COPY, USA_BATCH_TWO_NOTES } from "./cityExperiencesUsaTwo.js";
+import { USA_BATCH_THREE_COPY, USA_BATCH_THREE_NOTES } from "./cityExperiencesUsaThree.js";
 
 const languages = ["en", "es", "fr", "de", "pt"];
 const details = {
+  audio: ["Self-guided audio walk", "Paseo autoguiado con audio", "Promenade audio autonome", "Selbstgeführter Audiorundgang", "Passeio autónomo com áudio"],
+  game: ["Digital game · remote host", "Juego digital · anfitrión remoto", "Jeu numérique · animateur à distance", "Digitales Spiel · Remote-Host", "Jogo digital · anfitrião remoto"],
   temples: ["Guided tour · entrance fees extra", "Visita guiada · entradas aparte", "Visite guidée · entrées en supplément", "Führung · Eintritte extra", "Visita guiada · entradas à parte"],
   dinner: ["Dinner cruise", "Crucero con cena", "Dîner-croisière", "Dinnerfahrt", "Cruzeiro com jantar"],
   museum: ["Museum admission", "Entrada al museo", "Entrée au musée", "Museumseintritt", "Entrada no museu"],
@@ -17,6 +20,8 @@ const details = {
   daytrip: ["Day trip from {city}", "Excursión desde {city}", "Excursion depuis {city}", "Tagesausflug ab {city}", "Excursão a partir de {city}"],
 };
 const notes = {
+  audio: ["Check narration language, app requirements and activation instructions. Bring your own phone and headphones.", "Comprueba el idioma, la aplicación y las instrucciones de activación. Lleva tu teléfono y auriculares.", "Vérifiez langue, application et activation. Prévoyez votre téléphone et vos écouteurs.", "Prüfe Audiosprache, App und Aktivierung. Bring dein Smartphone und Kopfhörer mit.", "Confirme o idioma, a aplicação e a ativação. Leve o seu telefone e auscultadores."],
+  game: ["A charged smartphone, GPS and mobile data are needed. Confirm remote-host contact, meeting point and island travel before booking.", "Necesitas teléfono cargado, GPS y datos móviles. Confirma el contacto remoto, el inicio y el viaje a la isla antes de reservar.", "Téléphone chargé, GPS et données mobiles nécessaires. Confirmez le contact distant, le départ et le trajet vers l’île avant de réserver.", "Du brauchst ein geladenes Smartphone, GPS und mobile Daten. Bestätige Remote-Kontakt, Startpunkt und Inselanreise vor der Buchung.", "Precisa de telefone carregado, GPS e dados móveis. Confirme o contacto remoto, o início e a viagem até à ilha antes de reservar."],
   temples: ["Site entrances cost extra. Check the dress code and accessibility; this tour is not wheelchair accessible.", "Las entradas se pagan aparte. Consulta la vestimenta y la accesibilidad; el recorrido no es accesible en silla de ruedas.", "Les entrées sont en supplément. Vérifiez la tenue et l’accessibilité ; ce circuit n’est pas accessible en fauteuil roulant.", "Eintritte kosten extra. Prüfe Kleiderordnung und Zugänglichkeit; diese Tour ist nicht rollstuhlgerecht.", "As entradas são pagas à parte. Consulte o vestuário e a acessibilidade; o passeio não é acessível a cadeiras de rodas."],
   dinner: ["Check the pier, menu, dietary options and drinks included before booking.", "Comprueba el muelle, el menú, las opciones alimentarias y las bebidas incluidas antes de reservar.", "Vérifiez le quai, le menu, les régimes alimentaires pris en charge et les boissons comprises.", "Prüfe Anlegestelle, Menü, Ernährungsoptionen und enthaltene Getränke vor der Buchung.", "Confirme o cais, o menu, as opções alimentares e as bebidas incluídas antes de reservar."],
   museum: ["Check the entrance instructions and included exhibitions before booking.", "Comprueba el acceso y las exposiciones incluidas antes de reservar.", "Vérifiez les consignes d’entrée et les expositions incluses avant de réserver.", "Prüfe vor der Buchung den Einlass und die enthaltenen Ausstellungen.", "Confirme as instruções de entrada e as exposições incluídas antes de reservar."],
@@ -35,6 +40,7 @@ const cities = {
   ...BATCH_FIVE_CITY_EXPERIENCES_COPY,
   ...USA_BATCH_ONE_COPY,
   ...USA_BATCH_TWO_COPY,
+  ...USA_BATCH_THREE_COPY,
   paris: {
     names: ["Paris", "París", "Paris", "Paris", "Paris"],
     intros: ["Great art, a view from the tower and Paris from the river. Four classic stops worth making time for.", "Grandes obras, vistas desde la torre y París desde el río. Cuatro clásicos a los que dedicar tiempo.", "De grandes œuvres, la vue depuis la tour et Paris côté fleuve. Quatre classiques auxquels consacrer du temps.", "Große Kunst, der Blick vom Turm und Paris vom Fluss aus. Vier Klassiker, für die sich Zeit lohnt.", "Grandes obras, a vista da torre e Paris a partir do rio. Quatro clássicos aos quais vale a pena dedicar tempo."],
@@ -281,6 +287,7 @@ const specificNotes = {
   ...BATCH_FIVE_EXPERIENCE_NOTES,
   ...USA_BATCH_ONE_NOTES,
   ...USA_BATCH_TWO_NOTES,
+  ...USA_BATCH_THREE_NOTES,
   "last-supper": ["Use each visitor’s name exactly as on their photo ID. Check arrival instructions before booking.", "Indica el nombre de cada visitante tal como aparece en su documento con foto. Comprueba las instrucciones de llegada.", "Indiquez le nom de chaque visiteur comme sur sa pièce d’identité avec photo. Vérifiez les consignes d’arrivée.", "Gib die Namen aller Besucher genau wie auf ihrem Lichtbildausweis an. Prüfe die Ankunftshinweise.", "Indique o nome de cada visitante tal como no documento de identificação com fotografia. Confirme as instruções de chegada."],
   "castel-angelo": ["Collect the ticket from the host before entry. This listing is not wheelchair accessible.", "Recoge la entrada con el anfitrión antes de acceder. Esta oferta no es accesible en silla de ruedas.", "Récupérez le billet auprès de l’hôte avant l’entrée. Cette offre n’est pas accessible en fauteuil roulant.", "Hole das Ticket vor dem Einlass beim Gastgeber ab. Dieses Angebot ist nicht rollstuhlgerecht.", "Recolha o bilhete junto do anfitrião antes da entrada. Esta oferta não é acessível a cadeiras de rodas."],
   "sf-bay": ["Compare routes if you also book the Alcatraz and bay-cruise combination.", "Compara los recorridos si también reservas la combinación de Alcatraz y crucero por la bahía.", "Comparez les parcours si vous réservez aussi la formule Alcatraz et croisière dans la baie.", "Vergleiche die Routen, falls du auch die Kombination aus Alcatraz und Buchtfahrt buchst.", "Compare os percursos se também reservar a combinação de Alcatraz e cruzeiro na baía."],

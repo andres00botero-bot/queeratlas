@@ -18,11 +18,13 @@ Four offers per city. Separate bus/trolley links for all except Orlando. The I-R
 
 Philadelphia, New Orleans, Atlanta, Dallas, Denver, Austin.
 
-Four offers per city, with separate verified hop-on/hop-off links in Philadelphia and New Orleans. Atlanta uses a clearly described multi-attraction CityPASS, not a standalone aquarium ticket. Atlanta trolley, Denver bus and Dallas open-air van are guided routes, not hop-on/hop-off passes. Dallas trolley excluded from the bus row: despite its legacy URL, the current operator describes a fixed tour without stops. Meow Wolf Grapevine is outside central Dallas; Red Rocks is an excursion outside Denver, not a concert ticket. Lake Austin is distinct from Lady Bird Lake. USA coverage is now 17 of 20 destinations; only the final batch remains.
+Four offers per city, with separate verified hop-on/hop-off links in Philadelphia and New Orleans. Atlanta uses a clearly described multi-attraction CityPASS, not a standalone aquarium ticket. Atlanta trolley, Denver bus and Dallas open-air van are guided routes, not hop-on/hop-off passes. Dallas trolley excluded from the bus row: despite its legacy URL, the current operator describes a fixed tour without stops. Meow Wolf Grapevine is outside central Dallas; Red Rocks is an excursion outside Denver, not a concert ticket. Lake Austin is distinct from Lady Bird Lake. After batch 2, USA coverage was 17 of 20 destinations.
 
-## Final batch: smaller destinations
+## Batch 3: smaller destinations — reviewed 2026-12-07
 
-Palm Springs, Provincetown, Fire Island (`fireisland`). Verify departures, seasonality and actual destination coverage. Do not invent four offers or substitute a distant city if Booking inventory is insufficient. Report verified gaps explicitly.
+Palm Springs: four offers (Aerial Tramway, celebrity-home tour, San Andreas Fault jeep tour meeting in Indio, drag brunch). Provincetown: two offers (Martinis & Mingle guided outing, explicitly self-guided LGBTQ-history audio walk). Fire Island (`fireisland`): one local Ocean Beach digital scavenger hunt with a remote host, independently confirmed by the operator's Eventbrite listing at Scoops, 310 Bay Walk.
+
+All 20 USA destinations now have at least one selected offer, but only 18 meet the four-offer target. Provincetown and Fire Island have limited selections, not complete four-offer coverage. No additional buses verified. Audio walks and remote games are labelled explicitly; neither is sold as admission or an in-person guide. Excluded repeated scavenger hunts, mainland Bay Shore/Sayville substitutes, distant Death Valley audio tours and unverified lighthouse products. No verified Booking product links found for Provincetown whale/dune tours. Revisit these two destinations only when new suitable inventory becomes verifiable.
 
 ## Completion check
 
