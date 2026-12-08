@@ -97,7 +97,7 @@ for (const sitemapFunction of ["getVenueSitemapEntries", "getEventSitemapEntries
   const sitemapFunctionSource = sitemapEntries.slice(start, end);
   assert.match(
     sitemapFunctionSource,
-    /locales: \["en", "es", "de"\]/,
+    /excludedLocales: (?:isPublishedHotel\(venue\) \? \[\] : )?\["fr"\]/,
     `${sitemapFunction} must omit deliberate French noindex detail URLs.`,
   );
 }

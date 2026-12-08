@@ -52,6 +52,18 @@ assert.deepEqual(eventUrls, [
   "https://www.queeratlas.app/berlin/events/pride-night--event-1",
 ]);
 
+assert.deepEqual(buildPublishedEntityIndexNowUrls("service", {
+  city: "new_york", name: "Community Center", id: 12,
+}), [
+  "https://www.queeratlas.app/new-york",
+  "https://www.queeratlas.app/new-york/services/community-center--12",
+]);
+assert.equal(isAllowedIndexNowUrl("/new_york"), false);
+assert.equal(isAllowedIndexNowUrl("/unknown-city/services/test--1"), false);
+assert.equal(buildPublishedEntityIndexNowUrls("event", {
+  city: "New Orleans", name: "Gay Easter Parade New Orleans 2027", id: 898,
+}).at(-1), "https://www.queeratlas.app/new-orleans/events/gay-easter-parade-new-orleans-2027--898");
+
 const payload = buildIndexNowPayload(INDEXNOW_KEY, eventUrls);
 assert.equal(payload.host, "www.queeratlas.app");
 assert.equal(payload.keyLocation, INDEXNOW_KEY_LOCATION);
@@ -72,3 +84,37 @@ const publicKeyFile = readFileSync(`public/${INDEXNOW_KEY}.txt`, "utf8").trim();
 assert.equal(publicKeyFile, INDEXNOW_KEY);
 
 console.log("[indexnow] PASSED");
+
+const { notifyAdminEntityChange } = await import("../src/lib/seo/indexNowClient.js");
+const originalFetch = globalThis.fetch;
+const requests = [];
+try {
+  globalThis.fetch = async (path, options) => {
+    requests.push({ path, ...JSON.parse(options.body) });
+    return Response.json({ ok: true });
+  };
+  const client = { auth: { getSession: async () => ({ data: { session: { access_token: "mock" } } }) } };
+  const previous = { city: "New Orleans", name: "Old Name" };
+  await notifyAdminEntityChange(client, "event", previous, null);
+  await notifyAdminEntityChange({}, "event", previous, { id: 898 });
+  assert.equal(requests.length, 0);
+  await notifyAdminEntityChange(client, "event", previous, { id: 898 }, "Next Name");
+  assert.deepEqual(requests[0], {
+    path: "/api/admin/indexnow",
+    source: "admin-update",
+    urls: [
+      "https://www.queeratlas.app/events/calendar",
+      "https://www.queeratlas.app/new-orleans",
+      "https://www.queeratlas.app/new-orleans/events/old-name--898",
+      "https://www.queeratlas.app/new-orleans/events/next-name--898",
+    ],
+  });
+  for (const [type, folder] of [["place", "venues"], ["service", "services"], ["event", "events"]]) {
+    await notifyAdminEntityChange(client, type, previous, { id: 898 });
+    assert.equal(requests.at(-1).source, "admin-delete");
+    assert.equal(requests.at(-1).urls.at(-1), `https://www.queeratlas.app/new-orleans/${folder}/old-name--898`);
+  }
+} finally {
+  globalThis.fetch = originalFetch;
+}
+console.log("[indexnow] admin changes PASSED");

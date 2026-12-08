@@ -1,4 +1,8 @@
+import { hasLocalizedCityGuide } from "@/lib/cityGuideTranslations";
+import { isVenueAccessRestricted } from "@/lib/venueAccessPolicy";
+import { isPublishedHotel } from "@/lib/seo/entityIndexing";
 import { listCityRegistry } from "@/lib/server/cityRegistry";
+import { cityPath } from "@/lib/cityRouting";
 import { listCityClusterTopics } from "@/lib/seo/cityClusters";
 import { buildEventPath, buildServicePath, buildVenuePath } from "@/lib/seo/entitySlug";
 import { resolveEntityLastModified } from "@/lib/seo/entityIndexing";
@@ -61,14 +65,14 @@ function canonicalEntries(entries = []) {
 
 function withLanguageAlternates(entries = [], { locales = getSearchReadyLocales() } = {}) {
   const searchReadyLocales = new Set(locales);
-  return entries.flatMap((entry) => {
+  return entries.flatMap(({ excludedLocales = [], ...entry }) => {
     const englishUrl = String(entry.url || "");
     if (!englishUrl.startsWith(QA_SITE_URL)) return [];
     const path = englishUrl.slice(QA_SITE_URL.length) || "/";
     const languages = { en: englishUrl, "x-default": englishUrl };
     const variants = [{ ...entry, languages }];
     for (const language of getSearchReadyLocales().filter((locale) => locale !== "en")) {
-      if (!searchReadyLocales.has(language)) continue;
+      if (!searchReadyLocales.has(language) || excludedLocales.includes(language)) continue;
       const localizedUrl = `${QA_SITE_URL}${localePath(path, language)}`;
       languages[language] = localizedUrl;
       variants.push({ ...entry, url: localizedUrl, languages });
@@ -128,8 +132,9 @@ export async function getPageSitemapEntries() {
     priority: route === "" ? 1 : route === "/now/news" ? 0.95 : ["/cities", "/events/calendar"].includes(route) ? 0.9 : route === "/dictionary" ? 0.82 : 0.75,
   }));
 
-  const cityEntries = cityKeys.map((city) => entryWithDate({
-    url: `${QA_SITE_URL}/${city}`,
+  const cityEntries = cityKeys.filter((city) => !isVenueAccessRestricted(city)).map((city) => entryWithDate({
+    url: `${QA_SITE_URL}${cityPath(city)}`,
+    excludedLocales: ["fr", "pt"].filter((locale) => !hasLocalizedCityGuide(city, locale)),
     changeFrequency: "weekly",
     priority: 0.9,
   }, cityDates.get(city)));
@@ -158,6 +163,7 @@ export async function getPageSitemapEntries() {
       return [entryWithDate({
         url: `${QA_SITE_URL}/${city}/discover/${topic.key}`,
         changeFrequency: "weekly",
+        excludedLocales: topic.key !== "queer-hotels" && !hasLocalizedCityGuide(city, "fr") ? ["fr"] : [],
         priority: CLUSTER_INTENT_PRIORITY[topic.intent] || 0.8,
       }, cityDates.get(city))];
     });
@@ -224,10 +230,11 @@ export async function getVenueSitemapEntries() {
     listCityRegistry({ indexableOnly: true }),
   ]);
   const indexableCities = new Set(registryCities.map((city) => city.key));
-  // Detail pages inherit the same reviewed language set as robots and hreflang.
+  // French hotel pages are indexable. Other French detail pages declare noindex.
   return canonicalEntries(withLanguageAlternates(venues.filter((venue) => venue.type === "hotel" || indexableCities.has(normalizeCitySlug(venue?.city))).map((venue) => entryWithDate({
     url: `${QA_SITE_URL}${buildVenuePath(venue.city, venue)}`,
     changeFrequency: "monthly",
+    excludedLocales: isPublishedHotel(venue) ? [] : ["fr"],
     priority: 0.72,
   }, resolveEntityLastModified(venue))), { locales: getSearchReadyLocales() }));
 }
@@ -241,6 +248,7 @@ export async function getEventSitemapEntries() {
   return canonicalEntries(withLanguageAlternates(events.filter((event) => indexableCities.has(normalizeCitySlug(event?.city))).map((event) => entryWithDate({
     url: `${QA_SITE_URL}${buildEventPath(event.city, event)}`,
     changeFrequency: "daily",
+    excludedLocales: ["fr"],
     priority: 0.76,
   }, resolveEntityLastModified(event))), { locales: getSearchReadyLocales() }));
 }
@@ -254,6 +262,7 @@ export async function getServiceSitemapEntries() {
   return canonicalEntries(withLanguageAlternates(services.filter((service) => indexableCities.has(normalizeCitySlug(service?.city))).map((service) => entryWithDate({
     url: `${QA_SITE_URL}${buildServicePath(service.city, service)}`,
     changeFrequency: "monthly",
+    excludedLocales: ["fr"],
     priority: 0.68,
   }, resolveEntityLastModified(service))), { locales: getSearchReadyLocales() }));
 }

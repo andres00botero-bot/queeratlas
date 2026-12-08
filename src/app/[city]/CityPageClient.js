@@ -38,6 +38,7 @@ import { categoryMapMarker } from "@/features/city/categoryMapMarker";
 import { loadMapboxGl } from "@/lib/mapboxGlLoader";
 import { fetchServicesQuery } from "@/lib/servicesDataApi";
 import { supabase } from "@/lib/supabase";
+import { notifyAdminEntityChange } from "@/lib/seo/indexNowClient";
 import { buildPlaceSafetySignalMap } from "@/lib/placeSafetySignals";
 import { buildVenueIntelPayload, hasVenueIntel } from "@/lib/venueIntel";
 import { buildEventIntelPayload, buildServiceIntelPayload, hasEventIntel, hasServiceIntel } from "@/lib/entityIntel";
@@ -3876,6 +3877,7 @@ export default function CityPageClient({ indexableContent = null }) {
           showToast(error.message || "Could not save venue changes.", { tone: "warn", duration: 2600 });
           return;
         }
+        void notifyAdminEntityChange(supabase, "place", selectedPlace, updateResult.data, payload.name);
       } else {
         let insertPayload = {
           ...payload,
@@ -3980,6 +3982,7 @@ export default function CityPageClient({ indexableContent = null }) {
         return;
       }
 
+      void notifyAdminEntityChange(supabase, "place", selectedPlace, deleted);
       await reloadPlaces();
       closePlace();
       showToast("Venue deleted.", { tone: "ok", duration: 2000 });
@@ -4185,6 +4188,7 @@ export default function CityPageClient({ indexableContent = null }) {
           showToast(error.message || "Could not save event changes.", { tone: "warn", duration: 2600 });
           return;
         }
+        void notifyAdminEntityChange(supabase, "event", selectedEvent, updateResult.data, payload.name);
       } else {
         const insertPayload = {
           ...payload,
@@ -4362,16 +4366,19 @@ export default function CityPageClient({ indexableContent = null }) {
         return;
       }
 
-      const { error } = await supabase
+      const { data: deleted, error } = await supabase
         .from("events")
         .delete()
-        .eq("id", dbId);
+        .eq("id", dbId)
+        .select("id")
+        .single();
 
       if (error) {
         showToast(error.message || "Could not delete event.", { tone: "warn", duration: 2600 });
         return;
       }
 
+      void notifyAdminEntityChange(supabase, "event", selectedEvent, deleted);
       await fetchEvents();
       closeEvent();
       showToast("Event deleted.", { tone: "ok", duration: 2000 });
@@ -4482,6 +4489,7 @@ export default function CityPageClient({ indexableContent = null }) {
         return;
       }
 
+      if (isAdmin) void notifyAdminEntityChange(supabase, "service", selectedService, updateResult.data, payload.name);
       await fetchServices();
       setServiceAdminOpen(false);
       showToast("Service updated and saved.", { tone: "ok", duration: 2100 });
@@ -4493,6 +4501,7 @@ export default function CityPageClient({ indexableContent = null }) {
   }, [
     canEditSelectedService,
     fetchServices,
+    isAdmin,
     resolveServiceDbId,
     selectedService,
     serviceAdminDraft,
@@ -4584,16 +4593,19 @@ export default function CityPageClient({ indexableContent = null }) {
         return;
       }
 
-      const { error } = await supabase
+      const { data: deleted, error } = await supabase
         .from("services")
         .delete()
-        .eq("id", dbId);
+        .eq("id", dbId)
+        .select("id")
+        .single();
 
       if (error) {
         showToast(error.message || "Could not delete service.", { tone: "warn", duration: 2600 });
         return;
       }
 
+      void notifyAdminEntityChange(supabase, "service", selectedService, deleted);
       await fetchServices();
       closeService();
       showToast("Service deleted.", { tone: "ok", duration: 2000 });

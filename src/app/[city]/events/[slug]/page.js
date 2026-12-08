@@ -1,3 +1,4 @@
+import { entityLocaleCopy } from "@/lib/seo/localeListingCopy";
 import FormattedDescription from "@/components/ui/FormattedDescription";
 import { descriptionPlainText } from "@/lib/descriptionFormat";
 import LegacyVibe from "@/components/ui/LegacyVibe";
@@ -257,14 +258,15 @@ export async function generateMetadata({ params }) {
   const normalizedEvent = normalizeEventRange(event);
   const searchCopy = getEntitySearchCopy({ kind: "event", city, cityName, entity: normalizedEvent });
   const isFrench = locale === "fr";
-  const title = searchCopy?.title || (isFrench
+  const translated = entityLocaleCopy(locale, event.name, cityName, "event", String(normalizedEvent.startDate || ""));
+  const title = translated?.title || searchCopy?.title || (isFrench
     ? `${event.name} à ${cityName} | Guide des événements Queer Atlas`
     : `${event.name} (${cityName}) | Queer Atlas Event Guide`);
-  const description = isFrench
+  const description = translated?.description || (isFrench
     ? `${event.name} à ${cityName} : date, lieu, ambiance et contexte queer pratique.`
     : searchCopy?.description ||
       descriptionPlainText(event?.description) ||
-      `${event.name} in ${cityName}: date, location, vibe and safer queer nightlife context.`;
+      `${event.name} in ${cityName}: date, location, vibe and safer queer nightlife context.`);
   const quality = evaluateEventSeoQuality(event);
 
   return {

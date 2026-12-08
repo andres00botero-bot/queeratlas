@@ -1,3 +1,4 @@
+import { citySlug } from "../cityRouting.js";
 import { cityCoreConfig } from "../cityCore.js";
 import { listSeoReports } from "./reportsIndex.js";
 import { isIndexableTopicHub, isTier1CityTopic } from "./indexingTier.js";
@@ -31,16 +32,8 @@ const STATIC_PATHS = new Set([
   "/privacy",
   "/community-policy",
 ]);
-const CITY_PATHS = new Set(Object.keys(cityCoreConfig));
+const CITY_PATHS = new Set(Object.keys(cityCoreConfig).map(citySlug));
 const REPORT_PATHS = new Set(listSeoReports().map((report) => report.slug));
-
-function normalizeCity(value = "") {
-  return String(value || "")
-    .trim()
-    .toLowerCase()
-    .replace(/[-\s]+/g, "_")
-    .replace(/_+/g, "_");
-}
 
 function slugify(value = "") {
   return String(value || "")
@@ -108,12 +101,12 @@ export function isAllowedIndexNowUrl(candidate = "") {
     return REPORT_PATHS.has(segments[1]);
   }
   if (segments.length === 3 && segments[1] === "discover") {
-    return CITY_PATHS.has(segments[0]) && isTier1CityTopic(segments[0], segments[2]);
+    return Object.hasOwn(cityCoreConfig, segments[0]) && isTier1CityTopic(segments[0], segments[2]);
   }
   if (
     segments.length === 3 &&
     CITY_PATHS.has(segments[0]) &&
-    (segments[1] === "events" || segments[1] === "venues")
+    (segments[1] === "events" || segments[1] === "venues" || segments[1] === "services")
   ) {
     return SAFE_ENTITY_SLUG_PATTERN.test(segments[2]);
   }
@@ -141,7 +134,7 @@ export function filterIndexNowUrls(candidates = [], limit = 100) {
 
 export function buildPublishedEntityIndexNowUrls(entityType = "", entity = {}, submission = {}) {
   const type = String(entityType || "").trim().toLowerCase();
-  const city = normalizeCity(entity?.city || submission?.city || submission?.payload?.city || "");
+  const city = citySlug(entity?.city || submission?.city || submission?.payload?.city || "");
   const cityPath = CITY_PATHS.has(city) ? `/${city}` : "";
   const urls = [];
 
@@ -155,6 +148,10 @@ export function buildPublishedEntityIndexNowUrls(entityType = "", entity = {}, s
   }
   if (cityPath && entitySlug && type === "place") {
     urls.push(`${cityPath}/venues/${entitySlug}`);
+  }
+
+  if (cityPath && entitySlug && type === "service") {
+    urls.push(`${cityPath}/services/${entitySlug}`);
   }
 
   return filterIndexNowUrls(urls).accepted;

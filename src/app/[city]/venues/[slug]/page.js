@@ -1,3 +1,4 @@
+import { venueLocaleCopy } from "@/lib/seo/localeListingCopy";
 import VenueDetailPage from "@/components/city/VenueDetailPage";
 import { descriptionPlainText } from "@/lib/descriptionFormat";
 import { serializeJsonLd } from "@/lib/jsonLd";
@@ -189,14 +190,15 @@ export async function generateMetadata({ params }) {
   const isFrench = locale === "fr";
   const hotel = isPublishedHotel(place);
   const hotelLocation = place.name.toLowerCase().includes(cityName.toLowerCase()) ? "" : ` · ${cityName}`;
-  const title = hotel ? `${place.name}${hotelLocation} | Queer Atlas Hotel Guide` : searchCopy?.title || (isFrench
+  const translated = isFrench && !hotel && !searchCopy?.title ? null : venueLocaleCopy(locale, place.name, cityName);
+  const title = translated?.title || (hotel ? `${place.name}${hotelLocation} | Queer Atlas Hotel Guide` : searchCopy?.title || (isFrench
     ? `${place.name} à ${cityName} | Guide des lieux Queer Atlas`
-    : `${place.name} (${cityName}) | Queer Atlas Venue Guide`);
-  const description = hotel && !isFrench && String(place.id) === "84" ? "Explore Axel Hotel Berlin, an adults-only hotel in Schöneberg. Find its location, practical details for your stay and booking information." : isFrench
+    : `${place.name} (${cityName}) | Queer Atlas Venue Guide`));
+  const description = translated?.description || (hotel && !isFrench && String(place.id) === "84" ? "Explore Axel Hotel Berlin, an adults-only hotel in Schöneberg. Find its location, practical details for your stay and booking information." : isFrench
     ? `${place.name} à ${cityName} : horaires, ambiance, localisation et contexte queer pratique.`
     : searchCopy?.description ||
       descriptionPlainText(place?.description) ||
-      `${place.name} in ${cityName}: opening hours, vibe, location, and trusted queer nightlife context.`;
+      `${place.name} in ${cityName}: opening hours, vibe, location, and trusted queer nightlife context.`);
   const quality = evaluateVenueSeoQuality(place);
 
   return {

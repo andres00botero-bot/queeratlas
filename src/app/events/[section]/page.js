@@ -1,3 +1,4 @@
+import { eventSectionCopy } from "@/lib/seo/localeListingCopy";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
@@ -48,7 +49,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const locale = normalizeLocale((await headers()).get("x-qa-locale"));
   const { section } = await params;
-  const config = EVENT_SECTIONS[section];
+  const config = eventSectionCopy(section, locale, EVENT_SECTIONS[section]);
   if (!config) return {};
   const canonical = `/events/${section}`;
 
@@ -74,7 +75,7 @@ export async function generateMetadata({ params }) {
 export default async function EventSectionPage({ params }) {
   const locale = normalizeLocale((await headers()).get("x-qa-locale"));
   const { section } = await params;
-  const config = EVENT_SECTIONS[section];
+  const config = eventSectionCopy(section, locale, EVENT_SECTIONS[section]);
   if (!config) notFound();
 
   const url = `${QA_SITE_URL}${localePath(`/events/${section}`, locale)}`;

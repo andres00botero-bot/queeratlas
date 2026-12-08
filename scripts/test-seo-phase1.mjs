@@ -6,6 +6,8 @@ import {
 } from "../src/lib/seo/entityIndexing.js";
 import { buildSitemapIndexXml, buildUrlSetXml } from "../src/lib/seo/sitemapXml.js";
 import { readFileSync } from "node:fs";
+import { cityPath } from "../src/lib/cityRouting.js";
+import { normalizeRegistrySlug } from "../src/lib/cityRegistryShared.js";
 
 const failures = [];
 const assert = (condition, message) => {
@@ -95,6 +97,10 @@ assert(duplicated.length === 0, "exact duplicate editorial descriptions must be 
 const urlSet = buildUrlSetXml([{ url: "https://www.queeratlas.app/a&b", lastModified: "2026-08-04" }]);
 assert(urlSet.includes("a&amp;b") && urlSet.includes("<lastmod>"), "URL sitemap must escape XML and include verified lastmod");
 const sitemapIndex = buildSitemapIndexXml(["/sitemap-venues.xml"]);
+const sitemapSource = readFileSync(new URL("../src/lib/seo/sitemapEntries.js", import.meta.url), "utf8");
+assert(cityPath(normalizeRegistrySlug("New Delhi")) === "/new-delhi"
+  && sitemapSource.includes('url: `${QA_SITE_URL}${cityPath(city)}`'),
+  "city sitemap entries must use the public city path instead of redirecting registry keys");
 assert(sitemapIndex.includes("<sitemapindex") && sitemapIndex.includes("sitemap-venues.xml"), "root sitemap must be an index");
 
 if (failures.length) {

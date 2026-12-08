@@ -1,3 +1,4 @@
+import { entityLocaleCopy } from "@/lib/seo/localeListingCopy";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import Link from "next/link";
 import { cache } from "react";
@@ -67,13 +68,14 @@ export async function generateMetadata({ params }) {
   const cityName = cityNameFromConfig(coreConfig, city);
   const canonicalPath = buildServicePath(city, service);
   const isFrench = locale === "fr";
-  const title = isFrench
+  const translated = entityLocaleCopy(locale, service.name, cityName, "service");
+  const title = translated?.title || (isFrench
     ? `${service.name} à ${cityName} | Guide des services Queer Atlas`
-    : `${service.name} (${cityName}) | Queer Atlas Service Guide`;
-  const description = isFrench
+    : `${service.name} (${cityName}) | Queer Atlas Service Guide`);
+  const description = translated?.description || (isFrench
     ? `${service.name} à ${cityName} : informations pratiques et contexte local.`
     : String(service?.description || "").trim() ||
-      `${service.name} in ${cityName}: practical information and local context.`;
+      `${service.name} in ${cityName}: practical information and local context.`);
   const quality = evaluateServiceSeoQuality(service);
 
   return {
