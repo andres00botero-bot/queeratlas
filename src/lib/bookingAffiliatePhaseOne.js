@@ -3205,6 +3205,21 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6563",city:"sofia",hotelName:"BlaBla Hostel",bookingUrl:"https://www.booking.com/hotel/bg/h2o-family.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-05"},
   {placeId:"6564",city:"sofia",hotelName:"B1 Boutique Hotel Sofia",bookingUrl:"https://www.booking.com/hotel/bg/one-sofia.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-05"},
   {placeId:"6565",city:"sofia",hotelName:"Elegance Hostel & Guesthouse",bookingUrl:"https://www.booking.com/hotel/bg/the-danish-hostel-in-sofia.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-05"},
+  {placeId:"841",city:"bucharest",hotelName:"Capital Plaza",bookingUrl:"https://www.booking.com/hotel/ro/capital-plaza.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-08"},
+  {placeId:"6574",city:"bucharest",hotelName:"Epoque Hotel",bookingUrl:"https://www.booking.com/hotel/ro/epoque.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-08"},
+  {placeId:"6575",city:"bucharest",hotelName:"Berthelot Hotel",bookingUrl:"https://www.booking.com/hotel/ro/berthelot.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-08"},
+  {placeId:"6576",city:"bucharest",hotelName:"Vilacrosse Boutique Inn",bookingUrl:"https://www.booking.com/hotel/ro/vilacrosse-boutique-inn.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-08"},
+  {placeId:"6577",city:"bucharest",hotelName:"Rembrandt Hotel",bookingUrl:"https://www.booking.com/hotel/ro/rembrandt.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-08"},
+  {placeId:"6578",city:"bucharest",hotelName:"InterContinental Athénée Palace Bucharest",bookingUrl:"https://www.booking.com/hotel/ro/intercontinental-athenee-palace-bucharest.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-08"},
+  {placeId:"6579",city:"bucharest",hotelName:"Radisson Blu Hotel Bucharest",bookingUrl:"https://www.booking.com/hotel/ro/radisson-sas-bucharest.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-08"},
+  {placeId:"6622",city:"tokyo",hotelName:"Hotel Gracery Shinjuku",bookingUrl:"https://www.booking.com/hotel/jp/gracery-shinjuku.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-09"},
+  {placeId:"6623",city:"tokyo",hotelName:"Citadines Shinjuku Tokyo",bookingUrl:"https://www.booking.com/hotel/jp/citadines-shinjuku-tokyo.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-09"},
+  {placeId:"6624",city:"tokyo",hotelName:"HOTEL & SPA J-MEX",bookingUrl:"https://www.booking.com/hotel/jp/j-mex.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-09"},
+  {placeId:"6625",city:"tokyo",hotelName:"Imperial Hotel Tokyo",bookingUrl:"https://www.booking.com/hotel/jp/imperial-tokyo.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-09"},
+  {placeId:"6626",city:"tokyo",hotelName:"Hyatt Regency Tokyo",bookingUrl:"https://www.booking.com/hotel/jp/hyatt-regency-tokyo.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-09"},
+  {placeId:"6627",city:"tokyo",hotelName:"Keio Plaza Hotel Tokyo",bookingUrl:"https://www.booking.com/hotel/jp/keio-plaza-tokyo.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-09"},
+  {placeId:"6628",city:"tokyo",hotelName:"Imano Tokyo Hostel",bookingUrl:"https://www.booking.com/hotel/jp/imano-tokyo-hostel.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-09"},
+  {placeId:"6629",city:"tokyo",hotelName:"Anshin Oyado Shinjuku",bookingUrl:"https://www.booking.com/hotel/jp/capsule-anshin-oyado-shinjuku-tokyo.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-09"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
