@@ -3220,6 +3220,13 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6627",city:"tokyo",hotelName:"Keio Plaza Hotel Tokyo",bookingUrl:"https://www.booking.com/hotel/jp/keio-plaza-tokyo.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-09"},
   {placeId:"6628",city:"tokyo",hotelName:"Imano Tokyo Hostel",bookingUrl:"https://www.booking.com/hotel/jp/imano-tokyo-hostel.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-09"},
   {placeId:"6629",city:"tokyo",hotelName:"Anshin Oyado Shinjuku",bookingUrl:"https://www.booking.com/hotel/jp/capsule-anshin-oyado-shinjuku-tokyo.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-09"},
+  {placeId:"6655",city:"osaka",hotelName:"UMEDAHOLIC HOTEL",bookingUrl:"https://www.booking.com/hotel/jp/umedaholic.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-09"},
+  {placeId:"6656",city:"osaka",hotelName:"W Osaka",bookingUrl:"https://www.booking.com/hotel/jp/w-osaka.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-09"},
+  {placeId:"6657",city:"osaka",hotelName:"Zentis Osaka",bookingUrl:"https://www.booking.com/hotel/jp/jia-cheng-paresuhoteruda-ban-tang-dao-bang-puroziekuto.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-09"},
+  {placeId:"6658",city:"osaka",hotelName:"voco Osaka Central",bookingUrl:"https://www.booking.com/hotel/jp/voco-osaka-central-an-ihg.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-09"},
+  {placeId:"6659",city:"osaka",hotelName:"HOTEL THE FLAG Shinsaibashi",bookingUrl:"https://www.booking.com/hotel/jp/the-flag.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-09"},
+  {placeId:"6660",city:"osaka",hotelName:"The Rise Osaka Kitashinchi",bookingUrl:"https://www.booking.com/hotel/jp/raizuhoteruda-ban-bei-xin-di-da-ban-fu-da-ban-shi12.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-09"},
+  {placeId:"6661",city:"osaka",hotelName:"Tennoji Crystal Hotel",bookingUrl:"https://www.booking.com/hotel/jp/shitennouji-crystal-hotel.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-09"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
