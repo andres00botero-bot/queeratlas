@@ -11,6 +11,7 @@ import { CANADA_EXPERIENCES_COPY, CANADA_EXPERIENCE_NOTES } from "./cityExperien
 import { FRANCE_EXPERIENCES_COPY, FRANCE_EXPERIENCE_NOTES } from "./cityExperiencesFrance.js";
 import { ITALY_EXPERIENCES_COPY, ITALY_EXPERIENCE_NOTES } from "./cityExperiencesItaly.js";
 import { EUROPE_TWO_EXPERIENCES_COPY, EUROPE_TWO_EXPERIENCE_NOTES } from "./cityExperiencesEuropeTwo.js";
+import { TOKYO_EXPERIENCES_COPY, TOKYO_EXPERIENCE_NOTES } from "./cityExperiencesTokyo.js";
 
 const languages = ["en", "es", "fr", "de", "pt"];
 const details = {
@@ -53,6 +54,7 @@ const cities = {
   ...FRANCE_EXPERIENCES_COPY,
   ...ITALY_EXPERIENCES_COPY,
   ...EUROPE_TWO_EXPERIENCES_COPY,
+  ...TOKYO_EXPERIENCES_COPY,
   paris: {
     names: ["Paris", "París", "Paris", "Paris", "Paris"],
     intros: ["Great art, a view from the tower and Paris from the river. Four classic stops worth making time for.", "Grandes obras, vistas desde la torre y París desde el río. Cuatro clásicos a los que dedicar tiempo.", "De grandes œuvres, la vue depuis la tour et Paris côté fleuve. Quatre classiques auxquels consacrer du temps.", "Große Kunst, der Blick vom Turm und Paris vom Fluss aus. Vier Klassiker, für die sich Zeit lohnt.", "Grandes obras, a vista da torre e Paris a partir do rio. Quatro clássicos aos quais vale a pena dedicar tempo."],
@@ -306,6 +308,7 @@ const specificNotes = {
   ...FRANCE_EXPERIENCE_NOTES,
   ...ITALY_EXPERIENCE_NOTES,
   ...EUROPE_TWO_EXPERIENCE_NOTES,
+  ...TOKYO_EXPERIENCE_NOTES,
   "last-supper": ["Use each visitor’s name exactly as on their photo ID. Check arrival instructions before booking.", "Indica el nombre de cada visitante tal como aparece en su documento con foto. Comprueba las instrucciones de llegada.", "Indiquez le nom de chaque visiteur comme sur sa pièce d’identité avec photo. Vérifiez les consignes d’arrivée.", "Gib die Namen aller Besucher genau wie auf ihrem Lichtbildausweis an. Prüfe die Ankunftshinweise.", "Indique o nome de cada visitante tal como no documento de identificação com fotografia. Confirme as instruções de chegada."],
   "castel-angelo": ["Collect the ticket from the host before entry. This listing is not wheelchair accessible.", "Recoge la entrada con el anfitrión antes de acceder. Esta oferta no es accesible en silla de ruedas.", "Récupérez le billet auprès de l’hôte avant l’entrée. Cette offre n’est pas accessible en fauteuil roulant.", "Hole das Ticket vor dem Einlass beim Gastgeber ab. Dieses Angebot ist nicht rollstuhlgerecht.", "Recolha o bilhete junto do anfitrião antes da entrada. Esta oferta não é acessível a cadeiras de rodas."],
   "sf-bay": ["Compare routes if you also book the Alcatraz and bay-cruise combination.", "Compara los recorridos si también reservas la combinación de Alcatraz y crucero por la bahía.", "Comparez les parcours si vous réservez aussi la formule Alcatraz et croisière dans la baie.", "Vergleiche die Routen, falls du auch die Kombination aus Alcatraz und Buchtfahrt buchst.", "Compare os percursos se também reservar a combinação de Alcatraz e cruzeiro na baía."],
