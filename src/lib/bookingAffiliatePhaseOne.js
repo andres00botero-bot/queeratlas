@@ -3241,6 +3241,13 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6701",city:"bangkok",hotelName:"SO/ Bangkok",bookingUrl:"https://www.booking.com/hotel/th/so-sofitel-bangkok.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
   {placeId:"6702",city:"bangkok",hotelName:"ibis Styles Bangkok Silom",bookingUrl:"https://www.booking.com/hotel/th/ibis-styles-bangkok-silom.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
   {placeId:"6703",city:"bangkok",hotelName:"I Residence Hotel Silom",bookingUrl:"https://www.booking.com/hotel/th/i-residence.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
+  {placeId:"2370",city:"phuket",hotelName:"CC's Hideaway",bookingUrl:"https://www.booking.com/hotel/th/cc-s-hideaway-karon.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
+  {placeId:"6722",city:"phuket",hotelName:"Phuket Gay Homestay",bookingUrl:"https://www.booking.com/hotel/th/phuket-gay-homestay.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
+  {placeId:"6723",city:"phuket",hotelName:"The Royal Paradise Hotel & Spa",bookingUrl:"https://www.booking.com/hotel/th/royal-paradise-spa.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
+  {placeId:"6724",city:"phuket",hotelName:"Hotel Indigo Phuket Patong",bookingUrl:"https://www.booking.com/hotel/th/indigo-phuket-patong.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
+  {placeId:"6725",city:"phuket",hotelName:"Keemala",bookingUrl:"https://www.booking.com/hotel/th/keemala.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
+  {placeId:"6726",city:"phuket",hotelName:"The Slate",bookingUrl:"https://www.booking.com/hotel/th/the-slate.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
+  {placeId:"6727",city:"phuket",hotelName:"The corner",bookingUrl:"https://www.booking.com/hotel/th/the-corner.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
