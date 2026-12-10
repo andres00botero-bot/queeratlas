@@ -3232,6 +3232,15 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6670",city:"kyoto",hotelName:"Hotel Resol Trinity Kyoto",bookingUrl:"https://www.booking.com/hotel/jp/hoterurisorutoriniteijing-du-yu-chi-fu-wu-ting.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
   {placeId:"6671",city:"kyoto",hotelName:"The Millennials Kyoto",bookingUrl:"https://www.booking.com/hotel/jp/the-millennials-kyoto.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
   {placeId:"6672",city:"kyoto",hotelName:"MAJA HOTEL KYOTO",bookingUrl:"https://www.booking.com/hotel/jp/maja-kyoto.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
+  {placeId:"6695",city:"bangkok",hotelName:"Togayther Hostel",bookingUrl:"https://www.booking.com/hotel/th/po-togayther-hostel-bangkok-silom-bang-rak-district.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
+  {placeId:"6696",city:"bangkok",hotelName:"The Fig Lobby Bangkok",bookingUrl:"https://www.booking.com/hotel/th/chi-bangkok-sha-extra-plus.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
+  {placeId:"6697",city:"bangkok",hotelName:"W Bangkok",bookingUrl:"https://www.booking.com/hotel/th/w-bangkok.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
+  {placeId:"6698",city:"bangkok",hotelName:"COMO Metropolitan Bangkok",bookingUrl:"https://www.booking.com/hotel/th/the-metropolitan-bangkok.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
+  {placeId:"6699",city:"bangkok",hotelName:"Montien Hotel Surawong Bangkok",bookingUrl:"https://www.booking.com/hotel/th/the-montien-bangkok.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
+  {placeId:"6700",city:"bangkok",hotelName:"Le Méridien Bangkok",bookingUrl:"https://www.booking.com/hotel/th/le-meridien-bangkok.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
+  {placeId:"6701",city:"bangkok",hotelName:"SO/ Bangkok",bookingUrl:"https://www.booking.com/hotel/th/so-sofitel-bangkok.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
+  {placeId:"6702",city:"bangkok",hotelName:"ibis Styles Bangkok Silom",bookingUrl:"https://www.booking.com/hotel/th/ibis-styles-bangkok-silom.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
+  {placeId:"6703",city:"bangkok",hotelName:"I Residence Hotel Silom",bookingUrl:"https://www.booking.com/hotel/th/i-residence.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
