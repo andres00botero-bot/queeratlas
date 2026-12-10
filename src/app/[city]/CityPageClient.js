@@ -35,6 +35,7 @@ import { usePlaces } from "@/lib/usePlaces";
 import { useMapboxStylesheet } from "@/lib/useMapboxStylesheet";
 import { evaluateMapInitReadiness, shouldTriggerMapFallback } from "@/lib/mapInitGuard";
 import { categoryMapMarker } from "@/features/city/categoryMapMarker";
+import { selectCityMapListings } from "@/features/city/cityMapListings";
 import { loadMapboxGl } from "@/lib/mapboxGlLoader";
 import { fetchServicesQuery } from "@/lib/servicesDataApi";
 import { supabase } from "@/lib/supabase";
@@ -91,7 +92,7 @@ import { useCityContributionForms } from "@/features/city/useCityContributionFor
 import { useCityContributionToggles } from "@/features/city/useCityContributionToggles";
 import { useCityAdminEditors } from "@/features/city/useCityAdminEditors";
 import { useJoinRedirect } from "@/features/city/useJoinRedirect";
-import { useCitySelectionRouting } from "@/features/city/useCitySelectionRouting";
+import { navigateCitySelection, useCitySelectionRouting } from "@/features/city/useCitySelectionRouting";
 import { useCityServiceForm } from "@/features/city/useCityServiceForm";
 import { buildVenueJumpGroups, selectVisiblePlaceGroups } from "@/features/city/venueGroupUtils";
 import {
@@ -371,6 +372,7 @@ export default function CityPageClient({ indexableContent = null }) {
   const [isMapInteracting, setIsMapInteracting] = useState(false);
   const [activeCitySection, setActiveCitySection] = useState("map");
   const [desktopContentSection, setDesktopContentSection] = useState("home");
+  const [mapContentSection, setMapContentSection] = useState("home");
   const [activeVenueFilter, setActiveVenueFilter] = useState("");
   const { isMember, user, memberName } = useAuth();
   const [isAdmin, setIsAdmin] = useState(false);
@@ -479,6 +481,7 @@ export default function CityPageClient({ indexableContent = null }) {
   }, [scrollToSection]);
 
   const goToMobileSection = useCallback((sectionKey, ref) => {
+    if (sectionKey !== "map") setMapContentSection(String(sectionKey || "home"));
     setActiveCitySection(String(sectionKey || "guide"));
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
@@ -509,23 +512,25 @@ export default function CityPageClient({ indexableContent = null }) {
     url.searchParams.delete("lat");
     url.searchParams.delete("lng");
     const nextQuery = url.searchParams.toString();
-    const nextHref = nextQuery ? `${pathname}?${nextQuery}` : pathname;
-    router.replace(nextHref);
-  }, [pathname, router]);
+    const nextHref = url.pathname + (nextQuery ? `?${nextQuery}` : "") + url.hash;
+    navigateCitySelection(nextHref, { replace: true }, router);
+  }, [router]);
 
   const handleDesktopSectionNav = useCallback((sectionKey, ref) => {
+    setMapContentSection(String(sectionKey || "home"));
+    setActiveCitySection(String(sectionKey || "home"));
+    const currentDetailSection = eventId
+      ? "events"
+      : placeId
+        ? "venues"
+        : serviceId
+          ? "services"
+          : "";
+    if (currentDetailSection && currentDetailSection !== sectionKey) {
+      selectionOriginRef.current = "left-nav";
+      clearSelectedDetailFromUrl();
+    }
     if (typeof window !== "undefined" && window.innerWidth >= 1280) {
-      const currentDetailSection = eventId
-        ? "events"
-        : placeId
-          ? "venues"
-          : serviceId
-            ? "services"
-            : "";
-      if (currentDetailSection && currentDetailSection !== sectionKey) {
-        selectionOriginRef.current = "left-nav";
-        clearSelectedDetailFromUrl();
-      }
       showDesktopSection(sectionKey);
       return;
     }
@@ -554,6 +559,11 @@ export default function CityPageClient({ indexableContent = null }) {
   }, [config]);
 
   const handleGoHomeDesktop = useCallback(() => {
+    setActiveVenueFilter("");
+    setHoveredPlaceId(null);
+    setHoveredEventId(null);
+    setHoveredServiceId(null);
+    hoverPopupRef.current?.remove();
     setAddMode(false);
     setAddEventMode(false);
     setAddServiceMode(false);
@@ -1000,6 +1010,13 @@ export default function CityPageClient({ indexableContent = null }) {
     if (key === "cafe_restaurant") return ["cafe", "restaurant"];
     return [key];
   }, [activeVenueFilter]);
+  const mapListings = useMemo(() => selectCityMapListings({
+    section: mapContentSection,
+    venueTypes: activeVenueFilterValues,
+    places: cityPlaces,
+    events: cityEvents,
+    services: cityServices,
+  }), [activeVenueFilterValues, cityEvents, cityPlaces, cityServices, mapContentSection]);
   const visiblePlaceGroups = useMemo(
     () => selectVisiblePlaceGroups(groupedPlaces, activeVenueFilterValues),
     [activeVenueFilterValues, groupedPlaces]
@@ -1021,6 +1038,7 @@ export default function CityPageClient({ indexableContent = null }) {
       clearSelectedDetailFromUrl();
     }
     setActiveVenueFilter(rawKey);
+    setMapContentSection("venues");
 
     if (isDesktop) {
       showDesktopSection("venues");
@@ -2366,10 +2384,7 @@ export default function CityPageClient({ indexableContent = null }) {
     const mapboxgl = mapboxGlRef.current;
     if (!mapRef.current || !mapboxgl) return;
     const useNeonMarkers = true;
-    const isVenueCategoryFiltering = activeVenueFilterValues.length > 0;
-    const visibleMapPlaces = isVenueCategoryFiltering
-      ? cityPlaces.filter((place) => activeVenueFilterValues.includes(String(place?.type || "")))
-      : cityPlaces;
+    const visibleMapPlaces = mapListings.places;
 
     markersRef.current.forEach((marker) => marker.remove());
     markersRef.current = [];
@@ -2484,7 +2499,7 @@ export default function CityPageClient({ indexableContent = null }) {
       placeMarkersRef.current.set(String(place.id), marker);
     });
 
-    (isVenueCategoryFiltering ? [] : cityEvents).forEach((event) => {
+    mapListings.events.forEach((event) => {
       if (!hasMapCoordinates(event)) return;
       const element = categoryMapMarker("event", event.name);
 
@@ -2516,7 +2531,7 @@ export default function CityPageClient({ indexableContent = null }) {
       eventMarkersRef.current.set(String(event.id), marker);
     });
 
-    (isVenueCategoryFiltering ? [] : cityServices).forEach((service) => {
+    mapListings.services.forEach((service) => {
       if (!hasMapCoordinates(service)) return;
       const lat = Number(service.lat);
       const lng = Number(service.lng);
@@ -2563,11 +2578,11 @@ export default function CityPageClient({ indexableContent = null }) {
       markersRef.current.push(marker);
       serviceMarkersRef.current.set(String(service.id), marker);
     });
-  }, [activeVenueFilterValues, city, cityEvents, cityPlaces, cityServices, isMapReady, openEvent, openPlace, openService]);
+  }, [city, mapListings, isMapReady, openEvent, openPlace, openService]);
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !isMapReady || queerAreas.length === 0 || activeVenueFilterValues.length) return undefined;
+    if (!map || !isMapReady || queerAreas.length === 0 || (mapContentSection === "venues" && activeVenueFilterValues.length)) return undefined;
 
     const sourceId = "qa-queer-pulse";
     const layerId = "qa-queer-pulse-heat";
@@ -2583,9 +2598,9 @@ export default function CityPageClient({ indexableContent = null }) {
       });
     };
 
-    cityPlaces.forEach((listing) => addListing(listing, "venue"));
-    cityEvents.forEach((listing) => addListing(listing, "event"));
-    cityServices.forEach((listing) => addListing(listing, "community"));
+    mapListings.places.forEach((listing) => addListing(listing, "venue"));
+    mapListings.events.forEach((listing) => addListing(listing, "event"));
+    mapListings.services.forEach((listing) => addListing(listing, "community"));
     const data = { type: "FeatureCollection", features };
     let mounted = true;
 
@@ -2627,7 +2642,7 @@ export default function CityPageClient({ indexableContent = null }) {
       if (map.getLayer(layerId)) map.removeLayer(layerId);
       if (map.getSource(sourceId)) map.removeSource(sourceId);
     };
-  }, [activeVenueFilterValues, cityEvents, cityPlaces, cityServices, isMapReady, queerAreas.length]);
+  }, [activeVenueFilterValues, mapContentSection, mapListings, isMapReady, queerAreas.length]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -2718,10 +2733,7 @@ export default function CityPageClient({ indexableContent = null }) {
     const pointLayerId = "qa-city-cluster-points";
     const clusterZoomThreshold = 10;
     const features = [];
-    const isVenueCategoryFiltering = activeVenueFilterValues.length > 0;
-    const visibleMapPlaces = isVenueCategoryFiltering
-      ? cityPlaces.filter((place) => activeVenueFilterValues.includes(String(place?.type || "")))
-      : cityPlaces;
+    const visibleMapPlaces = mapListings.places;
 
     const addEntity = (entity, kind) => {
       if (!hasMapCoordinates(entity)) return;
@@ -2737,10 +2749,8 @@ export default function CityPageClient({ indexableContent = null }) {
     };
 
     visibleMapPlaces.forEach((entity) => addEntity(entity, "venue"));
-    if (!isVenueCategoryFiltering) {
-      cityEvents.forEach((entity) => addEntity(entity, "event"));
-      cityServices.forEach((entity) => addEntity(entity, "service"));
-    }
+    mapListings.events.forEach((entity) => addEntity(entity, "event"));
+    mapListings.services.forEach((entity) => addEntity(entity, "service"));
 
     const data = { type: "FeatureCollection", features };
     let mounted = true;
@@ -2851,7 +2861,7 @@ export default function CityPageClient({ indexableContent = null }) {
         marker.getElement().style.display = "flex";
       });
     };
-  }, [activeVenueFilterValues, cityEvents, cityPlaces, cityServices, isMapReady, openEvent, openPlace, openService]);
+  }, [mapListings, isMapReady, openEvent, openPlace, openService]);
 
   useEffect(() => {
     const useNeonMarkers = true;
@@ -2946,6 +2956,7 @@ export default function CityPageClient({ indexableContent = null }) {
     isMapInteracting,
     isMapReady,
     activeVenueFilterValues,
+    mapListings,
     cityEvents,
     cityPlaces,
     cityServices,
@@ -4706,6 +4717,7 @@ export default function CityPageClient({ indexableContent = null }) {
                       cityEventCount={cityEventCount}
                       cityServiceCount={cityServiceCount}
                       activeCitySection={activeCitySection}
+                      onGoHome={handleGoHomeDesktop}
                       onGoEvents={() => goToMobileSection("events", tonightSectionRef)}
                       onGoGuide={() => goToMobileSection("guide", guideSectionRef)}
                       onGoServices={() => goToMobileSection("services", servicesSectionRef)}
@@ -4857,7 +4869,7 @@ export default function CityPageClient({ indexableContent = null }) {
                     cityEventCount={cityEventCount}
                     cityServiceCount={cityServiceCount}
                     activeCitySection={activeCitySection}
-                    onGoHome={() => goToMobileSection("guide", guideSectionRef)}
+                    onGoHome={handleGoHomeDesktop}
                     onGoMap={handleGoMapMobile}
                     onGoEvents={() => goToMobileSection("events", tonightSectionRef)}
                     onGoGuide={() => goToMobileSection("guide", guideSectionRef)}
