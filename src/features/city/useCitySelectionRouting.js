@@ -1,5 +1,21 @@
 import { useCallback } from "react";
 
+export function navigateCitySelection(href, { replace = false } = {}, router) {
+  if (typeof window !== "undefined") {
+    const target = new URL(href, window.location.href);
+    if (target.origin === window.location.origin && target.pathname === window.location.pathname) {
+      // These details are already in memory. Keep selection independent of an
+      // RSC request and a whole-page view transition (including the WebGL map).
+      const next = target.pathname + target.search + target.hash;
+      const current = window.location.pathname + window.location.search + window.location.hash;
+      if (next !== current) window.history[replace ? "replaceState" : "pushState"](null, "", next);
+      return;
+    }
+  }
+  if (replace) router.replace(href, { scroll: false });
+  else router.push(href, { scroll: false });
+}
+
 export function useCitySelectionRouting({
   pathname,
   searchParams,
@@ -9,30 +25,7 @@ export function useCitySelectionRouting({
   router,
 }) {
   const navigateSelection = useCallback(
-    (href, { replace = false } = {}) => {
-      const runNavigation = () => {
-        if (replace) {
-          router.replace(href);
-          return;
-        }
-        router.push(href);
-      };
-
-      if (
-        typeof document !== "undefined" &&
-        typeof document.startViewTransition === "function" &&
-        typeof window !== "undefined" &&
-        typeof window.matchMedia === "function" &&
-        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ) {
-        document.startViewTransition(() => {
-          runNavigation();
-        });
-        return;
-      }
-
-      runNavigation();
-    },
+    (href, options = {}) => navigateCitySelection(href, options, router),
     [router]
   );
 

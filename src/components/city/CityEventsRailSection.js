@@ -1,6 +1,7 @@
 "use client";
 
 import AddToCalendarButton from "@/components/events/AddToCalendarButton";
+import { openEventCard } from "@/features/city/eventCardInteraction";
 
 import { getEntityQuality, getQualityStatus } from "@/lib/quality";
 import EventPulseEmptyState from "@/components/city/EventPulseEmptyState";
@@ -78,6 +79,7 @@ export default function CityEventsRailSection({
             <div className="mb-4">
               <h3 className="mb-2 text-sm text-[#e8a47c]">{t("city.comingUpNext", "Coming up next")}</h3>
               <div
+                onClick={(clickEvent) => openEventCard(clickEvent, featuredEvent, openEvent)}
                 onMouseEnter={() => setHoveredEventId(String(featuredEvent.id))}
                 onMouseLeave={() => setHoveredEventId(null)}
                 className={`qa-cinematic-hover qa-city-card qa-city-content-card animate-rise-in relative cursor-pointer overflow-hidden rounded-[20px] border p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-200/45 ${
@@ -155,6 +157,7 @@ export default function CityEventsRailSection({
           return (
             <div
               key={event.id}
+              onClick={(clickEvent) => openEventCard(clickEvent, event, openEvent)}
               onMouseEnter={() => setHoveredEventId(String(event.id))}
               onMouseLeave={() => setHoveredEventId(null)}
               className={`qa-cinematic-hover qa-city-card qa-city-content-card animate-rise-in mb-3 cursor-pointer rounded-[20px] border p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-200/45 ${

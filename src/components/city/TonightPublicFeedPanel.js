@@ -1,6 +1,7 @@
 "use client";
 
 import AddToCalendarButton from "@/components/events/AddToCalendarButton";
+import { openEventCard } from "@/features/city/eventCardInteraction";
 
 import EventPulseEmptyState from "@/components/city/EventPulseEmptyState";
 import SectionSkeleton from "@/components/city/SectionSkeleton";
@@ -49,6 +50,7 @@ export default function TonightPublicFeedPanel({
 
       {featuredEvent ? (
         <div
+          onClick={(clickEvent) => openEventCard(clickEvent, featuredEvent, openEvent)}
           onMouseEnter={() => setHoveredEventId(String(featuredEvent.id))}
           onMouseLeave={() => setHoveredEventId(null)}
           className={`qa-event-ticket qa-cinematic-hover qa-city-card qa-city-content-card animate-rise-in relative cursor-pointer overflow-hidden rounded-[20px] border p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a47c]/55 ${
@@ -90,6 +92,7 @@ export default function TonightPublicFeedPanel({
             return (
             <div
               key={event.id}
+              onClick={(clickEvent) => openEventCard(clickEvent, event, openEvent)}
               onMouseEnter={() => setHoveredEventId(String(event.id))}
               onMouseLeave={() => setHoveredEventId(null)}
               className={`qa-event-ticket group qa-cinematic-hover animate-rise-in relative cursor-pointer overflow-hidden border p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a47c]/55 sm:p-5 ${
