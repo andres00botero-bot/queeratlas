@@ -3227,6 +3227,11 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6659",city:"osaka",hotelName:"HOTEL THE FLAG Shinsaibashi",bookingUrl:"https://www.booking.com/hotel/jp/the-flag.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-09"},
   {placeId:"6660",city:"osaka",hotelName:"The Rise Osaka Kitashinchi",bookingUrl:"https://www.booking.com/hotel/jp/raizuhoteruda-ban-bei-xin-di-da-ban-fu-da-ban-shi12.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-09"},
   {placeId:"6661",city:"osaka",hotelName:"Tennoji Crystal Hotel",bookingUrl:"https://www.booking.com/hotel/jp/shitennouji-crystal-hotel.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-09"},
+  {placeId:"6668",city:"kyoto",hotelName:"The Royal Park Hotel Kyoto Sanjo",bookingUrl:"https://www.booking.com/hotel/jp/kyoto-royal-park.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
+  {placeId:"6669",city:"kyoto",hotelName:"Hotel Resol Kyoto Kawaramachi Sanjo",bookingUrl:"https://www.booking.com/hotel/jp/hoterurisorujing-du-he-yuan-ting-san-tiao.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
+  {placeId:"6670",city:"kyoto",hotelName:"Hotel Resol Trinity Kyoto",bookingUrl:"https://www.booking.com/hotel/jp/hoterurisorutoriniteijing-du-yu-chi-fu-wu-ting.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
+  {placeId:"6671",city:"kyoto",hotelName:"The Millennials Kyoto",bookingUrl:"https://www.booking.com/hotel/jp/the-millennials-kyoto.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
+  {placeId:"6672",city:"kyoto",hotelName:"MAJA HOTEL KYOTO",bookingUrl:"https://www.booking.com/hotel/jp/maja-kyoto.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
