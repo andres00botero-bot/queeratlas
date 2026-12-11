@@ -3248,6 +3248,15 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6725",city:"phuket",hotelName:"Keemala",bookingUrl:"https://www.booking.com/hotel/th/keemala.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
   {placeId:"6726",city:"phuket",hotelName:"The Slate",bookingUrl:"https://www.booking.com/hotel/th/the-slate.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
   {placeId:"6727",city:"phuket",hotelName:"The corner",bookingUrl:"https://www.booking.com/hotel/th/the-corner.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-10"},
+  {placeId:"2434",city:"belgrade",hotelName:"Hotel Moskva Belgrade",bookingUrl:"https://www.booking.com/hotel/rs/moskva.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6741",city:"belgrade",hotelName:"Life Design Hotel",bookingUrl:"https://www.booking.com/hotel/rs/life-design.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6742",city:"belgrade",hotelName:"Hanami Belgrade",bookingUrl:"https://www.booking.com/hotel/rs/hanami.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6743",city:"belgrade",hotelName:"Square Nine Hotel Belgrade",bookingUrl:"https://www.booking.com/hotel/rs/square-nine-belgrade.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6744",city:"belgrade",hotelName:"Mama Shelter Belgrade",bookingUrl:"https://www.booking.com/hotel/rs/mama-shelter-belgrade.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6745",city:"belgrade",hotelName:"Radisson RED Belgrade",bookingUrl:"https://www.booking.com/hotel/rs/88-rooms.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6746",city:"belgrade",hotelName:"Sky hotel Belgrade",bookingUrl:"https://www.booking.com/hotel/rs/sky.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6747",city:"belgrade",hotelName:"Dominic Smart Luxury Suites - Terazije",bookingUrl:"https://www.booking.com/hotel/rs/dominic-luxury-suites.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6748",city:"belgrade",hotelName:"Hotel Majestic",bookingUrl:"https://www.booking.com/hotel/rs/majestic.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
