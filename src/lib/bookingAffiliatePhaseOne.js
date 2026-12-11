@@ -3257,6 +3257,14 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6746",city:"belgrade",hotelName:"Sky hotel Belgrade",bookingUrl:"https://www.booking.com/hotel/rs/sky.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
   {placeId:"6747",city:"belgrade",hotelName:"Dominic Smart Luxury Suites - Terazije",bookingUrl:"https://www.booking.com/hotel/rs/dominic-luxury-suites.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
   {placeId:"6748",city:"belgrade",hotelName:"Hotel Majestic",bookingUrl:"https://www.booking.com/hotel/rs/majestic.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"2293",city:"prague",hotelName:"The ICON Hotel & Lounge",bookingUrl:"https://www.booking.com/hotel/cz/the-icon-boutique.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6758",city:"prague",hotelName:"Mosaic House Design Hotel",bookingUrl:"https://www.booking.com/hotel/cz/mosaic-house.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6759",city:"prague",hotelName:"MeetMe23",bookingUrl:"https://www.booking.com/hotel/cz/meetme23.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6760",city:"prague",hotelName:"NYX Hotel Prague",bookingUrl:"https://www.booking.com/hotel/cz/nyx-hotel-prague-by-leonardo-hotels.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6761",city:"prague",hotelName:"Czech Inn",bookingUrl:"https://www.booking.com/hotel/cz/czech-inn.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6762",city:"prague",hotelName:"Mama Shelter Prague",bookingUrl:"https://www.booking.com/hotel/cz/parkhotel-praha.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6763",city:"prague",hotelName:"Le Palais Art Hotel Prague",bookingUrl:"https://www.booking.com/hotel/cz/lepalais.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6764",city:"prague",hotelName:"Plus Prague Hostel",bookingUrl:"https://www.booking.com/hotel/cz/plus-prague-hostel.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
