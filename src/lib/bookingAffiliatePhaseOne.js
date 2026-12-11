@@ -3265,6 +3265,15 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6762",city:"prague",hotelName:"Mama Shelter Prague",bookingUrl:"https://www.booking.com/hotel/cz/parkhotel-praha.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
   {placeId:"6763",city:"prague",hotelName:"Le Palais Art Hotel Prague",bookingUrl:"https://www.booking.com/hotel/cz/lepalais.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
   {placeId:"6764",city:"prague",hotelName:"Plus Prague Hostel",bookingUrl:"https://www.booking.com/hotel/cz/plus-prague-hostel.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6770",city:"koh_samui",hotelName:"SAii Koh Samui Villas",bookingUrl:"https://www.booking.com/hotel/th/saii-koh-samui-bophut.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6771",city:"koh_samui",hotelName:"Vana Belle",bookingUrl:"https://www.booking.com/hotel/th/vana-belle-a-luxury-collection-resort-koh-samui.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6772",city:"koh_samui",hotelName:"Garrya Tongsai Bay Samui",bookingUrl:"https://www.booking.com/hotel/th/the-tongsai-bay.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6773",city:"koh_samui",hotelName:"Le Murraya Boutique Serviced Residence & Resort",bookingUrl:"https://www.booking.com/hotel/th/le-murraya-boutique-serviced-residence-resort.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6774",city:"koh_samui",hotelName:"OZO Chaweng Samui",bookingUrl:"https://www.booking.com/hotel/th/ozo-chaweng-samui.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6775",city:"koh_samui",hotelName:"Kluay Mai Guest House",bookingUrl:"https://www.booking.com/hotel/th/kluay-mai-guest-house.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6776",city:"koh_samui",hotelName:"ARKbar Beach Club & Resort - Adults Only",bookingUrl:"https://www.booking.com/hotel/th/ark-bar-beach.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6777",city:"koh_samui",hotelName:"Lub d Koh Samui Chaweng Beach",bookingUrl:"https://www.booking.com/hotel/th/lub-d-koh-samui-chaweng-beach.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6778",city:"koh_samui",hotelName:"Baan Chaweng Beach Resort & Spa",bookingUrl:"https://www.booking.com/hotel/th/baan-chaweng-beach-resort-spa.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
