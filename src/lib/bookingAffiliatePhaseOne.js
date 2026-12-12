@@ -3290,6 +3290,15 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6811",city:"zagreb",hotelName:"B&B Cool Centre Zagreb",bookingUrl:"https://www.booking.com/hotel/hr/cool-centre-zagreb.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
   {placeId:"6812",city:"zagreb",hotelName:"Pierrot & Pierrette",bookingUrl:"https://www.booking.com/hotel/hr/pierrot-amp-pierrette.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
   {placeId:"6813",city:"zagreb",hotelName:"art'otel Zagreb",bookingUrl:"https://www.booking.com/hotel/hr/art-otel-zagreb.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"4959",city:"bordeaux",hotelName:"LOLA Hôtel & Bar",bookingUrl:"https://www.booking.com/hotel/fr/lola-boutique-bordeaux-centre.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6820",city:"bordeaux",hotelName:"Hôtel Madame",bookingUrl:"https://www.booking.com/hotel/fr/madame-bordeaux.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6821",city:"bordeaux",hotelName:"Moxy Bordeaux",bookingUrl:"https://www.booking.com/hotel/fr/moxy-bordeaux.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6822",city:"bordeaux",hotelName:"Quality Hotel Bordeaux Centre",bookingUrl:"https://www.booking.com/hotel/fr/qualitybordeaux.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6823",city:"bordeaux",hotelName:"Hôtel Cardinal Bordeaux Centre",bookingUrl:"https://www.booking.com/hotel/fr/cardinal-bordeaux.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6836",city:"nice",hotelName:"Hotel La Pérouse",bookingUrl:"https://www.booking.com/hotel/fr/la-perouse.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6837",city:"nice",hotelName:"Le Negresco",bookingUrl:"https://www.booking.com/hotel/fr/negresco.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6838",city:"nice",hotelName:"Hôtel Mercure Nice Centre Grimaldi",bookingUrl:"https://www.booking.com/hotel/fr/mercure-nice-grimaldi.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6839",city:"nice",hotelName:"Hôtel de la Fontaine",bookingUrl:"https://www.booking.com/hotel/fr/fontaine.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
