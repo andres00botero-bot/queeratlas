@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import CityGlobe from "./CityGlobe";
+import heroStyles from "./HomeHero.module.css";
+import HomeAccountMenu from "./HomeAccountMenu";
+import { homeHeaderCopy } from "@/lib/i18n/homeHeader";
 import { AssignmentLink, useMyAssignments } from "@/components/ambassador/AmbassadorLink";
 import AmbassadorBadge from "@/components/ambassador/AmbassadorBadge";
 import dynamic from "next/dynamic";
@@ -1045,6 +1047,18 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
             }}
           />
   );
+  async function handleHeaderSignOut() {
+    if (isSigningOut) return;
+    setIsSigningOut(true);
+    const result = await signOut();
+    if (result?.error) {
+      setAuthMessage("Could not sign out. Please try again.");
+      setIsSigningOut(false);
+      return;
+    }
+    setShowSignup(false);
+    window.location.replace("/");
+  }
   return (
     <main className="qa-page min-h-screen overflow-x-hidden bg-[#0b1020] text-[#fff8fc]">
       <div className="relative">
@@ -1053,7 +1067,7 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
         <div className="pointer-events-none absolute right-[-7%] top-24 h-72 w-72 rounded-full bg-[#88d9d4]/[0.055] blur-3xl" />
 
         <div className="qa-shell qa-shell-home relative flex min-h-screen w-full flex-col pt-0">
-          <section data-home-section="hero" className="relative left-1/2 z-[60] w-screen -translate-x-1/2 overflow-visible rounded-none bg-[#0b1020] px-4 pb-4 pt-4 shadow-[0_22px_72px_rgba(0,0,0,0.32)] backdrop-blur-[1.5px] sm:px-6 sm:pb-4 sm:pt-6 lg:z-[100] lg:min-h-[734px] xl:min-h-[754px] xl:px-8 xl:pb-4 xl:pt-8">
+          <section data-home-section="hero" className={`${fieldGuide ? heroStyles.hero : ""} relative left-1/2 z-[60] w-screen -translate-x-1/2 overflow-visible rounded-none bg-[#0b1020] px-4 pb-4 pt-4 shadow-[0_22px_72px_rgba(0,0,0,0.32)] backdrop-blur-[1.5px] sm:px-6 sm:pb-4 sm:pt-6 lg:z-[100] lg:min-h-[734px] xl:min-h-[754px] xl:px-8 xl:pb-4 xl:pt-8`}>
             {!fieldGuide && <div className="pointer-events-none absolute inset-0 hidden lg:block">
               <picture>
                 <source
@@ -1078,8 +1092,8 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
             <div className="pointer-events-none absolute inset-x-0 top-0 hidden h-24 bg-gradient-to-b from-[#0b1020]/46 via-[#0b1020]/12 to-transparent lg:block" />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent via-[#0b1020]/34 to-[#0b1020]" />
 
-            <div className="relative z-10 mx-auto flex w-full max-w-[1720px] flex-col lg:min-h-[686px] xl:min-h-[690px]">
-          <div className={`mb-5 flex items-center justify-between gap-3 sm:mb-14 sm:gap-4 lg:mb-0 ${isMember ? "max-lg:flex-wrap max-lg:mb-0! max-lg:gap-y-2" : ""}`}>
+            <div data-home-frame className="relative z-10 mx-auto flex w-full max-w-[1720px] flex-col lg:min-h-[686px] xl:min-h-[690px]">
+          <div data-home-header className={`mb-5 flex items-center justify-between gap-3 sm:mb-14 sm:gap-4 lg:mb-0 ${isMember ? "max-lg:flex-wrap max-lg:mb-0! max-lg:gap-y-2" : ""}`}>
             <div className="flex items-center gap-2.5 sm:gap-3">
               <Image
                 src="/queer-atlas-logo.png"
@@ -1121,6 +1135,7 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
               </div>
               <div className={isMember ? "contents max-lg:flex max-lg:w-full max-lg:flex-wrap max-lg:items-center max-lg:gap-2" : "contents"}>
               <a
+                data-home-support
                 href="#support-queeratlas"
                 onClick={() => trackHomeAction("donate_anchor", "support-queeratlas", { placement: "header" })}
                 className="qa-action hidden h-10 items-center gap-1.5 rounded-full border border-fuchsia-200/22 bg-fuchsia-200/[0.08] px-3.5 text-xs font-semibold text-fuchsia-100/88 transition hover:border-fuchsia-200/45 hover:bg-fuchsia-200/[0.14] hover:text-fuchsia-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-200/55 xl:inline-flex"
@@ -1129,12 +1144,14 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
                 {t("home.support", "Support")}
               </a>
               {isMember && (
-                <div className={`qa-eyebrow min-w-0 max-w-full items-center gap-1.5 text-white/76 ${assignments.length ? "inline-flex" : "hidden sm:inline-flex"}`}>
+                <div className={`qa-eyebrow min-w-0 max-w-full items-center gap-1.5 text-white/76 ${fieldGuide ? "lg:!hidden" : ""} ${assignments.length ? "inline-flex" : "hidden sm:inline-flex"}`}>
                   <span className="truncate">{memberProfile?.displayName || memberName || "Alias"}</span>
                   {[...new Set(assignments.map(item => item.role))].map(role => <AmbassadorBadge key={role} role={role} />)}
                   {memberProfile?.pronouns && <span className="hidden sm:inline"> · {memberProfile.pronouns}</span>}
                 </div>
               )}
+
+              {isMember && fieldGuide && <HomeAccountMenu name={memberProfile?.displayName || memberName || "Alias"} pronouns={memberProfile?.pronouns} assignments={assignments} locale={locale} onSignOut={handleHeaderSignOut} isSigningOut={isSigningOut} signOutLabel={isSigningOut ? t("home.signingOut", "Signing out...") : t("home.signOut", "Sign out")} />}
 
               {!isMember ? (
                 <>
@@ -1149,14 +1166,16 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
               ) : (
                 <>
                 <button
+                  data-home-atlas
                   onClick={() => router.push(toLocalePath("/favorites", locale))}
                   className="qa-action qa-action-strong inline-flex h-10 items-center justify-center rounded-full border border-fuchsia-200/48 bg-[linear-gradient(135deg,rgba(232,121,249,0.32),rgba(99,102,241,0.22),rgba(14,10,20,0.95))] px-4 text-sm font-semibold text-white transition hover:border-fuchsia-200/70"
                 >
                   {t("home.yourAtlas", "Your Atlas")}
                 </button>
-                <AssignmentLink assignments={assignments} />
+                <AssignmentLink assignments={assignments} label={fieldGuide ? homeHeaderCopy(locale).workspace : undefined} className={fieldGuide ? heroStyles.workspace : undefined} />
                   {isAdmin && (
                   <button
+                    data-home-admin
                     onClick={() => router.push("/admin")}
                     className="qa-action hidden h-10 items-center justify-center rounded-full border border-cyan-200/34 bg-cyan-200/14 px-4 text-sm font-medium text-cyan-100 transition hover:border-cyan-200/54 sm:inline-flex"
                   >
@@ -1168,20 +1187,10 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
 
               {isMember && (
                 <button
+                  data-home-signout
                   disabled={isSigningOut}
-                  onClick={async () => {
-                    if (isSigningOut) return;
-                    setIsSigningOut(true);
-                    const result = await signOut();
-                    if (result?.error) {
-                      setAuthMessage("Could not sign out. Please try again.");
-                      setIsSigningOut(false);
-                      return;
-                    }
-                    setShowSignup(false);
-                    window.location.replace("/");
-                  }}
-                  className="qa-action inline-flex h-10 items-center justify-center rounded-full border border-white/14 bg-white/[0.02] px-4 text-sm font-medium text-white/70 transition hover:border-white/28 hover:text-white disabled:cursor-wait disabled:opacity-60"
+                  onClick={handleHeaderSignOut}
+                  className={`qa-action inline-flex h-10 items-center justify-center rounded-full border border-white/14 bg-white/[0.02] px-4 text-sm font-medium text-white/70 transition hover:border-white/28 hover:text-white disabled:cursor-wait disabled:opacity-60 ${fieldGuide ? "lg:!hidden" : ""}`}
                 >
                   {isSigningOut ? t("home.signingOut", "Signing out...") : t("home.signOut", "Sign out")}
                 </button>
@@ -1190,8 +1199,8 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
             </div>
           </div>
 
-          <div className={fieldGuide ? "grid flex-1 items-center gap-4 lg:grid-cols-[0.9fr_1.1fr]" : "lg:flex lg:flex-1 lg:items-center"}>
-            <section className="w-full pb-1 lg:pb-10 lg:pt-8 xl:pt-12">
+          <div data-home-layout className={fieldGuide ? "grid flex-1 items-center gap-4 lg:grid-cols-[0.9fr_1.1fr]" : "lg:flex lg:flex-1 lg:items-center"}>
+            <section data-home-intro className="w-full pb-1 lg:pb-10 lg:pt-8 xl:pt-12">
               <div className="hidden items-center gap-2.5 sm:gap-3 lg:hidden">
                 <Image
                   src="/queer-atlas-logo.png"
@@ -1245,8 +1254,8 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
                 </div>
               )}
 
-              <div className="relative z-20 mt-5 w-full max-w-[44rem] sm:mt-7">
-              <div className="relative w-full sm:rounded-[28px] sm:border sm:border-cyan-100/18 sm:bg-[linear-gradient(180deg,rgba(13,20,31,0.76),rgba(7,12,22,0.68))] sm:p-4 sm:shadow-[0_18px_48px_rgba(0,3,12,0.32),inset_0_1px_0_rgba(255,255,255,0.09)] sm:backdrop-blur-lg">
+              <div data-home-search className="relative z-20 mt-5 w-full max-w-[44rem] sm:mt-7">
+              <div data-home-search-panel className="relative w-full sm:rounded-[28px] sm:border sm:border-cyan-100/18 sm:bg-[linear-gradient(180deg,rgba(13,20,31,0.76),rgba(7,12,22,0.68))] sm:p-4 sm:shadow-[0_18px_48px_rgba(0,3,12,0.32),inset_0_1px_0_rgba(255,255,255,0.09)] sm:backdrop-blur-lg">
                 <form action={toLocalePath("/search", locale)} method="get" onSubmit={submitHomeSearch} className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
                   <div className="relative min-w-0 flex-1">
                     <Search
@@ -1348,7 +1357,7 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
                     </div>
                   )}
 
-                {<div className="mt-3 flex items-center divide-x divide-white/10 border-t border-white/10 px-1 pt-3">
+                {<div data-home-stats className="mt-3 flex items-center divide-x divide-white/10 border-t border-white/10 px-1 pt-3">
                   <div className="min-w-0 flex-1 px-2 text-center sm:px-3">
                     <p className="tabular-nums !text-center text-sm font-semibold leading-none text-white/92 sm:text-base">{countryCountDisplay}</p>
                     <p className="mt-1 !text-center text-[11px] uppercase tracking-[0.03em] whitespace-nowrap text-white/58">{t("home.countries", "Countries")}</p>
@@ -1370,7 +1379,7 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
 
               </div>
 
-              {shortcuts || <div className="mt-3 flex justify-center sm:justify-start">
+              <div data-home-shortcuts>{shortcuts || <div className="mt-3 flex justify-center sm:justify-start">
                 <a
                   href="#support-queeratlas"
                   onClick={() => trackHomeAction("donate_anchor", "support-queeratlas", { placement: "hero" })}
@@ -1380,10 +1389,10 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
                   {t("home.supportIndependent", "Help keep QueerAtlas independent")}
                   <span aria-hidden="true">→</span>
                 </a>
-              </div>}
+              </div>}</div>
 
             </section>
-            {fieldGuide && <CityGlobe places={places} events={upcomingEvents} onCityChange={handleHomeFocusCityChange} />}
+            {fieldGuide && <div className={heroStyles.globe} aria-hidden="true" />}
           </div>
             </div>
           </section>

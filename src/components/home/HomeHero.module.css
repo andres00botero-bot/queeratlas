@@ -1,0 +1,73 @@
+.globe { display: none; }
+.account { display: none; }
+.workspace { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; border-radius: 12px; padding: 0 8px; color: #c4eeee; font-size: .875rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 768px) {
+  .globe {
+    display: block;
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 1.4;
+    pointer-events: none;
+  }
+  .globe::before {
+    content: "";
+    position: absolute;
+    inset: 0 -14%;
+    background: url("/home/queer-atlas-city-globe-thin-rim-v3.webp") center top / 100% auto no-repeat;
+    filter: brightness(.88) saturate(.86) contrast(.96);
+    mask-image: linear-gradient(to right,transparent,#000 4%,#000 83%,transparent),linear-gradient(to bottom,transparent,#000 4%,#000 83%,transparent);
+    mask-composite: intersect;
+  }
+}
+@media (min-width: 1024px) {
+  .hero { padding-inline: clamp(32px,3.2vw,64px); padding-top: 30px; padding-bottom: 32px; min-height: 710px; box-shadow: none; }
+  .hero [data-home-frame] { max-width: 1600px; min-height: 648px; }
+  .hero [data-home-header] { min-height: 56px; padding-bottom: 10px; gap: 24px; flex-wrap: wrap; }
+  .hero [data-home-header] > div:last-child { gap: 14px; }
+  .hero [data-home-layout] { grid-template-columns: minmax(0,.94fr) minmax(0,1.06fr); gap: clamp(24px,3vw,54px); }
+  .hero [data-home-intro] { padding-top: 40px; padding-bottom: 40px; }
+  .hero .globe { width: 100%; justify-self: center; align-self: center; margin-top: 20px; transform: translate(40px,-48px); }
+  .hero [data-home-search] { margin-top: 30px; }
+  .hero [data-home-search-panel] { padding: 16px; border-radius: 24px; border-color: #b7d4e125; background: linear-gradient(160deg,#111a26b8,#0b111cbd); box-shadow: inset 0 1px 0 #ffffff06,0 12px 32px #00000014; }
+  .hero [data-home-search-panel] input[type="search"] { border-radius: 17px; border-color: #ffffff1f; background: linear-gradient(180deg,#ffffff06,#ffffff02); }
+  .hero [data-home-search-panel] input[type="search"]::placeholder { color: #a7adbb; opacity: 1; }
+  .hero [data-home-search-panel] input[type="search"]:focus { border-color: #7de8eb88; }
+  .hero [data-home-stats] { margin-top: 13px; padding-top: 13px; padding-bottom: 1px; border-top-color: #ffffff12; }
+  .hero [data-home-stats] > div { padding-top: 2px; padding-bottom: 2px; border-color: #ffffff12; }
+  .hero [data-home-stats] > div > p:first-child { font-size: 1rem; line-height: 1.25; }
+  .hero [data-home-stats] > div > p:last-child { margin-top: 7px; color: #a9aebc; font-size: .64rem; letter-spacing: .06em; }
+  .hero [data-home-shortcuts] { margin-top: 17px; }
+  .hero [data-home-shortcuts] > :first-child { margin-top: 0; gap: 12px 22px; }
+  .hero [data-home-shortcuts] a { display: inline-flex; align-items: center; min-height: 44px; font-size: .88rem; font-weight: 500; color: #addbd9; text-decoration-thickness: 1px; text-decoration-color: #addbd95c; text-underline-offset: 5px; }
+  .hero [data-home-shortcuts] a:hover { color: #d3f5f2; text-decoration-color: currentColor; }
+  .hero [data-home-shortcuts] a:focus-visible { outline: 2px solid #9deff2; outline-offset: 4px; border-radius: 3px; }
+  .hero [data-home-support] { height: 44px; border-color: transparent; background: transparent; color: #cdbdd7; padding-inline: 8px; }
+  .hero [data-home-support]:hover { background: #d8b8ec13; border-color: #d8b8ec55; }
+  .hero [data-home-admin] { background: #a0e3e908; border-color: #a0e3e930; }
+  .hero [data-home-admin]:hover { background: #a0e3e916; }
+  .hero [data-home-admin] { height: 44px; border-radius: 14px; }
+  .hero [data-home-atlas] { height: 44px; padding-inline: 20px; border-color: #c6aad85c; border-radius: 16px; background: linear-gradient(135deg,#59456888,#2a243b); box-shadow: inset 0 1px 0 #ffffff0a; }
+  .hero [data-home-atlas]:hover { background: linear-gradient(135deg,#6b537d99,#352c49); border-color: #d7bdf494; }
+  .workspace { min-height: 44px; padding: 0 13px; border: 1px solid #9deff22b; border-radius: 14px; background: #9deff205; color: #c0e3e3; font-size: .82rem; font-weight: 500; text-decoration: none; }
+  .workspace:hover { border-color: #9deff25e; background: #9deff20c; color: #d9f6f5; }
+  .workspace:focus-visible { outline: 2px solid #9deff2; outline-offset: 4px; }
+  .account { display: block; position: relative; margin-inline: 8px; min-width: 0; }
+  .account > summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 3px 8px; border-radius: 12px; cursor: pointer; list-style: none; color: #d8cadf; }
+  .account > summary::-webkit-details-marker { display: none; }
+  .account > summary:hover, .account[open] > summary { background: #ffffff06; }
+  .account > summary:focus-visible { outline: 2px solid #9deff2; outline-offset: 3px; }
+  .account[open] > summary > svg { transform: rotate(180deg); }
+  .identity { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+  .memberName { display: flex; align-items: center; gap: 7px; max-width: 190px; overflow-wrap: anywhere; font-size: .86rem; font-weight: 600; line-height: 1.3; letter-spacing: 0; text-transform: none; text-align: left; }
+  .identity small { color: #a99db4; font-size: .67rem; font-weight: 400; line-height: 1.2; text-transform: none; letter-spacing: 0; }
+  .accountPanel { position: absolute; top: calc(100% + 10px); right: 0; z-index: 120; width: 260px; max-width: calc(100vw - 32px); padding: 7px; border: 1px solid #c5acdd35; border-radius: 17px; background: #201b2bf5; box-shadow: 0 16px 40px #00000052; backdrop-filter: blur(18px); }
+  .accountPanel a, .accountPanel button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 10px; color: #e2d9e8; font-size: .82rem; line-height: 1.4; text-align: left; }
+  .accountPanel svg { flex-shrink: 0; color: #b7dedd; }
+  .accountPanel a:hover, .accountPanel button:hover { background: #ffffff08; }
+  .accountPanel a:focus-visible, .accountPanel button:focus-visible { outline: 2px solid #9deff2; outline-offset: -2px; }
+  .accountPanel button { margin-top: 5px; border-top: 1px solid #ffffff0e; border-radius: 0 0 10px 10px; color: #c8b7cc; }
+  .accountPanel button:disabled { opacity: .5; cursor: wait; }
+  .hero [data-home-signout] { background: transparent; border-color: transparent; color: #b5afc0; padding-inline: 12px; }
+  .hero [data-home-signout]:hover { background: #ffffff08; border-color: #ffffff1f; color: #fff; }
+}

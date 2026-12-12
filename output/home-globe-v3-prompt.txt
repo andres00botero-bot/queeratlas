@@ -1,0 +1,5 @@
+Built-in image_gen referenced edit.
+Input: public/home/queer-atlas-city-globe-full-top-v2.webp
+Saved asset: public/home/queer-atlas-city-globe-thin-rim-v3.webp
+
+Edit this exact existing Queer Atlas globe image with ONE restrained local adjustment: make the existing luminous outer rim of the globe thinner and less glossy. Keep the existing rim's cyan/blue along the top and right, magenta/orange on the left. Reduce the broad surrounding bloom/halo substantially and narrow the existing bright stroke to a fine elegant hairline, approximately half its current width. DO NOT add any additional circle, outline, ring, border, or concentric stroke anywhere. Modify ONLY the existing luminous rim and immediately adjacent bloom. Preserve the globe's exact size, position, complete upper silhouette and margins, all continent outlines, all pins and internal routes, background, composition and colors. This is subtle retouching of the supplied artwork, not a new globe design. Keep the same landscape aspect ratio and dark navy background.

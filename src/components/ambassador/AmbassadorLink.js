@@ -26,7 +26,7 @@ export default function AmbassadorLink(props) {
   return <AssignmentLink {...props} assignments={assignments} />;
 }
 
-export function AssignmentLink({ assignments, kind, entity }) {
+export function AssignmentLink({ assignments, kind, entity, label, className }) {
   const assignment = assignments.find(item => !entity || canEditEntity(item, kind, entity));
   if (!assignment) return null;
   const params = new URLSearchParams({ assignment: assignment.id });
@@ -34,7 +34,7 @@ export function AssignmentLink({ assignments, kind, entity }) {
     params.set("kind", kind);
     params.set("id", String(entity.id));
   }
-  return <Link href={`/ambassador?${params}`} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-cyan-100 underline decoration-cyan-100/40 underline-offset-4 hover:text-white">
-    <PencilLine size={16} aria-hidden="true" />{entity ? `Edit ${kind}` : "My ambassador workspace"}
+  return <Link href={`/ambassador?${params}`} className={className || "inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-cyan-100 underline decoration-cyan-100/40 underline-offset-4 hover:text-white"}>
+    <PencilLine size={16} aria-hidden="true" />{label || (entity ? `Edit ${kind}` : "My ambassador workspace")}
   </Link>;
 }
