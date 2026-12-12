@@ -97,9 +97,10 @@ const PULSE_TONES = {
 };
 
 function PulseCard({ item, compact }) {
-  const Icon = PULSE_ICONS[item.key] || Activity;
-  const tone = PULSE_TONES[item.key] || PULSE_TONES["local-pick"];
-  const detail = item.key === "next-event" ? item.signalValue : item.meta;
+  const kind = item.kind || item.key;
+  const Icon = PULSE_ICONS[kind] || Activity;
+  const tone = PULSE_TONES[kind] || PULSE_TONES["local-pick"];
+  const detail = kind === "next-event" ? item.signalValue : item.meta;
 
   if (compact) return (
     <button type="button" onClick={item.onClick} className={styles.update}>
@@ -395,9 +396,17 @@ export default function HomeDeferredSections({
             </div>
 
             <div className={fieldGuide ? styles.updates : "grid gap-3 lg:grid-cols-3"}>
-              {livePulseCards.map((item) => (
-                <PulseCard key={item.key} item={item} compact={!!fieldGuide} />
-              ))}
+              {livePulseCards.some(item => item.kind === "next-event") && <section className={styles.eventGroup} aria-label={livePulseCards.find(item => item.kind === "next-event").subtitle}>
+                <h3 className={styles.eventHeading}><CalendarDays size={17} aria-hidden="true" />{livePulseCards.find(item => item.kind === "next-event").subtitle}</h3>
+                <div className={styles.eventList}>
+                  {livePulseCards.filter(item => item.kind === "next-event").map(item => <button key={item.key} type="button" className={styles.eventRow} onClick={item.onClick}>
+                    <span className={styles.eventTitle}>{item.title}</span>
+                    <span className={styles.eventDate}>{item.dateLabel}</span>
+                    <ArrowUpRight size={17} aria-hidden="true" />
+                  </button>)}
+                </div>
+              </section>}
+              {livePulseCards.filter(item => item.kind !== "next-event").map((item) => <PulseCard key={item.key} item={item} compact={!!fieldGuide} />)}
             </div>
           </div>
         </section>

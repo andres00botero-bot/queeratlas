@@ -11,6 +11,7 @@ import { getAtlasInventory } from "@/lib/atlasMetrics";
 import { getPublishedNews } from "@/lib/publicNewsData";
 import { getIntentEvidenceBits } from "@/lib/searchIntent";
 import { createPendingLoad } from "./pendingLoad.js";
+import { buildHomeCityUpdates, selectCityNews } from "./homePersonalization.js";
 
 const HOME_DATA_REVALIDATE_SECONDS = 60;
 const INITIAL_EVENT_LIMIT = 80;
@@ -253,7 +254,10 @@ function buildInitialHomeData(payload) {
       ])
     ),
     featuredVenue,
-    worldNews: [...worldNews].sort(compareNewsRecency).slice(0, 3),
+    worldNews: [...worldNews].sort(compareNewsRecency).slice(0, 3)
+      .concat(selectCityNews(worldNews, "") || [])
+      .filter((item, index, items) => items.findIndex(other => other.id === item.id) === index),
+    localUpdates: buildHomeCityUpdates(payload, cityCoreConfig),
     worldNewsFallback,
     metrics,
     partialData: Boolean(payload?.partialData),
@@ -263,7 +267,7 @@ function buildInitialHomeData(payload) {
 
 const fetchCachedInitialHomeData = unstable_cache(
   async () => buildInitialHomeData(await fetchHomeDataPayload()),
-  ["qa-home-initial-data-v2"],
+  ["qa-home-initial-data-v4"],
   {
     revalidate: HOME_DATA_REVALIDATE_SECONDS,
     tags: ["qa-home-data"],

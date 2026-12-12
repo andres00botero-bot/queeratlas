@@ -5,6 +5,8 @@ import Image from "next/image";
 import heroStyles from "./HomeHero.module.css";
 import HomeAccountMenu from "./HomeAccountMenu";
 import { homeHeaderCopy } from "@/lib/i18n/homeHeader";
+import { buildHomeCityUpdates, selectCityNews } from "@/lib/homePersonalization";
+import { homeUpdatesCopy } from "@/lib/i18n/homeUpdates";
 import { AssignmentLink, useMyAssignments } from "@/components/ambassador/AmbassadorLink";
 import AmbassadorBadge from "@/components/ambassador/AmbassadorBadge";
 import dynamic from "next/dynamic";
@@ -218,6 +220,8 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
   const [nowTick, setNowTick] = useState(0);
   const [homeFocusCity, setHomeFocusCity] = useState("");
   const [homeFocusSource, setHomeFocusSource] = useState("");
+  const [detectedHomeCity, setDetectedHomeCity] = useState("");
+  const [homeCityUpdates, setHomeCityUpdates] = useState(initialHomeData?.localUpdates || {});
   const viewedHomeSectionsRef = useRef(new Set());
   const assignments = useMyAssignments();
   const {
@@ -395,6 +399,7 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
     }
 
     const nextEvents = payload.events;
+    setHomeCityUpdates(buildHomeCityUpdates(payload, cityCoreConfig));
     const nextPlaces = payload.places;
     const nextWorldNews = payload.worldNews;
     const nextWorldNewsFallback = payload.worldNewsFallback;
@@ -675,7 +680,6 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
     () => [...worldNews].sort(compareNewsRecency).slice(0, 3),
     [worldNews]
   );
-  const latestPulseNews = homeNewsItems[0] || null;
 
   const topCities = useMemo(
     () =>
@@ -714,6 +718,17 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
   const cityOptions = HOME_CITY_OPTIONS;
 
   useEffect(() => {
+    try { if (resolveCityOption(localStorage.getItem(HOME_FOCUS_CITY_KEY), cityOptions)) return; } catch { /* Storage is optional. */ }
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 5000);
+    fetch("/api/home-location", { cache: "no-store", signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(result => { if (!controller.signal.aborted) setDetectedHomeCity(resolveCityOption(result?.city, cityOptions)); })
+      .catch(() => { /* Keep profile/recent-city fallback when detection is unavailable. */ });
+    return () => { window.clearTimeout(timeout); controller.abort(); };
+  }, [cityOptions]);
+
+  useEffect(() => {
     if (typeof window === "undefined" || cityOptions.length === 0 || homeFocusSource === "manual") return;
 
     let storedCity = "";
@@ -727,6 +742,7 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
 
     const candidates = [
       { value: storedCity, source: "manual" },
+      { value: detectedHomeCity, source: "location" },
       { value: memberProfile?.homeCity, source: "home" },
       { value: lastExploredCity, source: "recent" },
       { value: strongestCitySignal?.city, source: "popular" },
@@ -740,9 +756,11 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
       setHomeFocusCity(match.city);
       setHomeFocusSource(match.source);
     });
-  }, [cityOptions, homeFocusSource, memberProfile?.homeCity, strongestCitySignal?.city]);
+  }, [cityOptions, detectedHomeCity, homeFocusSource, memberProfile?.homeCity, strongestCitySignal?.city]);
 
   const focusedCity = resolveCityOption(homeFocusCity, cityOptions) || strongestCitySignal?.city || cityOptions[0] || "";
+  const cityUpdates = homeCityUpdates[focusedCity];
+  const latestPulseNews = useMemo(() => selectCityNews([...worldNews, ...(cityUpdates?.news ? [cityUpdates.news] : [])], focusedCity), [worldNews, focusedCity, cityUpdates]);
   const focusedCityPlaces = useMemo(
     () => places.filter((place) => normalizeCityValue(place?.city) === normalizeCityValue(focusedCity)),
     [focusedCity, places]
@@ -751,15 +769,15 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
     () => events.filter((event) => normalizeCityValue(event?.city) === normalizeCityValue(focusedCity)),
     [events, focusedCity]
   );
-  const focusedUpcomingEvent = useMemo(
-    () => upcomingEvents.find((event) => normalizeCityValue(event?.city) === normalizeCityValue(focusedCity)) || null,
-    [focusedCity, upcomingEvents]
+  const focusedUpcomingEvents = useMemo(
+    () => cityUpdates?.events || upcomingEvents.filter((event) => normalizeCityValue(event?.city) === normalizeCityValue(focusedCity))
+      .sort((a, b) => parseEventTimestamp(getEventStartDate(a)) - parseEventTimestamp(getEventStartDate(b)))
+      .slice(0, 2),
+    [cityUpdates, focusedCity, upcomingEvents]
   );
-  const nextUpcomingEvent = focusedUpcomingEvent || upcomingEvents[0] || null;
-  const calendarEvent = nextUpcomingEvent || events.find((event) => isEventStatusDiscoverable(event)) || null;
   const focusedVenue = useMemo(
-    () => [...focusedCityPlaces].sort((a, b) => getPlaceSignalScore(b) - getPlaceSignalScore(a))[0] || null,
-    [focusedCityPlaces]
+    () => cityUpdates?.venue || [...focusedCityPlaces].sort((a, b) => getPlaceSignalScore(b) - getPlaceSignalScore(a))[0] || null,
+    [cityUpdates, focusedCityPlaces]
   );
   const handleHomeFocusCityChange = useCallback((nextCity) => {
     const resolved = resolveCityOption(nextCity, cityOptions);
@@ -773,11 +791,6 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
     }
     trackKpiEvent("home_city_focus_changed", { city: resolved });
   }, [cityOptions]);
-
-  const nextEventFreshness = useMemo(
-    () => getUpcomingEventSignal(getEventEndDate(calendarEvent), nowTick),
-    [calendarEvent, nowTick]
-  );
 
   const trackHomeAction = (action, destination, meta = {}) => {
     trackKpiEvent("home_action_selected", {
@@ -938,18 +951,18 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
     },
   ];
   const livePulseCards = [
-    {
-      key: "next-event",
-      subtitle: focusedUpcomingEvent ? `${t("home.nextEvent", "Next")} ${formatCityLabel(focusedCity)}` : t("home.nextEvent", "Next event"),
-      title: calendarEvent?.name || t("home.noUpcomingEvent", "No upcoming event signal yet"),
-      description: `${formatCityLabel(calendarEvent?.city)} - ${
+    ...(focusedUpcomingEvents.length ? focusedUpcomingEvents : [null]).map((calendarEvent, index) => {
+      const nextEventFreshness = getUpcomingEventSignal(getEventEndDate(calendarEvent), nowTick);
+      return {
+      key: `next-event-${calendarEvent?.id || index}`,
+      kind: "next-event",
+      subtitle: `${homeUpdatesCopy(locale).next} · ${formatCityLabel(focusedCity)}`,
+      title: calendarEvent?.name || homeUpdatesCopy(locale).empty,
+      dateLabel: calendarEvent ? formatEventDateRange(calendarEvent) : homeUpdatesCopy(locale).calendar,
+      description: `${formatCityLabel(focusedCity)} - ${
         calendarEvent ? formatEventDateRange(calendarEvent) : t("home.noDate", "No date available")
       }.`,
-      meta: focusedUpcomingEvent
-        ? t("home.localCalendar", "Your local calendar")
-        : nextUpcomingEvent
-          ? t("home.globalCalendar", "Next global calendar signal")
-          : t("home.eventsCalendar", "From the events calendar"),
+      meta: t("home.localCalendar", "Your local calendar"),
       signalLabel: locale === "fr" ? "Parcours événement" : "Event route",
       signalValue: calendarEvent
         ? `${formatCityLabel(calendarEvent.city)} · ${formatEventDateRange(calendarEvent)}`
@@ -974,27 +987,9 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
           router.push(citySelectionPath(calendarEvent.city, { eventId: calendarEvent.id }));
           return;
         }
-        router.push("/events");
+        router.push(toLocalePath(`${cityPath(focusedCity)}?section=events`, locale));
       },
-    },
-    {
-      key: "latest-news",
-      subtitle: t("home.latestNews", "Latest news"),
-      title: latestPulseNews?.title || t("home.noNews", "No published news yet"),
-      description: `${formatCityLabel(latestPulseNews?.city)} - Global queer news, verified and fresh.`,
-      meta: latestPulseNews?.city ? `${formatCityLabel(latestPulseNews.city)} signal` : t("home.editorialDesk", "Editorial desk"),
-      signalLabel: t("home.news", "News"),
-      signalValue: homeNewsItems.length ? `${homeNewsItems.length} ${t("home.latestStories", "latest stories")}` : t("home.newsDescription", "Open queer world news"),
-      badge: latestPulseNews ? (worldNewsFallback ? (locale === "fr" ? "Relais éditorial" : "Editorial fallback") : (locale === "fr" ? "Récent" : "Fresh")) : (locale === "fr" ? "En attente" : "Pending"),
-      badgeClass: "border-cyan-200/30 bg-cyan-200/12 text-cyan-100/90",
-      cardClass:
-        "border-cyan-200/24 bg-[linear-gradient(180deg,rgba(14,28,44,0.74),rgba(10,12,20,0.92))] hover:border-cyan-200/44",
-      ctaLabel: t("home.openStory", "Open story"),
-      onClick: () => {
-        trackHomeAction("latest_news", "/now");
-        router.push("/now");
-      },
-    },
+    }; }),
     {
       key: "local-pick",
       subtitle: focusedCity ? `${t("home.localPick", "Local pick")} · ${formatCityLabel(focusedCity)}` : t("home.localPick", "Local pick"),
@@ -1023,6 +1018,24 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
           return;
         }
         router.push("/cities");
+      },
+    },
+    {
+      key: "latest-news",
+      subtitle: t("home.latestNews", "Latest news"),
+      title: latestPulseNews?.title || t("home.noNews", "No published news yet"),
+      description: latestPulseNews?.summary || t("home.newsDescription", "Open queer world news"),
+      meta: latestPulseNews?.city ? formatCityLabel(latestPulseNews.city) : t("home.editorialDesk", "Editorial desk"),
+      signalLabel: t("home.news", "News"),
+      signalValue: homeNewsItems.length ? `${homeNewsItems.length} ${t("home.latestStories", "latest stories")}` : t("home.newsDescription", "Open queer world news"),
+      badge: latestPulseNews ? (worldNewsFallback ? (locale === "fr" ? "Relais éditorial" : "Editorial fallback") : (locale === "fr" ? "Récent" : "Fresh")) : (locale === "fr" ? "En attente" : "Pending"),
+      badgeClass: "border-cyan-200/30 bg-cyan-200/12 text-cyan-100/90",
+      cardClass:
+        "border-cyan-200/24 bg-[linear-gradient(180deg,rgba(14,28,44,0.74),rgba(10,12,20,0.92))] hover:border-cyan-200/44",
+      ctaLabel: t("home.openStory", "Open story"),
+      onClick: () => {
+        trackHomeAction("latest_news", "/now");
+        router.push(toLocalePath(latestPulseNews?.id ? `/now/news/${encodeURIComponent(latestPulseNews.id)}` : "/now/news", locale));
       },
     },
   ];

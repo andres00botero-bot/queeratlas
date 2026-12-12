@@ -2,6 +2,16 @@
 .edition { padding: clamp(20px,3vw,48px) 0 12px; }
 .update { display:grid; grid-template-columns:minmax(7rem,1fr) minmax(0,3fr) minmax(7rem,1fr) auto; gap:20px; align-items:center; width:100%; min-height:72px; border-top:1px solid #364052; padding:14px 0; text-align:left; }
 .updates { border-bottom:1px solid #364052; }
+.eventGroup { padding: 22px 0 24px; border-top: 1px solid #364052; grid-column: 1 / -1; }
+.eventHeading { display: flex; align-items: center; gap: 9px; margin: 0 0 14px; color: #a2e2de; font-size: .86rem; font-weight: 600; letter-spacing: .01em; text-align: left; }
+.eventHeading svg { color: #a2e2de; flex-shrink: 0; }
+.eventList { display: grid; gap: 9px; }
+.eventRow { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 20px; width: 100%; min-height: 64px; padding: 13px 18px; border: 1px solid #a2e2de1c; border-radius: 14px; background: linear-gradient(110deg,#a2e2de09,#c5a4ec05); text-align: left; transition: background 160ms ease,border-color 160ms ease; }
+.eventRow:hover { background: #a2e2de0d; border-color: #a2e2de4d; }
+.eventRow:focus-visible { outline: 2px solid #a2e2de; outline-offset: 3px; }
+.eventTitle { color: #f5f1e8; font: 600 clamp(.96rem,1.3vw,1.1rem)/1.45 var(--qa-font-display); overflow-wrap: anywhere; }
+.eventDate { padding: 5px 10px; border-radius: 8px; background: #a2e2de09; color: #bdd9dc; font-size: .8rem; line-height: 1.5; }
+.eventRow > svg { color: #a2e2de; }
 .kind { color:#a2e2de; font-size:.82rem; }
 .story { font:600 clamp(1rem,1.3vw,1.25rem)/1.35 var(--qa-font-display); overflow-wrap:anywhere; }
 .meta, .member p { color:#bcc7d2; font-size:.88rem; }
@@ -20,6 +30,10 @@
 .lower [data-home-section="donate"] > div { padding:22px 0; }
 .lower section:last-child > div:first-child { background:none; box-shadow:none; }
 @media(max-width:720px){
+  .eventRow { grid-template-columns: minmax(0,1fr) auto; gap: 7px 12px; padding: 13px 14px; }
+  .eventTitle { grid-column: 1; }
+  .eventDate { grid-column: 1; justify-self: start; }
+  .eventRow > svg { grid-column: 2; grid-row: 1 / 3; }
   .update { grid-template-columns:minmax(0,1fr) auto; gap:3px 12px; }
   .update .kind,.update .story,.update .meta { grid-column:1; }
   .update svg { grid-column:2; grid-row:1 / 4; }
