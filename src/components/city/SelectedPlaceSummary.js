@@ -14,6 +14,8 @@ import SelectedEntityMiniMap from "@/components/city/SelectedEntityMiniMap";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { trackKpiEvent } from "@/lib/analytics";
 import { getBookingAffiliateLink } from "@/lib/bookingAffiliate";
+import { isHotelView } from "@/lib/hotelPresentation";
+import HotelSummary from "./HotelSummary";
 
 export default function SelectedPlaceSummary({
   selectedPlace,
@@ -37,6 +39,9 @@ export default function SelectedPlaceSummary({
   const formatScore = value => value.toLocaleString(locale, { maximumFractionDigits: 1 });
   const hasHours = Boolean(String(selectedPlace.hours || "").trim());
   const isHotel = String(selectedPlace.type || "").toLowerCase() === "hotel";
+  const hotelView = isHotelView(selectedPlace);
+
+  if (hotelView) return <HotelSummary place={selectedPlace} cityName={cityName} rating={rating} reviewCount={reviewCount} safety={safety} hasSafety={hasSafety} onOpenReviews={onOpenReviews} showPlaceOnMap={showPlaceOnMap} />;
 
   return (
     <>
@@ -80,7 +85,7 @@ export default function SelectedPlaceSummary({
       </div>
       <FormattedDescription className="my-5 text-[15px] leading-7 text-white/76" value={selectedPlace.description} />
       {isHotel ? <HotelKnowBeforeYouGo place={selectedPlace} t={t} className="mt-6" /> : null}
-      {bookingHref ? (
+      {bookingHref && !hotelView ? (
         <section className="my-6 rounded-2xl border border-[#e7c67f]/24 bg-[#e7c67f]/[0.07] p-4" aria-label={t("city.bookingOptions", "Booking options")}>
           <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#f2d997]/80">{t("city.bookThisStay", "Book this stay")}</p>
           <p className="mt-1 text-sm leading-6 text-white/76">

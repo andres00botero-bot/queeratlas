@@ -1,0 +1,36 @@
+.sheet { background: radial-gradient(ellipse at 0% 0%, #508d9d13, transparent 38%), linear-gradient(160deg,#1d1b2b,#161420) !important; border-color: #b9aaf032 !important; }
+.summary { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+.hero { position: relative; overflow: hidden; padding: 1.5rem; border: 1px solid #97d8d62e; border-radius: 22px; background: radial-gradient(ellipse at 100% 0%,#8d70b72c,transparent 65%),linear-gradient(130deg,#1e303b,#252033); text-align: left; }
+.heroAccent { width: 52px; height: 3px; margin-bottom: 1.2rem; background: linear-gradient(90deg,#9deff2,#c4a8f3,#e7c67f); border-radius: 4px; }
+.eyebrow, .sectionEyebrow { margin: 0 0 .7rem; font-size: .65rem; font-weight: 650; letter-spacing: .16em; text-transform: uppercase; color: #bde9e6; text-align: left; }
+.eyebrow span { padding: 0 .5rem; color: #d3b8f4; }
+.hero h2 { margin: 0; max-width: 22ch; font-family: var(--qa-font-display); font-size: clamp(1.7rem,3vw,2.4rem); line-height: 1.12; font-weight: 600; letter-spacing: -.035em; color: #fff8f1; text-align: left; }
+.address { display: flex; gap: .55rem; margin: 1rem 0 1.15rem; color: #d0c8d8; font-size: .82rem; line-height: 1.6; text-align: left; }
+.address svg { flex-shrink: 0; margin-top: .2rem; color: #c7b1ee; }
+.reviewsLink { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; width: 100%; margin-top: 1rem; padding: .8rem 0 0; min-height: 48px; border-top: 1px solid #ffffff15; font-size: .78rem; color: #cfc0e2; text-align: left; }
+.reviewsLink > span:last-child { margin-left: auto; text-decoration: underline; text-underline-offset: 4px; }
+.reviewsLink:focus-visible { outline: 2px solid #9deff2; outline-offset: 4px; border-radius: 4px; }
+.rating, .safety { display: inline-flex; align-items: center; gap: .4rem; }
+.rating { color: #e7c67f; font-size: .95rem; font-weight: 650; }
+.rating small { color: #bfb4ca; font-size: .7rem; font-weight: 400; }
+.safety { color: #a7e8e7; }
+.summary > section[data-booking-pilot] { margin: 0; }
+.story { padding: 1.5rem; border: 1px solid #9deff21c; border-radius: 22px; background: linear-gradient(130deg,#80c4c409,#ffffff02); }
+.story h2, .story h3, .intel h3 { margin: 0; color: #f7f2f7; font-family: var(--qa-font-display); font-size: 1.3rem; line-height: 1.25; font-weight: 600; letter-spacing: -.02em; text-align: left; }
+.description { margin-top: 1rem; font-size: .92rem; line-height: 1.9; color: #d6cedd; text-align: left; }
+.description p { text-align: left; }
+.intel { padding: 1.5rem; border: 1px solid #c1a7ec2e; border-radius: 22px; background: radial-gradient(ellipse at 0% 0%,#a28bd012,transparent 65%),#201b2d; }
+.intel > p:first-child { margin: 0 0 .6rem; color: #e7c67f; }
+.facts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem; margin: 1.25rem 0 0; }
+.fact { padding: 1rem; min-width: 0; border: 1px solid #c7b0e521; border-radius: 15px; background: #ffffff04; }
+.fact dt { display: flex; align-items: center; gap: .5rem; color: #d8c6f0; font-size: .65rem; font-weight: 600; line-height: 1.5; letter-spacing: .08em; text-transform: uppercase; }
+.fact dt svg { flex-shrink: 0; color: #a6d9d9; }
+.fact dd { margin: .7rem 0 0; color: #d8d0df; font-size: .83rem; line-height: 1.8; text-align: left; overflow-wrap: anywhere; }
+.factWide { grid-column: 1 / -1; }
+.official { padding: 0 .25rem; }
+.listCard { padding: 1.15rem !important; margin: .65rem 0; border: 1px solid #bca3df2e !important; border-radius: 20px; background: linear-gradient(125deg,#29434a38,#34264142) !important; }
+.listCard:hover, .listCard:focus-within { border-color: #9deff26b !important; }
+.reviewPanel { border-color: #c8a9eb55 !important; background: linear-gradient(130deg,#463355,#292535) !important; box-shadow: none !important; }
+.canonical { padding: 1rem 1rem calc(7rem + env(safe-area-inset-bottom, 0px)); border-radius: 28px; background: radial-gradient(ellipse at 0% 0%,#63999a0c,transparent 40%),#171420; }
+.canonicalHeader { padding: 2rem; margin: 1.5rem 0; border: 1px solid #97d8d62e; border-radius: 24px; background: radial-gradient(ellipse at 100% 0%,#8d70b728,transparent 60%),linear-gradient(130deg,#1e303b,#252033); }
+@media (max-width: 767px) { .hero, .story, .intel { padding: 1.1rem; border-radius: 18px; } .facts { grid-template-columns: minmax(0,1fr); } .factWide { grid-column: auto; } .canonical { padding: 0 0 calc(7rem + env(safe-area-inset-bottom, 0px)); border-radius: 0; } .canonicalHeader { padding: 1.2rem; } }

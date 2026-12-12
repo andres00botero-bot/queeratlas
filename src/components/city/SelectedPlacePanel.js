@@ -9,6 +9,8 @@ import SelectedPlaceReviewComposer from "@/components/city/SelectedPlaceReviewCo
 import SelectedPlaceReviewsList from "@/components/city/SelectedPlaceReviewsList";
 import SelectedPlaceSummary from "@/components/city/SelectedPlaceSummary";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { isHotelView } from "@/lib/hotelPresentation";
+import hotelStyles from "./HotelView.module.css";
 
 export default function SelectedPlacePanel({
   selectedPlace,
@@ -71,6 +73,7 @@ export default function SelectedPlacePanel({
   }, [onReviewCtaOpened, reviewRequested, selectedPlace?.id]);
 
   if (!selectedPlace) return null;
+  const hotelView = isHotelView(selectedPlace);
   const placeTypeLabel = typeLabels?.[selectedPlace.type] || t("city.venue", "Venue");
   const reviewCount = Number(selectedPlace.reviewCount || 0);
   const averageRating = Number(selectedPlace.avgRating ?? selectedPlace.avg_rating);
@@ -81,7 +84,7 @@ export default function SelectedPlacePanel({
   return (
     <div
       onWheel={onWheel}
-      className={`qa-city-panel-cq qa-city-detail-sheet qa-city-detail-venue qa-venue-detail animate-panel-in border p-5 backdrop-blur sm:p-6 ${
+      className={`qa-city-panel-cq qa-city-detail-sheet qa-city-detail-venue qa-venue-detail animate-panel-in border p-5 backdrop-blur sm:p-6 ${hotelView ? hotelStyles.sheet : ""} ${
         inlineMode
           ? "relative z-10 max-h-none overflow-visible rounded-[28px] shadow-[0_22px_68px_rgba(91,33,182,0.18)]"
           : "fixed inset-x-0 bottom-0 z-40 max-h-[82vh] overflow-y-auto overscroll-contain rounded-t-[28px] border-b-0 pb-[calc(7.25rem+env(safe-area-inset-bottom,0px))] shadow-[0_-24px_76px_rgba(91,33,182,0.25)] xl:inset-y-0 xl:right-0 xl:left-auto xl:max-h-none xl:w-[min(36rem,42vw)] xl:rounded-none xl:rounded-l-[30px] xl:border-b xl:border-r-0 xl:border-t-0 xl:pb-8 xl:shadow-[-30px_0_78px_rgba(91,33,182,0.28)]"
@@ -118,7 +121,7 @@ export default function SelectedPlacePanel({
               }}
       />
 
-      <section ref={reviewPanel} className="mt-7 scroll-mt-20 rounded-3xl border border-[#bd9ee8]/55 bg-gradient-to-br from-[#513966] to-[#332a48] p-4 shadow-lg sm:p-6" aria-label={t("city.reviews", "Reviews")}>
+      <section ref={reviewPanel} className={`mt-7 scroll-mt-20 rounded-3xl border border-[#bd9ee8]/55 bg-gradient-to-br from-[#513966] to-[#332a48] p-4 shadow-lg sm:p-6 ${hotelView ? hotelStyles.reviewPanel : ""}`} aria-label={t("city.reviews", "Reviews")}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-base font-semibold tracking-[0.01em] text-[#f7f2f7]">{t("city.reviews", "Reviews")}</p>

@@ -5,10 +5,13 @@ import AmbassadorLink from "@/components/ambassador/AmbassadorLink";
 import FormattedDescription from "@/components/ui/FormattedDescription";
 import LegacyVibe from "@/components/ui/LegacyVibe";
 import HotelKnowBeforeYouGo from "@/components/city/HotelKnowBeforeYouGo";
+import HotelBooking from "@/components/city/HotelBooking";
+import { isHotelView } from "@/lib/hotelPresentation";
 import VenuePracticalIntel from "@/components/city/VenuePracticalIntel";
 import { cityPath, citySelectionPath } from "@/lib/cityRouting";
 import { localePath } from "@/lib/seo/localizedSeo";
 import { hotelGuide } from "@/lib/i18n/hotelGuide";
+import hotelStyles from "./HotelView.module.css";
 
 const copy = {
   en: { map: "Explore on the city map", directions: "Directions", reviews: "Reviews", first: "Be the first to review", about: "About", visit: "Plan your visit", address: "Address", hours: "Opening hours", unknown: "Check with the venue before your visit.", website: "Website & details", explore: "Explore", places: "More places", events: "Upcoming events", city: "City guide", stay: "Book this stay", empty: "Open the city guide for more information about this place." },
@@ -31,6 +34,7 @@ const action = "inline-flex min-h-12 items-center justify-center gap-2 rounded-f
 export default function VenueDetailPage({ place, city, cityName, locale, bookingHref, t }) {
   const c = copy[locale] || copy.en;
   const type = String(place.type || "").toLowerCase();
+  const hotelView = isHotelView({ ...place, city });
   const category = types[locale]?.[type] || type.replaceAll("_", " ");
   const local = (path) => {
     const [pathname, query] = path.split("?");
@@ -52,7 +56,7 @@ export default function VenueDetailPage({ place, city, cityName, locale, booking
   ];
 
   return (
-    <div className="mx-auto max-w-6xl pb-28">
+    <div className={`mx-auto max-w-6xl pb-28 ${hotelView ? hotelStyles.canonical : ""}`}>
       <nav aria-label="Queer Atlas" className="flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-white/10 py-3">
         <Link href={local("/")} className="qa-display text-xl font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-cyan-200">Queer<span className="text-cyan-200">Atlas</span><span className="text-fuchsia-300">.</span></Link>
         <ol className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-slate-400">
@@ -62,7 +66,7 @@ export default function VenueDetailPage({ place, city, cityName, locale, booking
         </ol>
       </nav>
 
-      <header className="relative isolate py-10 sm:py-16">
+      <header className={`relative isolate py-10 sm:py-16 ${hotelView ? hotelStyles.canonicalHeader : ""}`}>
         <div aria-hidden="true" className="pointer-events-none absolute -top-8 right-0 -z-10 h-64 w-64 rounded-full bg-fuchsia-500/10 blur-3xl sm:w-96" />
         <p className="mb-4 flex items-center gap-2 text-sm font-medium text-cyan-200"><span className="h-1.5 w-1.5 rounded-full bg-fuchsia-300" />{category} <span className="text-white/30">·</span> {cityName}</p>
         <h1 className="qa-display max-w-4xl break-words text-4xl font-semibold leading-[1.05] tracking-[-0.04em] sm:text-6xl lg:text-7xl">{place.name}</h1>
@@ -84,18 +88,19 @@ export default function VenueDetailPage({ place, city, cityName, locale, booking
             <ArrowUpRight size={17} aria-hidden="true" />
           </a>
         </div>
+        {hotelView && <HotelBooking place={{ id: place.id, name: place.name, type: place.type, city }} locale={locale} placement="hotel_page" />}
         <AmbassadorLink kind="venue" entity={{ id: place.id, city, name: place.name, type: place.type, ambassador_protected: place.ambassador_protected, seo_indexable: place.seo_indexable, seo_quality_status: place.seo_quality_status }} />
         <VenueGallery venue={place} />
       </header>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
         <div className="min-w-0 space-y-8">
-          <section className="rounded-3xl border border-white/10 bg-[#211b30]/70 p-6 sm:p-8">
+          <section className={hotelView ? hotelStyles.story : "rounded-3xl border border-white/10 bg-[#211b30]/70 p-6 sm:p-8"}>
             <h2 className="qa-display text-2xl font-semibold tracking-tight">{c.about}</h2>
             <FormattedDescription className="mt-5 text-base leading-7 text-slate-200" value={place.description?.trim() || c.empty} />
           </section>
           {type === "hotel" ? (
-            <HotelKnowBeforeYouGo place={place} t={t} className="rounded-3xl border border-white/10 bg-[#211b30]/70 p-6 sm:p-8" />
+            <HotelKnowBeforeYouGo place={place} t={t} variant={hotelView ? "hotel" : "default"} className={hotelView ? "" : "rounded-3xl border border-white/10 bg-[#211b30]/70 p-6 sm:p-8"} />
           ) : (
             <VenuePracticalIntel place={place} />
           )}
@@ -110,7 +115,7 @@ export default function VenueDetailPage({ place, city, cityName, locale, booking
             </dl>
             {place.link && <a href={String(place.link)} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-fuchsia-200 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-cyan-200">{c.website}<ArrowUpRight size={16} aria-hidden="true" /></a>}
           </section>
-          {bookingHref && <section className="rounded-3xl border border-[#e7c67f]/30 bg-[#e7c67f]/[0.08] p-6">
+          {bookingHref && !hotelView && <section className="rounded-3xl border border-[#e7c67f]/30 bg-[#e7c67f]/[0.08] p-6">
             <h2 className="qa-display text-xl font-semibold text-[#f2d997]">{c.stay}</h2>
             <p className="mt-3 text-sm leading-6 text-slate-200">{t("city.bookingAvailabilityHint", "Check current prices and availability on Booking.com.")}</p>
             <a href={bookingHref} target="_blank" rel="sponsored noopener noreferrer" className={`${action} mt-5 w-full bg-[#e7c67f] text-[#211b33] hover:bg-[#f2d997]`}>{t("city.checkAvailabilityOnBooking", "Check availability on Booking.com")}<ArrowUpRight size={17} aria-hidden="true" /></a>
