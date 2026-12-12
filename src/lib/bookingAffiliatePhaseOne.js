@@ -3274,6 +3274,22 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6776",city:"koh_samui",hotelName:"ARKbar Beach Club & Resort - Adults Only",bookingUrl:"https://www.booking.com/hotel/th/ark-bar-beach.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
   {placeId:"6777",city:"koh_samui",hotelName:"Lub d Koh Samui Chaweng Beach",bookingUrl:"https://www.booking.com/hotel/th/lub-d-koh-samui-chaweng-beach.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
   {placeId:"6778",city:"koh_samui",hotelName:"Baan Chaweng Beach Resort & Spa",bookingUrl:"https://www.booking.com/hotel/th/baan-chaweng-beach-resort-spa.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-11"},
+  {placeId:"6792",city:"chiang_mai",hotelName:"Lis Hotel Chiang Mai",bookingUrl:"https://www.booking.com/hotel/th/lis-chiangmai.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6793",city:"chiang_mai",hotelName:"Na Nirand Romantic Boutique Resort",bookingUrl:"https://www.booking.com/hotel/th/nanirand-romantic-boutique-resort.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6794",city:"chiang_mai",hotelName:"The Rim Resort",bookingUrl:"https://www.booking.com/hotel/th/the-rim-chiang-mai.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6795",city:"chiang_mai",hotelName:"137 Pillars House",bookingUrl:"https://www.booking.com/hotel/th/one-three-seven-pillars-house.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6796",city:"chiang_mai",hotelName:"60 Blue House",bookingUrl:"https://www.booking.com/hotel/th/60-blue-house.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6797",city:"chiang_mai",hotelName:"Sherloft Home & Hostel",bookingUrl:"https://www.booking.com/hotel/th/sherloft-home-amp-hostel.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6798",city:"chiang_mai",hotelName:"Hostel Lullaby",bookingUrl:"https://www.booking.com/hotel/th/hostel-lullaby.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6799",city:"chiang_mai",hotelName:"Koko Palm Inn",bookingUrl:"https://www.booking.com/hotel/th/koko-palm-inn.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6800",city:"chiang_mai",hotelName:"Siri Village Chiang Mai",bookingUrl:"https://www.booking.com/hotel/th/siri-village-chiang-mai-amphoe-mueang-chiang-mai.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6807",city:"zagreb",hotelName:"Timeout Heritage Hotel Zagreb",bookingUrl:"https://www.booking.com/hotel/hr/timeout-heritage-zagreb.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6808",city:"zagreb",hotelName:"Hostel Swanky Mint",bookingUrl:"https://www.booking.com/hotel/hr/swanky-mint.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6809",city:"zagreb",hotelName:"B&B Fotić",bookingUrl:"https://www.booking.com/hotel/hr/b-amp-b-fotic.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6810",city:"zagreb",hotelName:"Latova Chic NEW Luxury Apartments",bookingUrl:"https://www.booking.com/hotel/hr/latova-apartments-gunduliceva.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6811",city:"zagreb",hotelName:"B&B Cool Centre Zagreb",bookingUrl:"https://www.booking.com/hotel/hr/cool-centre-zagreb.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6812",city:"zagreb",hotelName:"Pierrot & Pierrette",bookingUrl:"https://www.booking.com/hotel/hr/pierrot-amp-pierrette.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6813",city:"zagreb",hotelName:"art'otel Zagreb",bookingUrl:"https://www.booking.com/hotel/hr/art-otel-zagreb.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
