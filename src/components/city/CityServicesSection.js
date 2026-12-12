@@ -46,7 +46,7 @@ export default function CityServicesSection({
       className="qa-city-section qa-city-content-section qa-city-tone-services qa-city-copy-left qa-services-list-root animate-cinematic-in mb-10 rounded-[28px] border p-5 sm:p-6 xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none"
       style={{ animationDelay: "270ms" }}
     >
-      <div className="mb-7">
+      <div className="mb-7 xl:px-6 xl:pt-5">
         <p className="mb-2 text-[10px] uppercase tracking-[0.22em] text-emerald-100/58">{t("city.localServices", "Local services")}</p>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 className="text-2xl font-semibold tracking-[-0.01em] text-white">{t("city.servicesLower", "Services")}</h2>
@@ -56,7 +56,7 @@ export default function CityServicesSection({
         </div>
         <div className="mt-3 h-px w-full bg-[linear-gradient(90deg,#34d399,#4de1ff,transparent)] opacity-60" />
       </div>
-      <p className="mb-4 text-sm text-white/65">
+      <p className="mb-4 text-sm text-white/65 xl:px-6">
         Private services curated for this city: massage, tours, concierge, and premium support lanes.
       </p>
 
