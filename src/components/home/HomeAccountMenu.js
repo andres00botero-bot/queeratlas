@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { ChevronDown, LogOut, Settings2, UserRound } from "lucide-react";
+import { ChevronDown, LogOut, Settings2, ShieldCheck, UserRound } from "lucide-react";
+import { AssignmentLink } from "@/components/ambassador/AmbassadorLink";
 import AmbassadorBadge from "@/components/ambassador/AmbassadorBadge";
 import { toLocalePath } from "@/lib/i18n/localeRouting";
 import { homeHeaderCopy } from "@/lib/i18n/homeHeader";
 import styles from "./HomeHero.module.css";
 
-export default function HomeAccountMenu({ name, pronouns, assignments, locale, onSignOut, isSigningOut, signOutLabel }) {
+export default function HomeAccountMenu({ name, pronouns, assignments, locale, isAdmin, adminLabel, onSignOut, isSigningOut, signOutLabel }) {
   const ref = useRef(null);
   const c = homeHeaderCopy(locale);
   useEffect(() => {
@@ -30,6 +31,8 @@ export default function HomeAccountMenu({ name, pronouns, assignments, locale, o
     </summary>
     <nav className={styles.accountPanel} aria-label={c.account} onClick={event => { if (event.target.closest("a,button")) ref.current?.removeAttribute("open"); }}>
       <Link href={toLocalePath("/favorites", locale)}><UserRound size={16} aria-hidden="true" />{c.atlas}</Link>
+      <AssignmentLink assignments={assignments} label={c.workspace} className={styles.mobileOnly} />
+      {isAdmin && <Link href="/admin" className={styles.mobileOnly}><ShieldCheck size={16} aria-hidden="true" />{adminLabel}</Link>}
       <Link href={toLocalePath("/privacy-settings", locale)}><Settings2 size={16} aria-hidden="true" />{c.settings}</Link>
       <button type="button" disabled={isSigningOut} onClick={onSignOut}><LogOut size={16} aria-hidden="true" />{signOutLabel}</button>
     </nav>

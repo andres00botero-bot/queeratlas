@@ -1146,7 +1146,7 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
                 </select>
                 <ChevronDown className="pointer-events-none absolute right-3 h-3.5 w-3.5 text-white/60" aria-hidden="true" />
               </div>
-              <div className={isMember ? "contents max-lg:flex max-lg:w-full max-lg:flex-wrap max-lg:items-center max-lg:gap-2" : "contents"}>
+              <div data-home-member-controls={isMember ? "true" : undefined} className={isMember ? "contents max-lg:flex max-lg:w-full max-lg:flex-wrap max-lg:items-center max-lg:gap-2" : "contents"}>
               <a
                 data-home-support
                 href="#support-queeratlas"
@@ -1157,14 +1157,14 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
                 {t("home.support", "Support")}
               </a>
               {isMember && (
-                <div className={`qa-eyebrow min-w-0 max-w-full items-center gap-1.5 text-white/76 ${fieldGuide ? "lg:!hidden" : ""} ${assignments.length ? "inline-flex" : "hidden sm:inline-flex"}`}>
+                <div className={`qa-eyebrow min-w-0 max-w-full items-center gap-1.5 text-white/76 ${fieldGuide ? "!hidden" : ""} ${assignments.length ? "inline-flex" : "hidden sm:inline-flex"}`}>
                   <span className="truncate">{memberProfile?.displayName || memberName || "Alias"}</span>
                   {[...new Set(assignments.map(item => item.role))].map(role => <AmbassadorBadge key={role} role={role} />)}
                   {memberProfile?.pronouns && <span className="hidden sm:inline"> · {memberProfile.pronouns}</span>}
                 </div>
               )}
 
-              {isMember && fieldGuide && <HomeAccountMenu name={memberProfile?.displayName || memberName || "Alias"} pronouns={memberProfile?.pronouns} assignments={assignments} locale={locale} onSignOut={handleHeaderSignOut} isSigningOut={isSigningOut} signOutLabel={isSigningOut ? t("home.signingOut", "Signing out...") : t("home.signOut", "Sign out")} />}
+              {isMember && fieldGuide && <HomeAccountMenu name={memberProfile?.displayName || memberName || "Alias"} pronouns={memberProfile?.pronouns} assignments={assignments} locale={locale} isAdmin={isAdmin} adminLabel={t("home.admin", "Admin")} onSignOut={handleHeaderSignOut} isSigningOut={isSigningOut} signOutLabel={isSigningOut ? t("home.signingOut", "Signing out...") : t("home.signOut", "Sign out")} />}
 
               {!isMember ? (
                 <>
@@ -1203,7 +1203,7 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
                   data-home-signout
                   disabled={isSigningOut}
                   onClick={handleHeaderSignOut}
-                  className={`qa-action inline-flex h-10 items-center justify-center rounded-full border border-white/14 bg-white/[0.02] px-4 text-sm font-medium text-white/70 transition hover:border-white/28 hover:text-white disabled:cursor-wait disabled:opacity-60 ${fieldGuide ? "lg:!hidden" : ""}`}
+                  className={`qa-action inline-flex h-10 items-center justify-center rounded-full border border-white/14 bg-white/[0.02] px-4 text-sm font-medium text-white/70 transition hover:border-white/28 hover:text-white disabled:cursor-wait disabled:opacity-60 ${fieldGuide ? "!hidden" : ""}`}
                 >
                   {isSigningOut ? t("home.signingOut", "Signing out...") : t("home.signOut", "Sign out")}
                 </button>
