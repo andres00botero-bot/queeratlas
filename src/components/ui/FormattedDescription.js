@@ -11,7 +11,7 @@ export default function FormattedDescription({ value, className = "" }) {
   const blocks = parseDescription(value);
   if (!blocks.length) return null;
   return (
-    <div className={`space-y-3 break-words ${className}`}>
+    <div className={`qa-formatted-description space-y-3 break-words ${className}`}>
       {blocks.map(({ type, lines }, index) => {
         if (type === "heading") return <h3 key={index} className="font-semibold">{inlineText(lines[0])}</h3>;
         if (type === "list") return (

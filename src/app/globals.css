@@ -1484,3 +1484,16 @@ body > div:first-child {
   font: 600 12px/1.35 system-ui, sans-serif;
   pointer-events: none;
 }
+/* Entity descriptions keep even margins on desktop and phones. */
+.qa-formatted-description > p,
+.qa-formatted-description > ul > li,
+.qa-city .qa-formatted-description > p,
+.qa-city .qa-formatted-description > ul > li,
+.qa-page .qa-formatted-description > p,
+.qa-page .qa-formatted-description > ul > li {
+  text-align: justify !important;
+  text-align-last: start;
+  text-justify: inter-word !important;
+  hyphens: auto !important;
+  overflow-wrap: break-word;
+}

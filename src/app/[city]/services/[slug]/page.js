@@ -1,4 +1,5 @@
 import { entityLocaleCopy } from "@/lib/seo/localeListingCopy";
+import FormattedDescription from "@/components/ui/FormattedDescription";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import Link from "next/link";
 import { cache } from "react";
@@ -167,7 +168,7 @@ export default async function CityServiceDetailPage({ params }) {
 
         <section className="rounded-[20px] border border-white/12 bg-white/[0.03] p-4 sm:rounded-[24px] sm:p-6">
           <h2 className="text-lg font-semibold">About this service</h2>
-          <p className="mt-3 text-sm leading-7 text-white/82">{service.description}</p>
+          <FormattedDescription className="mt-3 text-sm leading-7 text-white/82" value={service.description} />
         </section>
 
         <section className="rounded-[20px] border border-white/12 bg-white/[0.03] p-4 sm:rounded-[24px] sm:p-6">

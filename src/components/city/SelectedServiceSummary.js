@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import FormattedDescription from "@/components/ui/FormattedDescription";
 import VibeTagChips from "@/components/ui/VibeTagChips";
 import { getEntityAddressLabel, normalizeExternalUrl, qualityPillClass } from "@/features/city/adminDrawerFeature";
 import EntityPracticalIntel from "@/components/city/EntityPracticalIntel";
@@ -75,7 +76,7 @@ export default function SelectedServiceSummary({
       {selectedService.description && (
         <div className="mb-2 rounded-xl border border-white/10 bg-white/[0.03] p-3">
           <p className="mb-1 text-xs uppercase tracking-[0.16em] text-white/45">About service</p>
-          <p className="qa-copy-justify text-sm leading-7 text-white/82">{String(selectedService.description)}</p>
+          <FormattedDescription className="text-sm leading-7 text-white/82" value={selectedService.description} />
         </div>
       )}
 
