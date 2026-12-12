@@ -29,7 +29,7 @@ export default function HomeAccountMenu({ name, pronouns, assignments, locale, o
       <ChevronDown size={14} aria-hidden="true" />
     </summary>
     <nav className={styles.accountPanel} aria-label={c.account} onClick={event => { if (event.target.closest("a,button")) ref.current?.removeAttribute("open"); }}>
-      <Link href={`${toLocalePath("/favorites", locale)}?tab=about`}><UserRound size={16} aria-hidden="true" />{c.profile}</Link>
+      <Link href={toLocalePath("/favorites", locale)}><UserRound size={16} aria-hidden="true" />{c.atlas}</Link>
       <Link href={toLocalePath("/privacy-settings", locale)}><Settings2 size={16} aria-hidden="true" />{c.settings}</Link>
       <button type="button" disabled={isSigningOut} onClick={onSignOut}><LogOut size={16} aria-hidden="true" />{signOutLabel}</button>
     </nav>

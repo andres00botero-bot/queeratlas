@@ -47,8 +47,7 @@
   .hero [data-home-admin] { background: #a0e3e908; border-color: #a0e3e930; }
   .hero [data-home-admin]:hover { background: #a0e3e916; }
   .hero [data-home-admin] { height: 44px; border-radius: 14px; }
-  .hero [data-home-atlas] { height: 44px; padding-inline: 20px; border-color: #c6aad85c; border-radius: 16px; background: linear-gradient(135deg,#59456888,#2a243b); box-shadow: inset 0 1px 0 #ffffff0a; }
-  .hero [data-home-atlas]:hover { background: linear-gradient(135deg,#6b537d99,#352c49); border-color: #d7bdf494; }
+  .hero [data-home-atlas] { display: none; }
   .workspace { min-height: 44px; padding: 0 13px; border: 1px solid #9deff22b; border-radius: 14px; background: #9deff205; color: #c0e3e3; font-size: .82rem; font-weight: 500; text-decoration: none; }
   .workspace:hover { border-color: #9deff25e; background: #9deff20c; color: #d9f6f5; }
   .workspace:focus-visible { outline: 2px solid #9deff2; outline-offset: 4px; }
