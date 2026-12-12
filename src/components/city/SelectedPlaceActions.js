@@ -11,6 +11,8 @@ export default function SelectedPlaceActions({
   isAdmin,
   handleAdminDeletePlace,
   isDeletingPlaceAdmin,
+  primaryOnly = false,
+  utilityOnly = false,
 }) {
   const { t } = useLocale();
   const isSaved = favorites.includes(String(selectedPlace.id));
@@ -18,7 +20,7 @@ export default function SelectedPlaceActions({
 
   return (
     <div className="mt-3 flex flex-wrap gap-2">
-      <button
+      {!utilityOnly && <button
         type="button"
         onClick={() => toggleFavorite(selectedPlace.id)}
         className={`qa-action rounded-full border px-3 py-2 text-xs font-semibold transition ${
@@ -30,27 +32,27 @@ export default function SelectedPlaceActions({
         aria-pressed={isSaved}
       >
         {isSaved ? t("city.savedInAtlas", "Saved in atlas") : t("city.saveToAtlas", "Save to atlas")}
-      </button>
+      </button>}
 
-      <button
+      {!utilityOnly && <button
         type="button"
         onClick={showPlaceOnMap}
         disabled={!canShowOnMap}
         className="qa-action qa-city-cta-secondary rounded-full border border-white/[0.12] px-3 py-2 text-xs font-semibold text-white/68 transition hover:border-[#d7c0ff]/38 hover:text-[#e4d6ff] disabled:cursor-not-allowed disabled:opacity-45"
       >
         {t("city.showOnMap", "Show on map")}
-      </button>
+      </button>}
 
-      <button
+      {!primaryOnly && <button
         type="button"
         onClick={() => handleReport({ targetType: "place", targetId: selectedPlace.id, title: selectedPlace.name })}
         className="qa-action rounded-full px-3 py-2 text-xs font-semibold text-white/46 transition hover:text-rose-100"
         aria-label={t("city.reportPlace", "Report place {place}").replace("{place}", selectedPlace.name)}
       >
         {t("city.reportIssue", "Report issue")}
-      </button>
+      </button>}
 
-      {isAdmin ? (
+      {isAdmin && !primaryOnly ? (
         <button
           type="button"
           onClick={handleAdminDeletePlace}

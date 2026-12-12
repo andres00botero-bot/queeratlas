@@ -16,6 +16,8 @@ import { trackKpiEvent } from "@/lib/analytics";
 import { getBookingAffiliateLink } from "@/lib/bookingAffiliate";
 import { isHotelView } from "@/lib/hotelPresentation";
 import HotelSummary from "./HotelSummary";
+import { isVenueView } from "@/lib/venuePresentation";
+import VenueSummary from "./VenueSummary";
 
 export default function SelectedPlaceSummary({
   selectedPlace,
@@ -25,6 +27,7 @@ export default function SelectedPlaceSummary({
   reviews = [],
   showPlaceOnMap,
   onOpenReviews,
+  quickActions,
 }) {
   const { t, locale } = useLocale();
   if (!selectedPlace) return null;
@@ -42,6 +45,7 @@ export default function SelectedPlaceSummary({
   const hotelView = isHotelView(selectedPlace);
 
   if (hotelView) return <HotelSummary place={selectedPlace} cityName={cityName} rating={rating} reviewCount={reviewCount} safety={safety} hasSafety={hasSafety} onOpenReviews={onOpenReviews} showPlaceOnMap={showPlaceOnMap} />;
+  if (isVenueView(selectedPlace)) return <VenueSummary place={selectedPlace} cityName={cityName} typeLabel={typeLabels[selectedPlace.type] || t("city.venue", "Venue")} rating={rating} reviewCount={reviewCount} safety={safety} safetyCount={safetyCount} hasSafety={hasSafety} onOpenReviews={onOpenReviews} showPlaceOnMap={showPlaceOnMap} quickActions={quickActions} />;
 
   return (
     <>

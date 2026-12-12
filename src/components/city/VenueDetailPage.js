@@ -12,6 +12,9 @@ import { cityPath, citySelectionPath } from "@/lib/cityRouting";
 import { localePath } from "@/lib/seo/localizedSeo";
 import { hotelGuide } from "@/lib/i18n/hotelGuide";
 import hotelStyles from "./HotelView.module.css";
+import { isVenueView, venueDesignCopy } from "@/lib/venuePresentation";
+import VenueCategorySymbol from "./VenueCategorySymbol";
+import venueStyles from "./VenueView.module.css";
 
 const copy = {
   en: { map: "Explore on the city map", directions: "Directions", reviews: "Reviews", first: "Be the first to review", about: "About", visit: "Plan your visit", address: "Address", hours: "Opening hours", unknown: "Check with the venue before your visit.", website: "Website & details", explore: "Explore", places: "More places", events: "Upcoming events", city: "City guide", stay: "Book this stay", empty: "Open the city guide for more information about this place." },
@@ -35,6 +38,8 @@ export default function VenueDetailPage({ place, city, cityName, locale, booking
   const c = copy[locale] || copy.en;
   const type = String(place.type || "").toLowerCase();
   const hotelView = isHotelView({ ...place, city });
+  const venueView = isVenueView(place);
+  const venueCopy = venueDesignCopy(locale);
   const category = types[locale]?.[type] || type.replaceAll("_", " ");
   const local = (path) => {
     const [pathname, query] = path.split("?");
@@ -56,7 +61,7 @@ export default function VenueDetailPage({ place, city, cityName, locale, booking
   ];
 
   return (
-    <div className={`mx-auto max-w-6xl pb-28 ${hotelView ? hotelStyles.canonical : ""}`}>
+    <div className={`mx-auto max-w-6xl pb-28 ${hotelView ? hotelStyles.canonical : venueView ? venueStyles.canonical : ""}`}>
       <nav aria-label="Queer Atlas" className="flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-white/10 py-3">
         <Link href={local("/")} className="qa-display text-xl font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-cyan-200">Queer<span className="text-cyan-200">Atlas</span><span className="text-fuchsia-300">.</span></Link>
         <ol className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-slate-400">
@@ -66,7 +71,8 @@ export default function VenueDetailPage({ place, city, cityName, locale, booking
         </ol>
       </nav>
 
-      <header className={`relative isolate py-10 sm:py-16 ${hotelView ? hotelStyles.canonicalHeader : ""}`}>
+      <header className={`relative isolate py-10 sm:py-16 ${hotelView ? hotelStyles.canonicalHeader : venueView ? venueStyles.canonicalHeader : ""}`}>
+        {venueView && <div className={venueStyles.canonicalIdentity}><VenueCategorySymbol type={type} className={venueStyles.symbol} /><span className={venueStyles.eyebrow}>Queer Atlas / {cityName || city}</span></div>}
         <div aria-hidden="true" className="pointer-events-none absolute -top-8 right-0 -z-10 h-64 w-64 rounded-full bg-fuchsia-500/10 blur-3xl sm:w-96" />
         <p className="mb-4 flex items-center gap-2 text-sm font-medium text-cyan-200"><span className="h-1.5 w-1.5 rounded-full bg-fuchsia-300" />{category} <span className="text-white/30">·</span> {cityName}</p>
         <h1 className="qa-display max-w-4xl break-words text-4xl font-semibold leading-[1.05] tracking-[-0.04em] sm:text-6xl lg:text-7xl">{place.name}</h1>
@@ -95,14 +101,14 @@ export default function VenueDetailPage({ place, city, cityName, locale, booking
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
         <div className="min-w-0 space-y-8">
-          <section className={hotelView ? hotelStyles.story : "rounded-3xl border border-white/10 bg-[#211b30]/70 p-6 sm:p-8"}>
-            <h2 className="qa-display text-2xl font-semibold tracking-tight">{c.about}</h2>
+          <section className={hotelView ? hotelStyles.story : venueView ? venueStyles.canonicalStory : "rounded-3xl border border-white/10 bg-[#211b30]/70 p-6 sm:p-8"}>
+            <h2 className="qa-display text-2xl font-semibold tracking-tight">{venueView ? venueCopy.about : c.about}</h2>
             <FormattedDescription className="mt-5 text-base leading-7 text-slate-200" value={place.description?.trim() || c.empty} />
           </section>
           {type === "hotel" ? (
             <HotelKnowBeforeYouGo place={place} t={t} variant={hotelView ? "hotel" : "default"} className={hotelView ? "" : "rounded-3xl border border-white/10 bg-[#211b30]/70 p-6 sm:p-8"} />
           ) : (
-            <VenuePracticalIntel place={place} />
+            <div className={venueView ? venueStyles.intel : undefined}><VenuePracticalIntel place={place} compact={venueView} /></div>
           )}
         </div>
 

@@ -17,6 +17,10 @@ const glyphs = {
   cruising_area: "M12 1a8 8 0 0 0-8 8c0 5 8 14 8 14s8-9 8-14a8 8 0 0 0-8-8Z M12 5a4 4 0 1 1 0 8 4 4 0 1 1 0-8Z",
 };
 
+export function getCategoryMarkerAppearance(type) {
+  return { path: glyphs[type] || glyphs.cruising_area, color: markerColors[type] || "#9deff2", filled: type === "cruise_club" || type === "cruising_area" || !glyphs[type] };
+}
+
 export function categoryMapMarker(type, name) {
   if (!Object.hasOwn(glyphs, type)) return null;
   const data = glyphs[type];
