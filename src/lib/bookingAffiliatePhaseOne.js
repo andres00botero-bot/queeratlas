@@ -3299,6 +3299,11 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6837",city:"nice",hotelName:"Le Negresco",bookingUrl:"https://www.booking.com/hotel/fr/negresco.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
   {placeId:"6838",city:"nice",hotelName:"Hôtel Mercure Nice Centre Grimaldi",bookingUrl:"https://www.booking.com/hotel/fr/mercure-nice-grimaldi.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
   {placeId:"6839",city:"nice",hotelName:"Hôtel de la Fontaine",bookingUrl:"https://www.booking.com/hotel/fr/fontaine.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-12"},
+  {placeId:"6855",city:"torremolinos",hotelName:"Guadalupe Cozy Inns",bookingUrl:"https://www.booking.com/hotel/es/hostal-guadalupe.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
+  {placeId:"6856",city:"torremolinos",hotelName:"Leonardo Hotel Torremolinos Costa del Sol",bookingUrl:"https://www.booking.com/hotel/es/cervantes.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
+  {placeId:"6857",city:"torremolinos",hotelName:"Hotel Costa Málaga",bookingUrl:"https://www.booking.com/hotel/es/aluasoulcostamalaga.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
+  {placeId:"6858",city:"torremolinos",hotelName:"Hotel El Pozo",bookingUrl:"https://www.booking.com/hotel/es/el-pozo.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
+  {placeId:"6859",city:"torremolinos",hotelName:"Hotel Apartamentos Bajondillo",bookingUrl:"https://www.booking.com/hotel/es/apartamentos-bajondillo.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
