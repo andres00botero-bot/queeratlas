@@ -3310,6 +3310,14 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6875",city:"toulouse",hotelName:"Quality Hotel Toulouse Centre",bookingUrl:"https://www.booking.com/hotel/fr/albiontoulouse.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
   {placeId:"6876",city:"toulouse",hotelName:"Hôtel Héliot",bookingUrl:"https://www.booking.com/hotel/fr/heliot.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
   {placeId:"6877",city:"toulouse",hotelName:"Mercure Toulouse Centre Wilson Capitole",bookingUrl:"https://www.booking.com/hotel/fr/mercure-toulouse-wilson.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
+  {placeId:"6904",city:"lyon",hotelName:"MAISON NÔ",bookingUrl:"https://www.booking.com/hotel/fr/11-bda.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
+  {placeId:"6905",city:"lyon",hotelName:"Hôtel Bayard Bellecour",bookingUrl:"https://www.booking.com/hotel/fr/bayard-bellecour.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
+  {placeId:"6906",city:"lyon",hotelName:"Hôtel de la Croix-Rousse",bookingUrl:"https://www.booking.com/hotel/fr/hotel-croix-rousse.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
+  {placeId:"6907",city:"lyon",hotelName:"Fourvière Hôtel Lyon",bookingUrl:"https://www.booking.com/hotel/fr/fourviere.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
+  {placeId:"6887",city:"lille",hotelName:"Hôtel l'Arbre Voyageur",bookingUrl:"https://www.booking.com/hotel/fr/l-arbre-voyageur-bw-premier-collection-lille.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
+  {placeId:"6888",city:"lille",hotelName:"Hotel Maison Louise Lille Centre",bookingUrl:"https://www.booking.com/hotel/fr/hotel-maison-louise-lille-centre-handwritten-collection.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
+  {placeId:"6889",city:"lille",hotelName:"Boa Hotel",bookingUrl:"https://www.booking.com/hotel/fr/up.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
+  {placeId:"6890",city:"lille",hotelName:"JOST Hôtel Lille Centre",bookingUrl:"https://www.booking.com/hotel/fr/jost-lille-wazemmes.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
