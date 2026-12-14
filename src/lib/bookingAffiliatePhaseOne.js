@@ -3304,6 +3304,12 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6857",city:"torremolinos",hotelName:"Hotel Costa Málaga",bookingUrl:"https://www.booking.com/hotel/es/aluasoulcostamalaga.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
   {placeId:"6858",city:"torremolinos",hotelName:"Hotel El Pozo",bookingUrl:"https://www.booking.com/hotel/es/el-pozo.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
   {placeId:"6859",city:"torremolinos",hotelName:"Hotel Apartamentos Bajondillo",bookingUrl:"https://www.booking.com/hotel/es/apartamentos-bajondillo.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
+  {placeId:"6872",city:"toulouse",hotelName:"Citiz Hôtel",bookingUrl:"https://www.booking.com/hotel/fr/citiz-toulouse.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
+  {placeId:"6873",city:"toulouse",hotelName:"Appart'hôtel Odalys City - Toulouse Centre Gare",bookingUrl:"https://www.booking.com/hotel/fr/odalys-appart-39-colombelie.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
+  {placeId:"6874",city:"toulouse",hotelName:"FirstName Toulouse, part of JdV by Hyatt",bookingUrl:"https://www.booking.com/hotel/fr/toulouse-centre.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
+  {placeId:"6875",city:"toulouse",hotelName:"Quality Hotel Toulouse Centre",bookingUrl:"https://www.booking.com/hotel/fr/albiontoulouse.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
+  {placeId:"6876",city:"toulouse",hotelName:"Hôtel Héliot",bookingUrl:"https://www.booking.com/hotel/fr/heliot.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
+  {placeId:"6877",city:"toulouse",hotelName:"Mercure Toulouse Centre Wilson Capitole",bookingUrl:"https://www.booking.com/hotel/fr/mercure-toulouse-wilson.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
