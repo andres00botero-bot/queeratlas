@@ -3325,6 +3325,11 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6931",city:"marseille",hotelName:"The Babel Community Hôtel - Vieux Port",bookingUrl:"https://www.booking.com/hotel/fr/grand-t1-vieux-port-salle-de-sport-amp-rooftop.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-15"},
   {placeId:"6932",city:"marseille",hotelName:"Mercure Marseille Canebière Vieux-Port",bookingUrl:"https://www.booking.com/hotel/fr/mercure-marseille-canebiere-vieux-port.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-15"},
   {placeId:"6933",city:"marseille",hotelName:"Hôtel Carré Vieux Port",bookingUrl:"https://www.booking.com/hotel/fr/hotelkyrivieuxmarseille.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-15"},
+  {placeId:"6940",city:"montpellier",hotelName:"Hôtel Belaroïa",bookingUrl:"https://www.booking.com/hotel/fr/golden-tulip-montpellier-centre-belaroia.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-15"},
+  {placeId:"6941",city:"montpellier",hotelName:"EKLO Montpellier",bookingUrl:"https://www.booking.com/hotel/fr/eklo-montepellier-centre-gare.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-15"},
+  {placeId:"6942",city:"montpellier",hotelName:"Hotel des Etuves",bookingUrl:"https://www.booking.com/hotel/fr/des-etuves.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-15"},
+  {placeId:"6943",city:"montpellier",hotelName:"Hôtel Des Arts, Artisanal et Indépendant",bookingUrl:"https://www.booking.com/hotel/fr/des-arts-montpellier.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-15"},
+  {placeId:"6944",city:"montpellier",hotelName:"Hotel Comédie - Place De La Comédie Corum",bookingUrl:"https://www.booking.com/hotel/fr/de-la-comedie.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-15"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
