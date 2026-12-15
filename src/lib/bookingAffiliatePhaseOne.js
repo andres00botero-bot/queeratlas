@@ -3318,6 +3318,13 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6888",city:"lille",hotelName:"Hotel Maison Louise Lille Centre",bookingUrl:"https://www.booking.com/hotel/fr/hotel-maison-louise-lille-centre-handwritten-collection.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
   {placeId:"6889",city:"lille",hotelName:"Boa Hotel",bookingUrl:"https://www.booking.com/hotel/fr/up.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
   {placeId:"6890",city:"lille",hotelName:"JOST Hôtel Lille Centre",bookingUrl:"https://www.booking.com/hotel/fr/jost-lille-wazemmes.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-14"},
+  {placeId:"6927",city:"marseille",hotelName:"Grand Hôtel Beauvau Marseille Vieux-Port (MGallery)",bookingUrl:"https://www.booking.com/hotel/fr/hotel-1293-grand-hotel-beauvau-marseille-vieux-port-mgallery-collection.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-15"},
+  {placeId:"6928",city:"marseille",hotelName:"Maisons du Monde Hôtel & Suites - Marseille Vieux Port",bookingUrl:"https://www.booking.com/hotel/fr/maisondumondehotelandsuitesmarseille.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-15"},
+  {placeId:"6929",city:"marseille",hotelName:"Sofitel Marseille Vieux-Port",bookingUrl:"https://www.booking.com/hotel/fr/sofitel-marseille-vieux-port.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-15"},
+  {placeId:"6930",city:"marseille",hotelName:"ibis Styles Marseille Vieux Port",bookingUrl:"https://www.booking.com/hotel/fr/ibis-styles-marseille-vieux-port.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-15"},
+  {placeId:"6931",city:"marseille",hotelName:"The Babel Community Hôtel - Vieux Port",bookingUrl:"https://www.booking.com/hotel/fr/grand-t1-vieux-port-salle-de-sport-amp-rooftop.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-15"},
+  {placeId:"6932",city:"marseille",hotelName:"Mercure Marseille Canebière Vieux-Port",bookingUrl:"https://www.booking.com/hotel/fr/mercure-marseille-canebiere-vieux-port.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-15"},
+  {placeId:"6933",city:"marseille",hotelName:"Hôtel Carré Vieux Port",bookingUrl:"https://www.booking.com/hotel/fr/hotelkyrivieuxmarseille.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-15"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
