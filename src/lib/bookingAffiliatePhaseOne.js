@@ -3335,6 +3335,10 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6956",city:"nantes",hotelName:"Mercure Nantes Centre Grand Hôtel",bookingUrl:"https://www.booking.com/hotel/fr/grand-mercure-nantes-central.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-16"},
   {placeId:"6957",city:"nantes",hotelName:"Radisson Blu Hotel, Nantes",bookingUrl:"https://www.booking.com/hotel/fr/radisson-blu-nantes.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-16"},
   {placeId:"6958",city:"nantes",hotelName:"Maisons du Monde Hôtel & Suites",bookingUrl:"https://www.booking.com/hotel/fr/maisons-du-monde-hotel-and-suites.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-16"},
+  {placeId:"6980",city:"bilbao",hotelName:"Hotel Tayko Bilbao",bookingUrl:"https://www.booking.com/hotel/es/tayko-bilbao.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-16"},
+  {placeId:"6981",city:"bilbao",hotelName:"NYX Hotel Bilbao by Leonardo Hotels",bookingUrl:"https://www.booking.com/hotel/es/nyx-bilbao-by-leonardo-hotels.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-16"},
+  {placeId:"6982",city:"bilbao",hotelName:"Hotel Miró",bookingUrl:"https://www.booking.com/hotel/es/mirohotel.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-16"},
+  {placeId:"6983",city:"bilbao",hotelName:"BYPILLOW Amari",bookingUrl:"https://www.booking.com/hotel/es/amari-by-pillow.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-16"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
