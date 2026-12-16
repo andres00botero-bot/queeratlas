@@ -3330,6 +3330,11 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6942",city:"montpellier",hotelName:"Hotel des Etuves",bookingUrl:"https://www.booking.com/hotel/fr/des-etuves.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-15"},
   {placeId:"6943",city:"montpellier",hotelName:"Hôtel Des Arts, Artisanal et Indépendant",bookingUrl:"https://www.booking.com/hotel/fr/des-arts-montpellier.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-15"},
   {placeId:"6944",city:"montpellier",hotelName:"Hotel Comédie - Place De La Comédie Corum",bookingUrl:"https://www.booking.com/hotel/fr/de-la-comedie.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-15"},
+  {placeId:"6954",city:"nantes",hotelName:"OKKO Hotels Nantes Centre Ville",bookingUrl:"https://www.booking.com/hotel/fr/okko-hotels-nantes-chac-teau.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-16"},
+  {placeId:"6955",city:"nantes",hotelName:"Oceania l’Hôtel de France Nantes",bookingUrl:"https://www.booking.com/hotel/fr/de-france-nantes.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-16"},
+  {placeId:"6956",city:"nantes",hotelName:"Mercure Nantes Centre Grand Hôtel",bookingUrl:"https://www.booking.com/hotel/fr/grand-mercure-nantes-central.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-16"},
+  {placeId:"6957",city:"nantes",hotelName:"Radisson Blu Hotel, Nantes",bookingUrl:"https://www.booking.com/hotel/fr/radisson-blu-nantes.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-16"},
+  {placeId:"6958",city:"nantes",hotelName:"Maisons du Monde Hôtel & Suites",bookingUrl:"https://www.booking.com/hotel/fr/maisons-du-monde-hotel-and-suites.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-16"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
