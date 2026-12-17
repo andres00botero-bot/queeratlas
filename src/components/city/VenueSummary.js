@@ -15,7 +15,7 @@ import SelectedEntityMiniMap from "./SelectedEntityMiniMap";
 import VenueCategorySymbol from "./VenueCategorySymbol";
 import styles from "./VenueView.module.css";
 
-export default function VenueSummary({ place, cityName, typeLabel, rating, reviewCount, safety, safetyCount, hasSafety, onOpenReviews, showPlaceOnMap, quickActions }) {
+export default function VenueSummary({ place, cityName, typeLabel, rating, reviewCount, safety, safetyCount, hasSafety, onOpenReviews, showPlaceOnMap, quickActions, upcomingEvents }) {
   const { t, locale } = useLocale();
   const c = venueDesignCopy(locale);
   const score = value => value.toLocaleString(locale, { maximumFractionDigits: 1 });
@@ -42,6 +42,7 @@ export default function VenueSummary({ place, cityName, typeLabel, rating, revie
       <div className={styles.visitRow}><Clock3 size={17} aria-hidden="true" /><div><h3>{t("city.openingHoursLabel", "Opening Hours")}</h3><p>{String(place.hours || "").trim() || t("city.hoursVary", "Hours vary by night. Check official channels before going.")}</p></div></div>
       <SelectedEntityMiniMap entity={place} kind="venue" onExpand={showPlaceOnMap} />
     </section>
+    {upcomingEvents}
     {hasSafety && <p className={styles.safetyNote}>{t("city.safetyReviewsBasedOn", "Based on {count} member safety review{suffix}.").replace("{count}", safetyCount).replace("{suffix}", safetyCount === 1 ? "" : "s")}</p>}
   </div>;
 }

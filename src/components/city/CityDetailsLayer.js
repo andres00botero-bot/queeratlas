@@ -7,6 +7,7 @@ import SelectedServicePanel from "@/components/city/SelectedServicePanel";
 
 export default function CityDetailsLayer({
   selectedPlace,
+  venueEvents,
   selectedEvent,
   selectedService,
   closeAllDetails,
@@ -155,6 +156,7 @@ export default function CityDetailsLayer({
       {selectedPlace && (
         <div className="xl:hidden">
           <SelectedPlacePanel
+            venueEvents={venueEvents}
             selectedPlace={selectedPlace}
             onWheel={handleDesktopPanelWheel}
             onClose={closePlace}

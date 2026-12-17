@@ -4,10 +4,10 @@ export function isVenueView(place) {
 }
 
 const copy = {
-  en: { about: "Inside this place", visit: "Plan your visit" },
-  es: { about: "Conoce el lugar", visit: "Prepara tu visita" },
-  fr: { about: "Découvrez ce lieu", visit: "Préparez votre visite" },
-  de: { about: "Entdecke diesen Ort", visit: "Plane deinen Besuch" },
-  pt: { about: "Conhece o espaço", visit: "Planeia a tua visita" },
+  en: { about: "About this venue", visit: "Plan your visit" },
+  es: { about: "Acerca de este lugar", visit: "Prepara tu visita" },
+  fr: { about: "À propos de ce lieu", visit: "Préparez votre visite" },
+  de: { about: "Über diesen Ort", visit: "Plane deinen Besuch" },
+  pt: { about: "Sobre este espaço", visit: "Planeia a tua visita" },
 };
 export function venueDesignCopy(locale) { return copy[locale] || copy.en; }

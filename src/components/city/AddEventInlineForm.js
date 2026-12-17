@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { venueEventsCopy } from "@/lib/i18n/venueEvents";
 import DescriptionEditor from "@/components/ui/DescriptionEditor";
 import DateInput from "@/components/ui/DateInput";
 import VibeTagPicker from "@/components/ui/VibeTagPicker";
@@ -8,6 +10,7 @@ import VenueLocationPicker from "@/components/location/VenueLocationPicker";
 
 export default function AddEventInlineForm({
   addEventFormRef,
+  linkedVenue,
   eventName,
   setEventName,
   eventDescription,
@@ -43,8 +46,11 @@ export default function AddEventInlineForm({
   setEventHostInclusivity,
   onSaveEvent,
 }) {
+  const { locale } = useLocale();
+  const copy = venueEventsCopy(locale);
   return (
     <div ref={addEventFormRef} className="mb-6 space-y-3 rounded-[28px] border border-violet-300/12 bg-[linear-gradient(180deg,rgba(28,19,56,0.92),rgba(14,14,14,0.96))] p-5 shadow-[0_18px_50px_rgba(139,92,246,0.08)]">
+      {linkedVenue && <div className="rounded-2xl border border-cyan-200/25 bg-cyan-200/5 p-3"><p className="text-sm font-semibold text-cyan-100">{copy.linked} {linkedVenue.name}</p><p className="mt-1 text-xs text-white/65">{copy.linkHint}</p></div>}
       <input value={eventName} onChange={(event) => setEventName(event.target.value)} placeholder="Event name" className="w-full rounded-2xl border border-white/10 bg-black/30 p-3 outline-none" />
       <DescriptionEditor value={eventDescription} onChange={setEventDescription} placeholder="What is this event?" />
       <VibeTagPicker

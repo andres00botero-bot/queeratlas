@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { isVenueEventsPilot } from "@/lib/venueEvents";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import "../signal-motion.css";
 import { mergeSeedEventsAsync } from "@/lib/seedMerge";
@@ -3152,6 +3153,22 @@ export default function CityPageClient({ indexableContent = null }) {
     }
   };
 
+  const eventVenueRequest = getSearchParameter(searchParams, "eventVenue");
+  const linkedEventVenue = isAdmin ? cityPlaces.find(place => String(place.id) === eventVenueRequest && isVenueEventsPilot(place)) : null;
+  const preparedEventVenue = useRef("");
+  useEffect(() => {
+    if (!linkedEventVenue || contributeMode !== "event" || preparedEventVenue.current === String(linkedEventVenue.id)) return;
+    preparedEventVenue.current = String(linkedEventVenue.id);
+    queueMicrotask(() => {
+      setEventAddress(String(linkedEventVenue.location || linkedEventVenue.address || ""));
+      setEventLocation(linkedEventVenue.lat != null && linkedEventVenue.lng != null && String(linkedEventVenue.lat).trim() !== "" && String(linkedEventVenue.lng).trim() !== "" && Number.isFinite(Number(linkedEventVenue.lat)) && Number.isFinite(Number(linkedEventVenue.lng)) ? { lat: Number(linkedEventVenue.lat), lng: Number(linkedEventVenue.lng) } : null);
+      setAddEventMode(true);
+      setAddMode(false);
+      setAddServiceMode(false);
+      requestAnimationFrame(() => addEventFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    });
+  }, [linkedEventVenue, contributeMode, setEventAddress, setEventLocation]);
+
   const handleAddEvent = async () => {
     const startDate = normalizeIsoDate(eventStartDate);
     const endDateInput = normalizeIsoDate(eventEndDate);
@@ -3197,6 +3214,7 @@ export default function CityPageClient({ indexableContent = null }) {
           hostInclusivity: eventHostInclusivity,
         }),
       };
+      if (linkedEventVenue) insertBasePayload.ambassador_venue_id = linkedEventVenue.id;
       const hasRequestedEventIntel = hasEventIntel(insertBasePayload.event_intel);
 
       if (!canPublishCityDirect) {
@@ -3270,6 +3288,7 @@ export default function CityPageClient({ indexableContent = null }) {
             description: eventDescription,
             link: eventLink,
           };
+          if (linkedEventVenue) legacyPayload.ambassador_venue_id = linkedEventVenue.id;
           if (!missingEventIntel) {
             legacyPayload.event_intel = insertBasePayload.event_intel;
           }
@@ -3315,6 +3334,12 @@ export default function CityPageClient({ indexableContent = null }) {
       }
 
       await fetchEvents();
+      if (linkedEventVenue) {
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete("eventVenue");
+        window.history.replaceState(null, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+        preparedEventVenue.current = "";
+      }
       resetEventForm();
       setAddEventMode(false);
       trackKpiEvent("event_added", {
@@ -4781,6 +4806,7 @@ export default function CityPageClient({ indexableContent = null }) {
                   onSave: handleAddPlace,
                 }}
                 eventFormProps={{
+                  linkedVenue: linkedEventVenue,
                   addEventFormRef,
                   eventName,
                   setEventName,
@@ -5088,6 +5114,7 @@ export default function CityPageClient({ indexableContent = null }) {
                 {selectedPlace && (
                   <div className="mb-6 hidden xl:block">
                     <SelectedPlacePanel
+                      venueEvents={cityEvents}
                       selectedPlace={selectedPlace}
                       inlineMode
                       onWheel={handleDesktopPanelWheel}
@@ -5181,6 +5208,7 @@ export default function CityPageClient({ indexableContent = null }) {
       </div>
 
       <CityDetailsLayer
+        venueEvents={cityEvents}
         selectedPlace={selectedPlace}
         selectedEvent={selectedEvent}
         selectedService={selectedService}

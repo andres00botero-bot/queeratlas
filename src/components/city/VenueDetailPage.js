@@ -15,6 +15,7 @@ import hotelStyles from "./HotelView.module.css";
 import { isVenueView, venueDesignCopy } from "@/lib/venuePresentation";
 import VenueCategorySymbol from "./VenueCategorySymbol";
 import venueStyles from "./VenueView.module.css";
+import VenueUpcomingEvents from "./VenueUpcomingEvents";
 
 const copy = {
   en: { map: "Explore on the city map", directions: "Directions", reviews: "Reviews", first: "Be the first to review", about: "About", visit: "Plan your visit", address: "Address", hours: "Opening hours", unknown: "Check with the venue before your visit.", website: "Website & details", explore: "Explore", places: "More places", events: "Upcoming events", city: "City guide", stay: "Book this stay", empty: "Open the city guide for more information about this place." },
@@ -121,6 +122,7 @@ export default function VenueDetailPage({ place, city, cityName, locale, booking
             </dl>
             {place.link && <a href={String(place.link)} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-fuchsia-200 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-cyan-200">{c.website}<ArrowUpRight size={16} aria-hidden="true" /></a>}
           </section>
+          <VenueUpcomingEvents venue={{ ...place, city }} />
           {bookingHref && !hotelView && <section className="rounded-3xl border border-[#e7c67f]/30 bg-[#e7c67f]/[0.08] p-6">
             <h2 className="qa-display text-xl font-semibold text-[#f2d997]">{c.stay}</h2>
             <p className="mt-3 text-sm leading-6 text-slate-200">{t("city.bookingAvailabilityHint", "Check current prices and availability on Booking.com.")}</p>

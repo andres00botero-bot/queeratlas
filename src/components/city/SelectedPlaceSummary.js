@@ -28,6 +28,7 @@ export default function SelectedPlaceSummary({
   showPlaceOnMap,
   onOpenReviews,
   quickActions,
+  upcomingEvents,
 }) {
   const { t, locale } = useLocale();
   if (!selectedPlace) return null;
@@ -45,7 +46,7 @@ export default function SelectedPlaceSummary({
   const hotelView = isHotelView(selectedPlace);
 
   if (hotelView) return <HotelSummary place={selectedPlace} cityName={cityName} rating={rating} reviewCount={reviewCount} safety={safety} hasSafety={hasSafety} onOpenReviews={onOpenReviews} showPlaceOnMap={showPlaceOnMap} />;
-  if (isVenueView(selectedPlace)) return <VenueSummary place={selectedPlace} cityName={cityName} typeLabel={typeLabels[selectedPlace.type] || t("city.venue", "Venue")} rating={rating} reviewCount={reviewCount} safety={safety} safetyCount={safetyCount} hasSafety={hasSafety} onOpenReviews={onOpenReviews} showPlaceOnMap={showPlaceOnMap} quickActions={quickActions} />;
+  if (isVenueView(selectedPlace)) return <VenueSummary place={selectedPlace} cityName={cityName} typeLabel={typeLabels[selectedPlace.type] || t("city.venue", "Venue")} rating={rating} reviewCount={reviewCount} safety={safety} safetyCount={safetyCount} hasSafety={hasSafety} onOpenReviews={onOpenReviews} showPlaceOnMap={showPlaceOnMap} quickActions={quickActions} upcomingEvents={upcomingEvents} />;
 
   return (
     <>

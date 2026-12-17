@@ -13,9 +13,11 @@ import { isHotelView } from "@/lib/hotelPresentation";
 import hotelStyles from "./HotelView.module.css";
 import { isVenueView } from "@/lib/venuePresentation";
 import venueStyles from "./VenueView.module.css";
+import VenueUpcomingEvents from "./VenueUpcomingEvents";
 
 export default function SelectedPlacePanel({
   selectedPlace,
+  venueEvents,
   inlineMode = false,
   onWheel,
   onClose,
@@ -111,6 +113,7 @@ export default function SelectedPlacePanel({
       </div>
 
       <SelectedPlaceSummary
+              upcomingEvents={<VenueUpcomingEvents venue={selectedPlace} events={venueEvents} isAdmin={isAdmin} />}
               selectedPlace={selectedPlace}
               cityName={cityName}
               typeLabels={typeLabels}
