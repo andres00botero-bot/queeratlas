@@ -3339,6 +3339,13 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6981",city:"bilbao",hotelName:"NYX Hotel Bilbao by Leonardo Hotels",bookingUrl:"https://www.booking.com/hotel/es/nyx-bilbao-by-leonardo-hotels.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-16"},
   {placeId:"6982",city:"bilbao",hotelName:"Hotel Miró",bookingUrl:"https://www.booking.com/hotel/es/mirohotel.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-16"},
   {placeId:"6983",city:"bilbao",hotelName:"BYPILLOW Amari",bookingUrl:"https://www.booking.com/hotel/es/amari-by-pillow.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-16"},
+  {placeId:"7009",city:"gran_canaria",hotelName:"Paso Chico Gay Men Only",bookingUrl:"https://www.booking.com/hotel/es/paso-chico-gran-canaria.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-17"},
+  {placeId:"7010",city:"gran_canaria",hotelName:"Rainbow Golf Bungalows",bookingUrl:"https://www.booking.com/hotel/es/bungalows-los-robles.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-17"},
+  {placeId:"7012",city:"gran_canaria",hotelName:"Villa Adler Gay Men Resort",bookingUrl:"https://www.booking.com/hotel/es/parthenon.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-17"},
+  {placeId:"7014",city:"gran_canaria",hotelName:"Mar Bianco – Gay Men Only",bookingUrl:"https://www.booking.com/hotel/es/mar-bianco.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-17"},
+  {placeId:"7015",city:"gran_canaria",hotelName:"Hotel Ritual Maspalomas – Adults Only",bookingUrl:"https://www.booking.com/hotel/es/ritual-maspalomas.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-17"},
+  {placeId:"7016",city:"gran_canaria",hotelName:"MUR Hotel Neptuno – Adults Only",bookingUrl:"https://www.booking.com/hotel/es/neptuno-playa-del-ingles.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-17"},
+  {placeId:"7017",city:"gran_canaria",hotelName:"Hotel Cristina by Tigotan",bookingUrl:"https://www.booking.com/hotel/es/las-palmas.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-17"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
