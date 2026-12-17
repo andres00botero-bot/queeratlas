@@ -6,7 +6,7 @@ import { ArrowUpRight, CalendarDays, Plus } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { resolveAdminAccess } from "@/lib/adminAccess";
-import { isVenueEventsPilot, upcomingVenueEvents } from "@/lib/venueEvents";
+import { supportsVenueEvents, upcomingVenueEvents } from "@/lib/venueEvents";
 import { venueEventsCopy } from "@/lib/i18n/venueEvents";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { cityPath, citySelectionPath } from "@/lib/cityRouting";
@@ -17,11 +17,11 @@ export default function VenueUpcomingEvents({ venue, events, isAdmin: explicitAd
   const { locale } = useLocale();
   const { user } = useAuth();
   const c = venueEventsCopy(locale);
-  const enabled = isVenueEventsPilot(venue);
+  const enabled = supportsVenueEvents(venue);
   const [inventory, setInventory] = useState(null);
   const [admin, setAdmin] = useState(null);
   const [attempt, setAttempt] = useState(0);
-  const [limit, setLimit] = useState(3);
+  const [expansion, setExpansion] = useState(null);
   useEffect(() => {
     if (!enabled || explicitAdmin !== undefined || !user?.id) return;
     let active = true;
@@ -39,6 +39,7 @@ export default function VenueUpcomingEvents({ venue, events, isAdmin: explicitAd
     return () => { active = false; };
   }, [enabled, events, venue?.id, venue?.city, attempt]);
   if (!enabled) return null;
+  const limit = expansion?.venueId === venue.id ? expansion.limit : 3;
   const current = inventory?.venueId === venue.id && inventory?.attempt === attempt ? inventory : null;
   const loading = events === undefined && !current;
   const rows = upcomingVenueEvents(events || current?.data || [], venue);
@@ -54,6 +55,6 @@ export default function VenueUpcomingEvents({ venue, events, isAdmin: explicitAd
     {loading ? <p className={styles.status} role="status">{c.loading}</p> : current?.error ? <div className={styles.status} role="alert">{c.error}<button className={styles.more} onClick={() => setAttempt(value => value + 1)}>{c.retry}</button></div> : rows.length ? <ul className={styles.list}>
       {rows.slice(0, limit).map(event => <li key={event.id}><Link href={toLocalePath(citySelectionPath(venue.city, { eventId: event.id }), locale)} prefetch={false}><span className={styles.date}>{date(event)}</span><span className={styles.name}>{event.name}</span><ArrowUpRight size={17} aria-hidden="true" /></Link></li>)}
     </ul> : <p className={styles.status}>{c.empty}</p>}
-    <div className={styles.footer}>{rows.length > limit && <button className={styles.more} onClick={() => setLimit(value => value + 3)}>{c.more}</button>}{canAdd && <Link className={styles.add} href={createHref} prefetch={false}><Plus size={14} aria-hidden="true" />{c.add}</Link>}</div>
+    <div className={styles.footer}>{rows.length > limit && <button className={styles.more} onClick={() => setExpansion({ venueId: venue.id, limit: limit + 3 })}>{c.more}</button>}{canAdd && <Link className={styles.add} href={createHref} prefetch={false}><Plus size={14} aria-hidden="true" />{c.add}</Link>}</div>
   </section>;
 }

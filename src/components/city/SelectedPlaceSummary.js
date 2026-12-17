@@ -45,7 +45,7 @@ export default function SelectedPlaceSummary({
   const isHotel = String(selectedPlace.type || "").toLowerCase() === "hotel";
   const hotelView = isHotelView(selectedPlace);
 
-  if (hotelView) return <HotelSummary place={selectedPlace} cityName={cityName} rating={rating} reviewCount={reviewCount} safety={safety} hasSafety={hasSafety} onOpenReviews={onOpenReviews} showPlaceOnMap={showPlaceOnMap} />;
+  if (hotelView) return <HotelSummary place={selectedPlace} cityName={cityName} rating={rating} reviewCount={reviewCount} safety={safety} hasSafety={hasSafety} onOpenReviews={onOpenReviews} showPlaceOnMap={showPlaceOnMap} upcomingEvents={upcomingEvents} />;
   if (isVenueView(selectedPlace)) return <VenueSummary place={selectedPlace} cityName={cityName} typeLabel={typeLabels[selectedPlace.type] || t("city.venue", "Venue")} rating={rating} reviewCount={reviewCount} safety={safety} safetyCount={safetyCount} hasSafety={hasSafety} onOpenReviews={onOpenReviews} showPlaceOnMap={showPlaceOnMap} quickActions={quickActions} upcomingEvents={upcomingEvents} />;
 
   return (

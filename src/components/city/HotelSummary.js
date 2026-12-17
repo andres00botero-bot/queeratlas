@@ -15,7 +15,7 @@ import SelectedEntityMiniMap from "./SelectedEntityMiniMap";
 import OfficialExternalLink from "@/components/ui/OfficialExternalLink";
 import styles from "./HotelView.module.css";
 
-export default function HotelSummary({ place, cityName, rating, reviewCount, safety, hasSafety, onOpenReviews, showPlaceOnMap }) {
+export default function HotelSummary({ place, cityName, rating, reviewCount, safety, hasSafety, onOpenReviews, showPlaceOnMap, upcomingEvents }) {
   const { t, locale } = useLocale();
   const c = hotelBookingCopy(locale);
   const score = value => value.toLocaleString(locale, { maximumFractionDigits: 1 });
@@ -46,6 +46,7 @@ export default function HotelSummary({ place, cityName, rating, reviewCount, saf
 
       <HotelKnowBeforeYouGo place={place} t={t} variant="hotel" />
       <SelectedEntityMiniMap entity={place} kind="venue" onExpand={showPlaceOnMap} />
+      {upcomingEvents}
       {place.link && <div className={styles.official}><OfficialExternalLink href={normalizeExternalUrl(place.link)} kind="venue" /></div>}
     </div>
   );

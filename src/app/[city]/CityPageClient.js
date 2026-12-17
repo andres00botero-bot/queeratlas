@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { isVenueEventsPilot } from "@/lib/venueEvents";
+import { supportsVenueEvents } from "@/lib/venueEvents";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import "../signal-motion.css";
 import { mergeSeedEventsAsync } from "@/lib/seedMerge";
@@ -3154,7 +3154,7 @@ export default function CityPageClient({ indexableContent = null }) {
   };
 
   const eventVenueRequest = getSearchParameter(searchParams, "eventVenue");
-  const linkedEventVenue = isAdmin ? cityPlaces.find(place => String(place.id) === eventVenueRequest && isVenueEventsPilot(place)) : null;
+  const linkedEventVenue = isAdmin ? cityPlaces.find(place => String(place.id) === eventVenueRequest && supportsVenueEvents(place)) : null;
   const preparedEventVenue = useRef("");
   useEffect(() => {
     if (!linkedEventVenue || contributeMode !== "event" || preparedEventVenue.current === String(linkedEventVenue.id)) return;
