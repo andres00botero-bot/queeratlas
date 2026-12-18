@@ -83,7 +83,7 @@ export async function generateMetadata({ params }) {
     title,
     description,
     alternates: localizedAlternates(canonicalPath, locale),
-    robots: !isFrench && quality.indexable && coreConfig.seoIndexable !== false
+    robots: quality.indexable && coreConfig.seoIndexable !== false
       ? { index: true, follow: true }
       : { index: false, follow: true },
     openGraph: {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { DEFAULT_LOCALE, getPublishedLocales, isSupportedLocale, normalizeLocale } from "@/lib/i18n/locales";
 import { defaultsToFrenchByCountry, defaultsToGermanByCountry, defaultsToPortugueseByCountry, defaultsToSpanishByCountry } from "@/lib/i18n/localeGeo";
 import { isLocaleSearchReady } from "@/lib/i18n/localeSeoRollout";
+import { canonicalPublicPathname, isNonPublicSearchRoute } from "@/lib/seo/routePolicy";
 
 const LOCALE_COOKIE = "qa_locale";
 const LOCALE_PREFERENCE_COOKIE = "qa_locale_preference";
@@ -27,6 +28,11 @@ function rememberLocale(response, locale) {
   if (!isLocaleSearchReady(locale)) {
     response.headers.set("X-Robots-Tag", "noindex, follow");
   }
+  return response;
+}
+
+function protectNonPublicSearch(response, pathname) {
+  if (isNonPublicSearchRoute(pathname)) response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
 }
 
@@ -61,20 +67,38 @@ export function proxy(request) {
   const { pathname } = request.nextUrl;
   // Locale routing applies to pages only, never API calls or static resources.
   if (/^\/(?:api|_next|monitoring)(?:\/|$)/.test(pathname) || /\.[^/]+$/.test(pathname)) {
-    return NextResponse.next();
+    return protectNonPublicSearch(NextResponse.next(), pathname);
   }
   const segments = pathname.split("/").filter(Boolean);
   const urlLocale = isSupportedLocale(segments[0]) ? normalizeLocale(segments[0]) : null;
 
+  // Public city URLs use hyphens; database city keys may still use underscores.
+  // Redirect before locale rewriting so every nested city route keeps its language,
+  // entity slug and query string. Never rewrite identifiers deeper in the URL.
+  const canonicalPathname = canonicalPublicPathname(pathname);
+  if (canonicalPathname !== pathname) {
+    const canonicalUrl = request.nextUrl.clone();
+    canonicalUrl.pathname = canonicalPathname;
+    const response = NextResponse.redirect(canonicalUrl, 308);
+    // /en is an explicit English choice. Prevent an existing language cookie or
+    // browser-language redirect from sending this request back to another locale.
+    if (urlLocale === DEFAULT_LOCALE) {
+      rememberLocale(response, DEFAULT_LOCALE);
+      response.cookies.set(LOCALE_PREFERENCE_COOKIE, "manual", { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
+      response.headers.set("Cache-Control", "private, no-store");
+    }
+    return response;
+  }
+
   if (urlLocale && isPublishedLocale(urlLocale)) {
     const internalUrl = request.nextUrl.clone();
     internalUrl.pathname = `/${segments.slice(1).join("/")}` || "/";
-    return rememberLocale(
+    return protectNonPublicSearch(rememberLocale(
       NextResponse.rewrite(internalUrl, {
         request: { headers: withLocaleHeader(request, urlLocale, internalUrl.pathname) },
       }),
       urlLocale
-    );
+    ), pathname);
   }
 
   const cookieLocaleValue = request.cookies.get(LOCALE_COOKIE)?.value;
@@ -82,9 +106,9 @@ export function proxy(request) {
   const rewrittenLocale = request.headers.get("x-qa-locale");
   if (rewrittenLocale && isSupportedLocale(rewrittenLocale) && isPublishedLocale(rewrittenLocale) &&
       request.headers.get("x-qa-pathname") === pathname) {
-    return NextResponse.next({
+    return protectNonPublicSearch(NextResponse.next({
       request: { headers: withLocaleHeader(request, normalizeLocale(rewrittenLocale), pathname) },
-    });
+    }), pathname);
   }
   const cookieLocale = normalizeLocale(cookieLocaleValue);
   const hasSavedLocale = Boolean(cookieLocaleValue && isSupportedLocale(cookieLocaleValue) && isPublishedLocale(cookieLocale));
@@ -150,9 +174,9 @@ export function proxy(request) {
     return NextResponse.redirect(localizedUrl);
   }
 
-  return NextResponse.next({
+  return protectNonPublicSearch(NextResponse.next({
     request: { headers: withLocaleHeader(request, DEFAULT_LOCALE, pathname) },
-  });
+  }), pathname);
 }
 
 export const config = {

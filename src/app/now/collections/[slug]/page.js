@@ -10,7 +10,7 @@ import { getPublishedEditorialRecord } from "@/lib/editorialData";
 import { buildEditorialAuthorJsonLd, EDITORIAL_TEAM, GUIDE_EDITORIAL_META } from "@/lib/editorialTrust";
 import { getMessage } from "@/lib/i18n/messages";
 import { normalizeLocale } from "@/lib/i18n/locales";
-import { localePath, localizedAlternates, localizedOpenGraphUrl } from "@/lib/seo/localizedSeo";
+import { localePath, localizedAlternates, localizedOpenGraphUrl, openGraphLocale } from "@/lib/seo/localizedSeo";
 import { cityPath } from "@/lib/cityRouting";
 import {
   QA_LOGO_URL,
@@ -66,7 +66,7 @@ export async function generateMetadata({ params }) {
   const keywords = locale === "es" ? getSpanishCollectionSearchTerms(sourceCollection) : undefined;
 
   return {
-    title: `${collection.title} | Queer Atlas`,
+    title: { absolute: `${collection.title} | Queer Atlas` },
     description: formatCollectionDescription(collection),
     keywords,
     alternates: localizedAlternates(collection.href, locale),
@@ -78,7 +78,7 @@ export async function generateMetadata({ params }) {
       title: `${collection.title} | Queer Atlas`,
       description: formatCollectionDescription(collection),
       url: localizedOpenGraphUrl(collection.href, locale),
-      locale: locale === "es" ? "es_ES" : locale === "de" ? "de_DE" : "en_US",
+      locale: openGraphLocale(locale),
       type: "article",
       images: [
         {

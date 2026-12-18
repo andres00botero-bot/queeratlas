@@ -1,6 +1,4 @@
-import { hasLocalizedCityGuide } from "@/lib/cityGuideTranslations";
 import { isVenueAccessRestricted } from "@/lib/venueAccessPolicy";
-import { isPublishedHotel } from "@/lib/seo/entityIndexing";
 import { listCityRegistry } from "@/lib/server/cityRegistry";
 import { cityPath } from "@/lib/cityRouting";
 import { listCityClusterTopics } from "@/lib/seo/cityClusters";
@@ -25,6 +23,8 @@ import { ATLAS_COLLECTIONS } from "@/lib/atlasCollections";
 import { QARI_PUBLIC_PROFILES } from "@/lib/qariPublicProfiles";
 import { qariCountryPath } from "@/lib/qariRoutes";
 import { getPublishedNews } from "@/lib/publicNewsData";
+import { canonicalPublicPathname, routeSearchLocales } from "./routePolicy.js";
+import { citySearchLocales } from "./cityLocaleIndexing.js";
 
 const CLUSTER_INTENT_PRIORITY = {
   events: 0.88,
@@ -49,16 +49,18 @@ function entryWithDate(entry, date) {
 
 function canonicalEntries(entries = []) {
   const seen = new Set();
-  return entries.filter((entry) => {
+  return entries.flatMap((entry) => {
     try {
       const url = new URL(String(entry?.url || ""));
       const isCanonicalOrigin = url.origin === QA_SITE_URL;
       const hasVariantSuffix = Boolean(url.search || url.hash);
-      if (!isCanonicalOrigin || hasVariantSuffix || seen.has(url.href)) return false;
+      if (!isCanonicalOrigin || hasVariantSuffix) return [];
+      url.pathname = canonicalPublicPathname(url.pathname);
+      if (seen.has(url.href)) return [];
       seen.add(url.href);
-      return true;
+      return [{ ...entry, url: url.href }];
     } catch {
-      return false;
+      return [];
     }
   });
 }
@@ -68,10 +70,11 @@ function withLanguageAlternates(entries = [], { locales = getSearchReadyLocales(
   return entries.flatMap(({ excludedLocales = [], ...entry }) => {
     const englishUrl = String(entry.url || "");
     if (!englishUrl.startsWith(QA_SITE_URL)) return [];
-    const path = englishUrl.slice(QA_SITE_URL.length) || "/";
-    const languages = { en: englishUrl, "x-default": englishUrl };
-    const variants = [{ ...entry, languages }];
-    for (const language of getSearchReadyLocales().filter((locale) => locale !== "en")) {
+    const path = canonicalPublicPathname(englishUrl.slice(QA_SITE_URL.length) || "/");
+    const canonicalEnglishUrl = `${QA_SITE_URL}${path === "/" ? "/" : path}`;
+    const languages = { en: canonicalEnglishUrl, "x-default": canonicalEnglishUrl };
+    const variants = [{ ...entry, url: canonicalEnglishUrl, languages }];
+    for (const language of routeSearchLocales(path, getSearchReadyLocales()).filter((locale) => locale !== "en")) {
       if (!searchReadyLocales.has(language) || excludedLocales.includes(language)) continue;
       const localizedUrl = `${QA_SITE_URL}${localePath(path, language)}`;
       languages[language] = localizedUrl;
@@ -134,7 +137,7 @@ export async function getPageSitemapEntries() {
 
   const cityEntries = cityKeys.filter((city) => !isVenueAccessRestricted(city)).map((city) => entryWithDate({
     url: `${QA_SITE_URL}${cityPath(city)}`,
-    excludedLocales: ["fr", "pt"].filter((locale) => !hasLocalizedCityGuide(city, locale)),
+    excludedLocales: getSearchReadyLocales().filter((locale) => !citySearchLocales(city).includes(locale)),
     changeFrequency: "weekly",
     priority: 0.9,
   }, cityDates.get(city)));
@@ -161,9 +164,9 @@ export async function getPageSitemapEntries() {
       const quality = evaluateCityDiscoveryIndexability({ topic: topic.key, discovery });
       if (!quality.indexable) return [];
       return [entryWithDate({
-        url: `${QA_SITE_URL}/${city}/discover/${topic.key}`,
+        url: `${QA_SITE_URL}${cityPath(city)}/discover/${topic.key}`,
         changeFrequency: "weekly",
-        excludedLocales: topic.key !== "queer-hotels" && !hasLocalizedCityGuide(city, "fr") ? ["fr"] : [],
+        excludedLocales: getSearchReadyLocales().filter((locale) => !citySearchLocales(city, { discovery: true, hotels: topic.key === "queer-hotels" }).includes(locale)),
         priority: CLUSTER_INTENT_PRIORITY[topic.intent] || 0.8,
       }, cityDates.get(city))];
     });
@@ -230,11 +233,9 @@ export async function getVenueSitemapEntries() {
     listCityRegistry({ indexableOnly: true }),
   ]);
   const indexableCities = new Set(registryCities.map((city) => city.key));
-  // French hotel pages are indexable. Other French detail pages declare noindex.
   return canonicalEntries(withLanguageAlternates(venues.filter((venue) => venue.type === "hotel" || indexableCities.has(normalizeCitySlug(venue?.city))).map((venue) => entryWithDate({
     url: `${QA_SITE_URL}${buildVenuePath(venue.city, venue)}`,
     changeFrequency: "monthly",
-    excludedLocales: isPublishedHotel(venue) ? [] : ["fr"],
     priority: 0.72,
   }, resolveEntityLastModified(venue))), { locales: getSearchReadyLocales() }));
 }
@@ -248,7 +249,6 @@ export async function getEventSitemapEntries() {
   return canonicalEntries(withLanguageAlternates(events.filter((event) => indexableCities.has(normalizeCitySlug(event?.city))).map((event) => entryWithDate({
     url: `${QA_SITE_URL}${buildEventPath(event.city, event)}`,
     changeFrequency: "daily",
-    excludedLocales: ["fr"],
     priority: 0.76,
   }, resolveEntityLastModified(event))), { locales: getSearchReadyLocales() }));
 }
@@ -262,7 +262,6 @@ export async function getServiceSitemapEntries() {
   return canonicalEntries(withLanguageAlternates(services.filter((service) => indexableCities.has(normalizeCitySlug(service?.city))).map((service) => entryWithDate({
     url: `${QA_SITE_URL}${buildServicePath(service.city, service)}`,
     changeFrequency: "monthly",
-    excludedLocales: ["fr"],
     priority: 0.68,
   }, resolveEntityLastModified(service))), { locales: getSearchReadyLocales() }));
 }

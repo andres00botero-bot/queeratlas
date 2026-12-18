@@ -1,8 +1,9 @@
-import { DEFAULT_LOCALE, normalizeLocale } from "@/lib/i18n/locales";
-import { getSearchReadyLocales } from "@/lib/i18n/localeSeoRollout";
+import { DEFAULT_LOCALE, normalizeLocale } from "../i18n/locales.js";
+import { getSearchReadyLocales } from "../i18n/localeSeoRollout.js";
+import { canonicalPublicPathname, routeSearchLocales, unlocalizedPath } from "./routePolicy.js";
 
 function cleanPath(path = "/") {
-  const value = String(path || "/").split("?")[0].split("#")[0];
+  const value = canonicalPublicPathname(unlocalizedPath(path));
   if (value === "/" || !value) return "/";
   return `/${value.replace(/^\/+|\/+$/g, "")}`;
 }
@@ -34,19 +35,20 @@ export function localizedCopy(locale = DEFAULT_LOCALE, copy = {}) {
   return copy[language] || copy[DEFAULT_LOCALE] || {};
 }
 
-export function localizedAlternates(path = "/", locale = DEFAULT_LOCALE) {
+export function localizedAlternates(path = "/", locale = DEFAULT_LOCALE, { locales = getSearchReadyLocales() } = {}) {
   const normalizedPath = cleanPath(path);
-  const searchReadyLocales = new Set(getSearchReadyLocales());
+  const eligibleLocales = routeSearchLocales(normalizedPath, locales);
+  const searchReadyLocales = new Set(eligibleLocales);
   const languages = { "x-default": normalizedPath };
   for (const language of ["en", "es", "fr", "de", "pt"]) {
     if (searchReadyLocales.has(language)) languages[language] = localePath(normalizedPath, language);
   }
   return {
-    canonical: localePath(normalizedPath, locale),
+    canonical: localePath(normalizedPath, eligibleLocales.includes(normalizeLocale(locale)) ? locale : DEFAULT_LOCALE),
     languages,
   };
 }
 
 export function localizedOpenGraphUrl(path = "/", locale = DEFAULT_LOCALE) {
-  return localePath(path, locale);
+  return localizedAlternates(path, locale).canonical;
 }

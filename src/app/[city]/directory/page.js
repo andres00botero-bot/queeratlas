@@ -12,6 +12,7 @@ import { cityPath } from "@/lib/cityRouting";
 import { isVenueAccessRestricted } from "@/lib/venueAccessPolicy";
 import { normalizeLocale } from "@/lib/i18n/locales";
 import { createPageMetadata } from "@/lib/seo/pageMetadata";
+import { localePath } from "@/lib/seo/localizedSeo";
 
 export const revalidate = 300;
 
@@ -54,10 +55,11 @@ export async function generateMetadata({ params, searchParams }) {
 export default async function CityDirectoryPage({ params, searchParams }) {
   const resolvedParams = await params;
   const requestedCity = String(resolvedParams?.city || "");
+  const locale = normalizeLocale((await headers()).get("x-qa-locale"));
   const city = normalizeCityKey(requestedCity);
   const config = await getCityRegistryEntry(city);
   if (!config) notFound();
-  if (requestedCity.includes("_")) permanentRedirect(`${cityPath(city)}/directory`);
+  if (requestedCity.includes("_")) permanentRedirect(localePath(`${cityPath(city)}/directory`, locale));
 
   const cityName = cityNameFromConfig(config, city);
   const restricted = isVenueAccessRestricted(city);
@@ -66,12 +68,12 @@ export default async function CityDirectoryPage({ params, searchParams }) {
   const pageCount = Math.max(1, Math.ceil(venues.length / PAGE_SIZE));
   if (page > pageCount) notFound();
   const pageVenues = venues.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const basePath = `${cityPath(city)}/directory`;
+  const basePath = localePath(`${cityPath(city)}/directory`, locale);
 
   return (
     <main className="qa-page min-h-screen bg-[#050505] px-4 py-12 text-white sm:px-6">
       <section className="mx-auto w-full max-w-6xl">
-        <Link href={cityPath(city)} className="text-sm text-cyan-100 underline underline-offset-4">Back to {cityName}</Link>
+        <Link href={localePath(cityPath(city), locale)} className="text-sm text-cyan-100 underline underline-offset-4">Back to {cityName}</Link>
         <p className="mt-8 text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-100/70">Queer Atlas directory</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Verified queer venues in {cityName}</h1>
         <p className="mt-3 max-w-3xl text-sm leading-6 text-white/70">Source-backed venue guides with practical local context. Only venues that meet our publication standard appear here.</p>

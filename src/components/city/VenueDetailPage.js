@@ -109,7 +109,7 @@ export default function VenueDetailPage({ place, city, cityName, locale, booking
           {type === "hotel" ? (
             <HotelKnowBeforeYouGo place={place} t={t} variant={hotelView ? "hotel" : "default"} className={hotelView ? "" : "rounded-3xl border border-white/10 bg-[#211b30]/70 p-6 sm:p-8"} />
           ) : (
-            <div className={venueView ? venueStyles.intel : undefined}><VenuePracticalIntel place={place} compact={venueView} /></div>
+            <div className={venueView ? venueStyles.intel : undefined}><VenuePracticalIntel place={place} compact={venueView} locale={locale} /></div>
           )}
         </div>
 

@@ -7,10 +7,10 @@ import { CityRouteConfigProvider } from "@/components/city/CityRouteConfigProvid
 import { normalizeCityKey } from "@/features/city/checkinFeature";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
+import { citySearchLocales } from "@/lib/seo/cityLocaleIndexing";
 import { normalizeLocale } from "@/lib/i18n/locales";
 import { localizedAlternates, localizedOpenGraphUrl, openGraphLocale } from "@/lib/seo/localizedSeo";
 import { getLocalizedCityGuide } from "@/lib/cityGuideTranslations";
-import { hasLocalizedCityGuide } from "@/lib/cityGuideTranslations";
 import { getPublicQariProfileForCountry } from "@/lib/qariPublicProfiles";
 import { isVenueAccessRestricted } from "@/lib/venueAccessPolicy";
 import { cityPath } from "@/lib/cityRouting";
@@ -34,7 +34,8 @@ export async function generateMetadata({ params }) {
   const country = String(config.country || "").trim();
   const vibe = String(config.vibe || "").trim();
   const venueAccessRestricted = isVenueAccessRestricted(city);
-  const editorialReady = !["fr", "pt"].includes(locale) || hasLocalizedCityGuide(city, locale);
+  const searchLocales = citySearchLocales(city);
+  const editorialReady = searchLocales.includes(locale);
   const canonical = cityPath(city);
   const ownership = getCityKeywordOwnership(cityName);
   const isSpanish = locale === "es";
@@ -147,7 +148,7 @@ export async function generateMetadata({ params }) {
           `safe queer nightlife ${cityName}`,
         ]),
     ],
-    alternates: localizedAlternates(canonical, locale),
+    alternates: localizedAlternates(canonical, locale, { locales: searchLocales }),
     robots: {
       index: venueAccessRestricted ? false : config.seoIndexable !== false && editorialReady,
       follow: !venueAccessRestricted,

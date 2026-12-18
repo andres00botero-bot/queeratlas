@@ -11,7 +11,7 @@ export const DEFAULT_SOCIAL_IMAGE = Object.freeze({
 export function createPageMetadata({ path, locale, title, description, type = "website", image = DEFAULT_SOCIAL_IMAGE }) {
   const imageValue = { ...DEFAULT_SOCIAL_IMAGE, ...image };
   return {
-    title,
+    title: typeof title === "string" && /\|\s*Queer Atlas$/i.test(title) ? { absolute: title } : title,
     description,
     alternates: localizedAlternates(path, locale),
     openGraph: { title, description, url: localizedOpenGraphUrl(path, locale), locale: openGraphLocale(locale), type, images: [imageValue] },

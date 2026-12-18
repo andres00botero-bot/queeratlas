@@ -1,4 +1,5 @@
 import { getVenueIntelLabels, normalizeVenueIntel } from "@/lib/venueIntel";
+import { venueIntelText } from "@/lib/i18n/venueIntelCopy";
 
 const EVIDENCE_LABELS = {
   verified: "Source verified",
@@ -14,7 +15,8 @@ const EVIDENCE_LABELS = {
 
 const HIDDEN_EVIDENCE_STATUSES = new Set(["not_published", "source_unavailable"]);
 
-export default function VenuePracticalIntel({ place, compact = false }) {
+export default function VenuePracticalIntel({ place, compact = false, locale = "en" }) {
+  const text = (value) => venueIntelText(locale, value);
   const intel = normalizeVenueIntel(place);
   const labels = getVenueIntelLabels(place?.type);
   const fields = [
@@ -30,11 +32,11 @@ export default function VenuePracticalIntel({ place, compact = false }) {
     <section className={compact ? "mt-6 border-t border-white/[0.08] pt-5" : "rounded-[20px] border border-fuchsia-200/16 bg-[linear-gradient(145deg,rgba(244,114,182,0.08),rgba(34,211,238,0.05),rgba(10,10,10,0.96))] p-4 sm:rounded-[24px] sm:p-6"}>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#e7c67f]/82">Venue intelligence</p>
-          <Heading className={`${compact ? "mt-1 text-base" : "mt-1 text-lg"} font-semibold text-[#f7f2f7]`}>Know before you go</Heading>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#e7c67f]/82">{text("Venue intelligence")}</p>
+          <Heading className={`${compact ? "mt-1 text-base" : "mt-1 text-lg"} font-semibold text-[#f7f2f7]`}>{text("Know before you go")}</Heading>
         </div>
         <span className="hidden rounded-full border border-cyan-100/18 bg-cyan-300/[0.08] px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] text-cyan-50/72 sm:inline-flex">
-          Community + editorial
+          {text("Community + editorial")}
         </span>
       </div>
 
@@ -45,14 +47,14 @@ export default function VenuePracticalIntel({ place, compact = false }) {
           const value = hidesUnsupportedText ? "" : field.value;
           return (
             <div key={field.key} className={compact ? "grid grid-cols-[minmax(8rem,0.8fr)_minmax(0,1.2fr)] gap-5 border-b border-white/[0.06] py-4 last:border-b-0" : `rounded-2xl border px-3.5 py-3 ${isKnown ? "border-white/14 bg-white/[0.065]" : "border-white/10 bg-black/20"}`}>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#d7c0ff]/86">{field.label}</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#d7c0ff]/86">{text(field.label)}</p>
               <div>
               <p className={`mt-0 text-sm leading-6 ${isKnown ? "text-white/90" : "text-white/54"}`}>{value}</p>
               {field.detail ? <p className="mt-1 text-[11px] text-white/46">{field.detail}</p> : null}
               {field.evidence?.status && !hidesUnsupportedText ? (
                 <div className="mt-2 hidden flex-wrap items-center gap-2 text-[10px] text-cyan-50/58 sm:flex">
                   <span className="rounded-full border border-cyan-100/14 bg-cyan-200/[0.05] px-2 py-0.5">
-                    {EVIDENCE_LABELS[field.evidence.status] || "Evidence checked"}
+                    {text(EVIDENCE_LABELS[field.evidence.status] || "Evidence checked")}
                   </span>
                   {field.evidence.sourceUrls[0] ? (
                     <a
@@ -61,7 +63,7 @@ export default function VenuePracticalIntel({ place, compact = false }) {
                       rel="noopener noreferrer nofollow"
                       className="underline decoration-cyan-100/25 underline-offset-2 hover:text-cyan-50"
                     >
-                      View topic source
+                      {text("View topic source")}
                     </a>
                   ) : null}
                 </div>
@@ -73,7 +75,7 @@ export default function VenuePracticalIntel({ place, compact = false }) {
       </div>
 
       <p className="mt-3 hidden text-[11px] leading-5 text-white/46 sm:block">
-        Patterns can change by event and season. Recent community reports should always outweigh old venue notes.
+        {text("Patterns can change by event and season. Recent community reports should always outweigh old venue notes.")}
       </p>
     </section>
   );

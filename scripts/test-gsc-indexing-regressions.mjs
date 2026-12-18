@@ -95,10 +95,10 @@ for (const sitemapFunction of ["getVenueSitemapEntries", "getEventSitemapEntries
   const start = sitemapEntries.indexOf(`export async function ${sitemapFunction}`);
   const end = sitemapEntries.indexOf("\n}", start) + 2;
   const sitemapFunctionSource = sitemapEntries.slice(start, end);
-  assert.match(
+  assert.doesNotMatch(
     sitemapFunctionSource,
     /excludedLocales: (?:isPublishedHotel\(venue\) \? \[\] : )?\["fr"\]/,
-    `${sitemapFunction} must omit deliberate French noindex detail URLs.`,
+    `${sitemapFunction} must use the shared entity indexing policy without a French-only exclusion.`,
   );
 }
 

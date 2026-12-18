@@ -1,6 +1,7 @@
 import { serializeJsonLd } from "@/lib/jsonLd";
 import Link from "next/link";
 import { headers } from "next/headers";
+import { citySearchLocales } from "@/lib/seo/cityLocaleIndexing";
 import CityPanelButton from "@/components/city/CityPanelButton";
 import { notFound } from "next/navigation";
 import EditorialDisclosure from "@/components/editorial/EditorialDisclosure";
@@ -22,7 +23,6 @@ import {
 import { evaluateCityDiscoveryIndexability } from "@/lib/seo/cityDiscoveryQuality";
 import { normalizeLocale } from "@/lib/i18n/locales";
 import { localePath, localizedAlternates, localizedOpenGraphUrl } from "@/lib/seo/localizedSeo";
-import { hasLocalizedCityGuide } from "@/lib/cityGuideTranslations";
 
 export const revalidate = 600;
 
@@ -375,7 +375,8 @@ export async function generateMetadata({ params }) {
   const discovery = await loadCityDiscoveryData(city, topic, locale);
   const copyReady = shouldIndexCityTopicPage({ topicConfig, cityName, relatedTopicCount });
   const contentQuality = evaluateCityDiscoveryIndexability({ topic, discovery });
-  const frenchEditorialReady = locale !== "fr" || hasLocalizedCityGuide(city, locale);
+  const searchLocales = citySearchLocales(city, { discovery: true });
+  const frenchEditorialReady = searchLocales.includes(locale);
   const shouldIndex = config.seoIndexable !== false && copyReady && contentQuality.indexable && frenchEditorialReady;
 
   return {
@@ -389,7 +390,7 @@ export async function generateMetadata({ params }) {
       ownership.primary,
       ...ownership.secondary.slice(0, 4),
     ],
-    alternates: localizedAlternates(canonical, locale),
+    alternates: localizedAlternates(canonical, locale, { locales: searchLocales }),
     openGraph: {
       title,
       description,

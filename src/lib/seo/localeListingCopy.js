@@ -10,7 +10,7 @@ export function eventSectionCopy(section, locale, config) {
   return copy ? { ...config, title: copy[0], name: copy[0], description: copy[1] } : config;
 }
 
-export function venueLocaleCopy(locale, name, city) {
+export function venueLocaleCopy(locale, name, city, entity = {}) {
   const labels = {
     de: ["in", "Karte und Infos", "Auf der Karte ansehen und praktische Informationen für deinen Besuch finden."],
     es: ["en", "Mapa y guía", "Consulta el mapa y la información práctica para preparar tu visita."],
@@ -20,7 +20,20 @@ export function venueLocaleCopy(locale, name, city) {
   const words = labels[locale];
   if (!words) return null;
   const heading = name.toLowerCase().includes(city.toLowerCase()) ? name : `${name} ${words[0]} ${city}`;
-  return { title: `${heading} | ${words[1]}`, description: `${heading}. ${words[2]}` };
+  const categories = {
+    de: { hotel: "Hotel", sauna: "Sauna", club: "Club", bar: "Bar", cruise_club: "Cruising-Club", cruising_area: "Cruising-Ort", restaurant: "Restaurant", cafe: "Café", store: "Shop" },
+    es: { hotel: "Hotel", sauna: "Sauna", club: "Club", bar: "Bar", cruise_club: "Club de cruising", cruising_area: "Zona de cruising", restaurant: "Restaurante", cafe: "Café", store: "Tienda" },
+    fr: { hotel: "Hôtel", sauna: "Sauna", club: "Club", bar: "Bar", cruise_club: "Club de cruising", cruising_area: "Lieu de cruising", restaurant: "Restaurant", cafe: "Café", store: "Boutique" },
+    pt: { hotel: "Hotel", sauna: "Sauna", club: "Clube", bar: "Bar", cruise_club: "Clube de cruising", cruising_area: "Zona de cruising", restaurant: "Restaurante", cafe: "Café", store: "Loja" },
+  };
+  const category = categories[locale]?.[entity.type];
+  const addressLabels = { de: "Adresse", es: "Dirección", fr: "Adresse", pt: "Morada" };
+  const specificCopy = entity.descriptionLocale === locale ? String(entity.description || "").replace(/\s+/g, " ").trim() : "";
+  const description = specificCopy || `${heading}${category ? ` · ${category}` : ""}.${entity.location ? ` ${addressLabels[locale]}: ${entity.location}.` : ""} ${words[2]}`;
+  return {
+    title: `${heading} | ${category || words[1]} | Queer Atlas`,
+    description: description.length > 165 ? `${description.slice(0, 162).replace(/\s+\S*$/, "")}…` : description,
+  };
 }
 
 export function entityLocaleCopy(locale, name, city, kind, date = "") {

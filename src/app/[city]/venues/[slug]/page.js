@@ -27,6 +27,7 @@ import {
 } from "@/lib/seo/venueStructuredData";
 import { getMessage } from "@/lib/i18n/messages";
 import { getBookingAffiliateLink } from "@/lib/bookingAffiliate";
+import { localizeVenueEditorial } from "@/lib/venueEditorialTranslations";
 
 export const revalidate = 300;
 
@@ -187,10 +188,11 @@ export async function generateMetadata({ params }) {
   const cityName = cityNameFromConfig(coreConfig, city);
   const canonicalPath = buildVenuePath(city, place);
   const searchCopy = getEntitySearchCopy({ kind: "venue", city, cityName, entity: place });
+  const localizedPlace = localizeVenueEditorial({ ...place, city }, locale);
   const isFrench = locale === "fr";
   const hotel = isPublishedHotel(place);
   const hotelLocation = place.name.toLowerCase().includes(cityName.toLowerCase()) ? "" : ` · ${cityName}`;
-  const translated = isFrench && !hotel && !searchCopy?.title ? null : venueLocaleCopy(locale, place.name, cityName);
+  const translated = venueLocaleCopy(locale, place.name, cityName, localizedPlace);
   const title = translated?.title || (hotel ? `${place.name}${hotelLocation} | Queer Atlas Hotel Guide` : searchCopy?.title || (isFrench
     ? `${place.name} à ${cityName} | Guide des lieux Queer Atlas`
     : `${place.name} (${cityName}) | Queer Atlas Venue Guide`));
@@ -202,10 +204,10 @@ export async function generateMetadata({ params }) {
   const quality = evaluateVenueSeoQuality(place);
 
   return {
-    title: hotel || searchCopy ? { absolute: title } : title,
+    title: { absolute: title },
     description,
     alternates: localizedAlternates(canonicalPath, locale),
-    robots: hotel || (!isFrench && quality.indexable && coreConfig.seoIndexable !== false)
+    robots: hotel || (quality.indexable && coreConfig.seoIndexable !== false)
       ? { index: true, follow: true }
       : { index: false, follow: true },
     openGraph: {
@@ -249,7 +251,8 @@ export default async function CityVenueDetailPage({ params }) {
     permanentRedirect(localizedCanonicalPath);
   }
   const canonicalUrl = toAbsoluteUrl(localizedCanonicalPath);
-  const placeJsonLd = buildPlaceJsonLd({ place, city, cityName, canonicalUrl });
+  const localizedPlace = localizeVenueEditorial({ ...place, city }, locale);
+  const placeJsonLd = buildPlaceJsonLd({ place: localizedPlace, city, cityName, canonicalUrl });
   const breadcrumbJsonLd = buildVenueDetailBreadcrumbJsonLd({
     city,
     cityName,
@@ -267,7 +270,7 @@ export default async function CityVenueDetailPage({ params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(placeJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(webPageJsonLd) }} />
-      <VenueDetailPage place={place} city={city} cityName={cityName} locale={locale} bookingHref={bookingHref} t={t} />
+      <VenueDetailPage place={localizedPlace} city={city} cityName={cityName} locale={locale} bookingHref={bookingHref} t={t} />
     </main>
   );
 }
