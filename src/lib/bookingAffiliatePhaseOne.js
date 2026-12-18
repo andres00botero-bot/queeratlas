@@ -3346,6 +3346,18 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"7015",city:"gran_canaria",hotelName:"Hotel Ritual Maspalomas – Adults Only",bookingUrl:"https://www.booking.com/hotel/es/ritual-maspalomas.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-17"},
   {placeId:"7016",city:"gran_canaria",hotelName:"MUR Hotel Neptuno – Adults Only",bookingUrl:"https://www.booking.com/hotel/es/neptuno-playa-del-ingles.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-17"},
   {placeId:"7017",city:"gran_canaria",hotelName:"Hotel Cristina by Tigotan",bookingUrl:"https://www.booking.com/hotel/es/las-palmas.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-17"},
+  {placeId:"7024",city:"granada",hotelName:"HOST 53",bookingUrl:"https://www.booking.com/hotel/es/ecohostel.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7025",city:"granada",hotelName:"Hotel Monasterio Granada – Adults Only",bookingUrl:"https://www.booking.com/hotel/es/monasterio-granada.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7026",city:"granada",hotelName:"Gar Anat Hotel Boutique",bookingUrl:"https://www.booking.com/hotel/es/gar-anat-de-peregrinos.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7027",city:"granada",hotelName:"Villa Oniria",bookingUrl:"https://www.booking.com/hotel/es/villaoniria.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7028",city:"granada",hotelName:"Eurostars Gran Vía",bookingUrl:"https://www.booking.com/hotel/es/eurostars-gran-via.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7029",city:"granada",hotelName:"Hotel Vincci Albayzín",bookingUrl:"https://www.booking.com/hotel/es/vincci-albayzin.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7048",city:"ibiza",hotelName:"Hotel Play Ibiza – Adults Only",bookingUrl:"https://www.booking.com/hotel/es/marigna.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7049",city:"ibiza",hotelName:"Hotel THB Los Molinos – Adults Only",bookingUrl:"https://www.booking.com/hotel/es/thb-los-molinos.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7050",city:"ibiza",hotelName:"The Standard, Ibiza – Adults Only",bookingUrl:"https://www.booking.com/hotel/es/the-standard-ibiza.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7051",city:"ibiza",hotelName:"Pikes Ibiza",bookingUrl:"https://www.booking.com/hotel/es/ibiza-rocks-house-at-pikes.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7052",city:"ibiza",hotelName:"El Hotel Pacha",bookingUrl:"https://www.booking.com/hotel/es/el-pacha.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7053",city:"ibiza",hotelName:"Hostal Flamingo by Nest",bookingUrl:"https://www.booking.com/hotel/es/hostal-flamingo-es-cana.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
