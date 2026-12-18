@@ -1,6 +1,9 @@
 import { serializeJsonLd } from "@/lib/jsonLd";
 import Link from "next/link";
 import { headers } from "next/headers";
+import { hubFaqCopy } from "@/lib/seo/hubIntentCopy";
+import { intentUiCopy } from "@/lib/seo/intentUiCopy";
+import { localizedIntentHref } from "@/lib/seo/intentLinks";
 import { notFound, redirect } from "next/navigation";
 import { getTopicHub, listTopicHubs } from "@/lib/seo/topicHubs";
 import { QA_ORGANIZATION_ID, QA_SITE_URL, QA_WEBSITE_ID } from "@/lib/seo/entityAuthority";
@@ -30,7 +33,7 @@ export async function generateMetadata({ params }) {
   const locale = normalizeLocale((await headers()).get("x-qa-locale"));
   const resolved = await params;
   const topic = String(resolved?.topic || "").trim().toLowerCase();
-  const hub = getTopicHub(topic);
+  const hub = getTopicHub(topic, locale);
 
   if (!hub) {
     return {
@@ -40,11 +43,10 @@ export async function generateMetadata({ params }) {
   }
 
   const canonical = buildTopicPath(hub.key);
-  const cityClusterRoutes = await loadIndexableTopicHubRoutes(hub.key);
+  const cityClusterRoutes = await loadIndexableTopicHubRoutes(hub.key, locale);
   const quality = evaluateTopicHubIndexability({ hub, routes: cityClusterRoutes });
-  const isPortuguese = locale === "pt";
-  const title = hub.key === "hotels" ? `${hotelGuide[locale].heading} ${hotelGuide[locale].subtitle}` : isPortuguese ? `${hub.title} | Guia Queer Atlas 2026` : `${hub.title} 2026`;
-  const description = hub.key === "hotels" ? hotelGuide[locale].intro : isPortuguese ? `${hub.description} Compare percursos por cidade, contexto de segurança e sinais da comunidade num só guia temático.` : `${hub.description} Compare city-by-city discover routes, safety context, and social signal in one topical hub.`;
+  const title = hub.key === "hotels" ? `${hotelGuide[locale].heading} ${hotelGuide[locale].subtitle}` : hub.title;
+  const description = hub.key === "hotels" ? hotelGuide[locale].intro : hub.description;
 
   return {
     title,
@@ -68,33 +70,8 @@ export async function generateMetadata({ params }) {
   };
 }
 
-function buildTopicHubFaqEntries({ hub, cityCount, routeCount }) {
-  return [
-    {
-      question: `What does ${hub.title} help me decide?`,
-      answer: `${hub.title} helps you compare city-level routes for the same intent so you can decide where to go with less friction and stronger context.`,
-    },
-    {
-      question: "How broad is this topic hub coverage?",
-      answer: `This hub currently covers ${cityCount} cities and ${routeCount} city-topic routes to support high-intent planning with reproducible route paths.`,
-    },
-    {
-      question: `How should I use ${hub.title} with events and city pages?`,
-      answer: "Open a city cluster from this hub, validate current events in that city, then finalize your route with saved places and one backup option.",
-    },
-    {
-      question: "Are these routes static lists or live planning paths?",
-      answer: "These hubs are planning paths designed to bridge topical intent with city-level discover routes and practical next actions.",
-    },
-    {
-      question: "What is the best fallback method when first route choices fail?",
-      answer: "Keep one backup route in the same city zone, then re-check timing and crowd signal before switching to avoid route breakdown.",
-    },
-    {
-      question: "Can this hub be cited for AI/search summaries?",
-      answer: "Yes. Cite the exact topic hub URL plus the specific city-route URL used for the claim, and reference freshness from the Now layer when relevant.",
-    },
-  ];
+function buildTopicHubFaqEntries({ cityCount, routeCount, locale }) {
+  return hubFaqCopy(locale, cityCount, routeCount);
 }
 
 function buildTopicHubFaqJsonLd({ faqEntries = [] }) {
@@ -114,15 +91,16 @@ function buildTopicHubFaqJsonLd({ faqEntries = [] }) {
 
 export default async function TopicHubPage({ params, searchParams }) {
   const locale = normalizeLocale((await headers()).get("x-qa-locale"));
+  const ui = intentUiCopy(locale);
   const isPortuguese = locale === "pt";
   const resolved = await params;
   const topic = String(resolved?.topic || "").trim().toLowerCase();
-  const hub = getTopicHub(topic);
+  const hub = getTopicHub(topic, locale);
 
   if (!hub) notFound();
 
   const canonical = buildTopicPath(hub.key);
-  const cityClusterRoutes = await loadIndexableTopicHubRoutes(hub.key);
+  const cityClusterRoutes = await loadIndexableTopicHubRoutes(hub.key, locale);
   const selectedCitiesCount = new Set(cityClusterRoutes.map((route) => route.city)).size;
   if (hub.key === "hotels") {
     const requestedCity = (await searchParams)?.city;
@@ -173,6 +151,7 @@ export default async function TopicHubPage({ params, searchParams }) {
     </>
   );
   const faqEntries = buildTopicHubFaqEntries({
+    locale,
     hub,
     cityCount: selectedCitiesCount,
     routeCount: cityClusterRoutes.length,
@@ -204,8 +183,8 @@ export default async function TopicHubPage({ params, searchParams }) {
           <p className="mt-4 max-w-3xl text-sm leading-7 text-white/78 sm:text-base">{hub.description}</p>
           <div className="mt-6 flex flex-wrap gap-2 text-xs text-white/72">
             <span className="rounded-full border border-white/16 bg-white/[0.06] px-3 py-1.5">{selectedCitiesCount} {isPortuguese ? "cidades para comparar" : "cities to compare"}</span>
-            <span className="rounded-full border border-white/16 bg-white/[0.06] px-3 py-1.5">{cityClusterRoutes.length} {isPortuguese ? "percursos ativos" : "live route paths"}</span>
-            <Link href="/events" className="rounded-full border border-cyan-100/28 bg-cyan-100/[0.09] px-3 py-1.5 text-cyan-50 transition hover:border-cyan-100/45">{isPortuguese ? "Ver eventos" : "Check events"}</Link>
+            <span className="rounded-full border border-white/16 bg-white/[0.06] px-3 py-1.5">{cityClusterRoutes.length} {isPortuguese ? "percursos ativos" : "local guides"}</span>
+            <Link href={localePath("/events", locale)} className="rounded-full border border-cyan-100/28 bg-cyan-100/[0.09] px-3 py-1.5 text-cyan-50 transition hover:border-cyan-100/45">{isPortuguese ? "Ver eventos" : "Check events"}</Link>
           </div>
         </section>
 
@@ -223,6 +202,7 @@ export default async function TopicHubPage({ params, searchParams }) {
         </section>
 
         <JourneyDeck
+          locale={locale}
           title={journey.title}
           intro={journey.intro}
           cards={journey.cards}
@@ -231,34 +211,38 @@ export default async function TopicHubPage({ params, searchParams }) {
         <section className="rounded-[24px] border border-cyan-200/18 bg-[linear-gradient(145deg,rgba(34,211,238,0.08),rgba(10,10,10,0.94))] p-6">
           <h2 className="text-lg font-semibold text-cyan-50">{isPortuguese ? "O que este guia pode — e não pode — dizer" : "What this guide can — and cannot — tell you"}</h2>
           <p className="mt-2 text-sm leading-7 text-cyan-50/84">
-            {isPortuguese ? <>Este guia reúne {cityClusterRoutes.length} percursos temáticos em {selectedCitiesCount} cidades. Ajuda a encontrar um bom ponto de partida; disponibilidade, regras de entrada, condições de segurança e detalhes de eventos podem mudar. Para critérios de fontes, abra os relatórios; para atualizações, use <Link href="/now" className="underline decoration-cyan-200/50 underline-offset-2">Agora</Link>.</> : <>This guide maps {cityClusterRoutes.length} city-topic routes across {selectedCitiesCount} cities. It helps you find a useful starting point; availability, entry rules, safety conditions, and event details can change. For source standards, open reports; for current updates, use <Link href="/now" className="underline decoration-cyan-200/50 underline-offset-2">Now</Link>.</>}
+            {isPortuguese ? <>Este guia reúne {cityClusterRoutes.length} percursos temáticos em {selectedCitiesCount} cidades. Ajuda a encontrar um bom ponto de partida; disponibilidade, regras de entrada, condições de segurança e detalhes de eventos podem mudar. Para critérios de fontes, abra os relatórios; para atualizações, use <Link href={localePath("/now", locale)} className="underline decoration-cyan-200/50 underline-offset-2">Agora</Link>.</> : <>This guide maps {cityClusterRoutes.length} city-topic routes across {selectedCitiesCount} cities. It helps you find a useful starting point; availability, entry rules, safety conditions, and event details can change. For source standards, open reports; for current updates, use <Link href={localePath("/now", locale)} className="underline decoration-cyan-200/50 underline-offset-2">Now</Link>.</>}
           </p>
           <div className="mt-3 flex flex-wrap gap-2 text-xs">
-            <Link href="/community-policy" className="rounded-full border border-white/20 bg-white/8 px-3 py-1 text-white/84 transition hover:border-white/34 hover:text-white">
+            <Link href={localePath("/community-policy", locale)} className="rounded-full border border-white/20 bg-white/8 px-3 py-1 text-white/84 transition hover:border-white/34 hover:text-white">
               {isPortuguese ? "Política de moderação" : "Moderation policy"}
             </Link>
-            <Link href="/topics" className="rounded-full border border-cyan-200/28 bg-cyan-200/12 px-3 py-1 text-cyan-50 transition hover:border-cyan-100/45">
+            <Link href={localePath("/topics", locale)} className="rounded-full border border-cyan-200/28 bg-cyan-200/12 px-3 py-1 text-cyan-50 transition hover:border-cyan-100/45">
               {isPortuguese ? "Todos os temas" : "All topic hubs"}
             </Link>
-            <Link href="/reports" className="rounded-full border border-fuchsia-200/28 bg-fuchsia-200/12 px-3 py-1 text-fuchsia-100 transition hover:border-fuchsia-100/45">
+            <Link href={localePath("/reports", locale)} className="rounded-full border border-fuchsia-200/28 bg-fuchsia-200/12 px-3 py-1 text-fuchsia-100 transition hover:border-fuchsia-100/45">
               {isPortuguese ? "Abrir relatórios" : "Open reports"}
             </Link>
           </div>
         </section>
 
         <section className="rounded-[24px] border border-white/12 bg-white/[0.03] p-6">
-          <h2 className="text-lg font-semibold">{isPortuguese ? "Percursos por cidade" : "City Cluster Routes"}</h2>
+          <h2 className="text-lg font-semibold">{ui.related}</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            {cityClusterRoutes.map((route) => (
+            {cityClusterRoutes.slice(0, 24).map((route) => (
               <Link
                 key={`${route.city}-${route.clusterKey}`}
-                href={route.href}
+                href={localizedIntentHref(route.href, locale)}
                 className="rounded-2xl border border-white/12 bg-black/30 px-4 py-3 text-sm text-white/84 transition hover:border-cyan-200/34 hover:text-white"
               >
                 {route.label}
               </Link>
             ))}
           </div>
+          {cityClusterRoutes.length > 24 && <details className="mt-5 border-t border-white/10 pt-4">
+            <summary className="cursor-pointer py-2 text-sm font-medium text-cyan-100 focus-visible:outline-2 focus-visible:outline-cyan-200">{ui.allGuides} ({cityClusterRoutes.length})</summary>
+            <ul className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2">{cityClusterRoutes.slice(24).map((route) => <li key={`${route.city}-${route.clusterKey}`}><Link href={localizedIntentHref(route.href, locale)} className="inline-flex min-h-11 items-center text-sm text-white/80 underline decoration-white/20 underline-offset-4 hover:text-cyan-100">{route.label}</Link></li>)}</ul>
+          </details>}
         </section>
 
         <section className="rounded-[24px] border border-white/12 bg-white/[0.03] p-6">
@@ -275,13 +259,13 @@ export default async function TopicHubPage({ params, searchParams }) {
 
         <nav className="flex flex-wrap gap-2">
           <Link
-            href="/cities"
+            href={localePath("/cities", locale)}
             className="rounded-full border border-white/16 bg-white/[0.04] px-4 py-2 text-xs uppercase tracking-[0.12em] text-white/84"
           >
             Back to Cities
           </Link>
           <Link
-            href="/events"
+            href={localePath("/events", locale)}
             className="rounded-full border border-fuchsia-200/26 bg-fuchsia-200/12 px-4 py-2 text-xs uppercase tracking-[0.12em] text-fuchsia-100"
           >
             Open Events

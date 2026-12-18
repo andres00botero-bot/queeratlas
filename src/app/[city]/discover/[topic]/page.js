@@ -1,6 +1,8 @@
 import { serializeJsonLd } from "@/lib/jsonLd";
 import Link from "next/link";
 import { headers } from "next/headers";
+import { intentUiCopy } from "@/lib/seo/intentUiCopy";
+import { cityTopicHeading, relatedCategoryKeys, shortSearchDescription } from "@/lib/seo/intentLinks";
 import { citySearchLocales } from "@/lib/seo/cityLocaleIndexing";
 import CityPanelButton from "@/components/city/CityPanelButton";
 import { notFound } from "next/navigation";
@@ -15,7 +17,6 @@ import { buildEditorialAuthorJsonLd, EDITORIAL_TEAM, GUIDE_EDITORIAL_META } from
 import { cityNameFromConfig, normalizeCityKey } from "@/features/city/checkinFeature";
 import { cityPath } from "@/lib/cityRouting";
 import { QA_ORGANIZATION_ID, QA_WEBSITE_ID } from "@/lib/seo/entityAuthority";
-import { getCityKeywordOwnership } from "@/lib/seo/keywordOwnership";
 import { getLocalizedCityClusterTopic, listLocalizedCityClusterTopics } from "@/lib/seo/cityClusters";
 import {
   loadCityDiscoveryData,
@@ -35,7 +36,7 @@ function toAbsoluteUrl(path = "") {
 }
 
 function buildCanonicalPath(city = "", topic = "") {
-  return `/${city}/discover/${topic}`;
+  return `${cityPath(city)}/discover/${topic}`;
 }
 
 function buildClusterJsonLd({ city, cityName, topicConfig, editorial, canonicalUrl, locale }) {
@@ -306,31 +307,8 @@ function buildFaqJsonLd({ faqEntries = [] }) {
 }
 
 function buildClusterMetaCopy({ topicConfig, cityName, locale }) {
-  const intent = String(topicConfig?.intent || "").trim().toLowerCase();
-  const isFrench = locale === "fr";
-  if (isFrench) {
-    const intentLines = {
-      nightlife: `Préparez votre soirée à ${cityName}, du premier verre aux lieux les plus animés.`,
-      safety: `Comparez les options de quartier, les alternatives et les repères utiles avant de vous déplacer.`,
-      community: "Trouvez des repères communautaires plus adaptés aux sorties lesbiennes et sapphiques.",
-      daylife: "Choisissez des lieux calmes pour se retrouver, préparer la soirée et découvrir la ville.",
-      events: "Repérez les événements à venir et les alternatives utiles pour organiser votre sortie.",
-    };
-    return { title: `${topicConfig.title} à ${cityName} (2026) | Queer Atlas`, description: `${topicConfig.summary} ${intentLines[intent] || `Préparez votre parcours à ${cityName} avec davantage de contexte local.`}` };
-  }
-  const intentLines = {
-    nightlife: `Map stronger nightlife sequencing in ${cityName}, from low-friction starts to peak energy stops.`,
-    safety: `Compare safer neighborhood options, fallback route choices, and confidence signals before you move.`,
-    community: `Find community-led entries with better social fit and less guesswork for lesbian and sapphic nightlife.`,
-    daylife: `Use calmer daytime anchors for meetups, pre-night planning, and social momentum.`,
-    events: `Track high-intent tonight planning with faster event choices and practical backup options.`,
-  };
-  const line = intentLines[intent] || `Plan with clearer local context, stronger signal quality, and lower decision friction in ${cityName}.`;
-
-  const title = `${topicConfig.title} in ${cityName} (2026) | Queer Atlas`;
-  const description = `${topicConfig.summary} ${line}`;
-
-  return { title, description };
+  const heading = cityTopicHeading(topicConfig.title, cityName, locale);
+  return { title: heading, description: shortSearchDescription(heading + ". " + topicConfig.summary) };
 }
 
 function shouldIndexCityTopicPage({ topicConfig, cityName, relatedTopicCount }) {
@@ -369,8 +347,7 @@ export async function generateMetadata({ params }) {
       robots: { index: hasHotels && config.seoIndexable !== false, follow: true },
     };
   }
-  const ownership = getCityKeywordOwnership(cityName);
-  const { title, description } = buildClusterMetaCopy({ topicConfig, cityName, locale });
+    const { title, description } = buildClusterMetaCopy({ topicConfig, cityName, locale });
   const relatedTopicCount = listLocalizedCityClusterTopics(locale).filter((entry) => entry.key !== topic).length;
   const discovery = await loadCityDiscoveryData(city, topic, locale);
   const copyReady = shouldIndexCityTopicPage({ topicConfig, cityName, relatedTopicCount });
@@ -387,8 +364,6 @@ export async function generateMetadata({ params }) {
       `queer guide ${cityName}`,
       `LGBTQ guide ${cityName}`,
       `${topicConfig.title.toLowerCase()} ${cityName}`,
-      ownership.primary,
-      ...ownership.secondary.slice(0, 4),
     ],
     alternates: localizedAlternates(canonical, locale, { locales: searchLocales }),
     openGraph: {
@@ -422,7 +397,7 @@ export default async function CityClusterTopicPage({ params }) {
   }
 
   const cityName = cityNameFromConfig(config, city);
-  const relatedTopics = listLocalizedCityClusterTopics(locale).filter((entry) => entry.key !== topic).slice(0, 4);
+  const relatedTopics = relatedCategoryKeys(topic).map((key) => getLocalizedCityClusterTopic(key, locale)).filter(Boolean);
   if (topic === "queer-hotels") {
     const t = hotelGuide[locale];
     const inventory = await loadSeoEntityInventory();
@@ -478,14 +453,14 @@ export default async function CityClusterTopicPage({ params }) {
           <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-cyan-300/10 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 -left-20 h-56 w-56 rounded-full bg-fuchsia-300/10 blur-3xl" />
           <div className="relative">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-cyan-100/78">{isFrench ? "Parcours de découverte" : "Discover path"}</p>
-            <h1 className="mt-2 max-w-3xl text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{topicConfig.title} {isFrench ? "à" : "in"} {cityName}</h1>
+            <p className="text-[11px] uppercase tracking-[0.2em] text-cyan-100/78">{intentUiCopy(locale).cityGuide}</p>
+            <h1 className="mt-2 max-w-3xl text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{cityTopicHeading(topicConfig.title, cityName, locale)}</h1>
             <p className="mt-3 text-sm leading-7 text-white/82">
-              {narrative.intro}
+              {topicConfig.summary}
             </p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <Link
-                href={cityPath(city)}
+                href={localePath(cityPath(city), locale)}
                 className="rounded-2xl border border-white/16 bg-white/[0.07] px-4 py-3 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition hover:-translate-y-[1px] hover:border-white/32 hover:bg-white/[0.10]"
               >
                 {isFrench ? `Ouvrir le guide de ${cityName}` : `Open ${cityName} guide`}
@@ -498,13 +473,13 @@ export default async function CityClusterTopicPage({ params }) {
                 {isFrench ? "Voir les événements de la ville" : "Open city events"}
               </CityPanelButton>
               <Link
-                href="/cities"
+                href={localePath("/cities", locale)}
                 className="rounded-2xl border border-cyan-100/42 bg-gradient-to-r from-cyan-300/24 via-sky-300/18 to-fuchsia-300/18 px-4 py-3 text-sm font-bold text-cyan-50 shadow-[0_0_28px_rgba(34,211,238,0.16)] transition hover:-translate-y-[1px] hover:border-cyan-100/62 hover:shadow-[0_0_38px_rgba(34,211,238,0.24)]"
               >
                 {isFrench ? "Explorer toutes les villes" : "Explore all cities"}
               </Link>
               <Link
-                href="/"
+                href={localePath("/", locale)}
                 className="rounded-2xl border border-lime-100/40 bg-gradient-to-r from-lime-300/22 via-emerald-300/16 to-cyan-300/16 px-4 py-3 text-sm font-bold text-lime-50 shadow-[0_0_28px_rgba(190,242,100,0.13)] transition hover:-translate-y-[1px] hover:border-lime-100/58 hover:shadow-[0_0_38px_rgba(190,242,100,0.21)]"
               >
                 {isFrench ? "Revenir à l’accueil" : "Start from homepage"}
@@ -551,15 +526,15 @@ export default async function CityClusterTopicPage({ params }) {
         </section>
 
         <section className="rounded-[26px] border border-white/12 bg-[linear-gradient(180deg,rgba(244,114,182,0.065),rgba(255,255,255,0.025))] p-6 shadow-[0_18px_60px_rgba(0,0,0,0.20)]">
-          <h2 className="text-lg font-semibold">{isFrench ? "Parcours associés" : "Related cluster pages"}</h2>
+          <h2 className="text-lg font-semibold">{intentUiCopy(locale).related}</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {relatedTopics.map((entry) => (
               <Link
                 key={entry.key}
-                href={buildCanonicalPath(city, entry.key)}
+                href={localePath(buildCanonicalPath(city, entry.key), locale)}
                 className="rounded-2xl border border-white/12 bg-black/30 px-4 py-3 text-sm text-white/84 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition hover:-translate-y-[1px] hover:border-cyan-200/34 hover:bg-white/[0.06] hover:text-white"
               >
-                {entry.title} {isFrench ? "à" : "in"} {cityName}
+                {cityTopicHeading(entry.title, cityName, locale)}
               </Link>
             ))}
           </div>

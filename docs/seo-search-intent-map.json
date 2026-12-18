@@ -1,0 +1,660 @@
+{
+  "reviewedAt": "2026-12-18",
+  "scope": "Alla nuvarande sidfamiljer och samtliga 16 city discover-kategorier",
+  "implementation": "Gemensamma sidmallar anpassade till kartans roller: rubriker, inledningar och kontextuella internlänkar. Befintliga innehållsluckor har inte fått nya URL-mallar.",
+  "evidence": "Repo-rutter och befintligt innehåll, tidigare Search Console-granskning samt fyra avgränsade webbsökningar. Inga nya sökvolymer eller live-rankningsmätningar.",
+  "rows": [
+    {
+      "id": "brand",
+      "owner": "/",
+      "primaryQuery": "Queer Atlas",
+      "queryVariants": [
+        "queeratlas",
+        "Queer Atlas app"
+      ],
+      "visitorTask": "Hitta Atlasen och förstå dess funktioner",
+      "status": "befintlig",
+      "priority": "P1",
+      "note": ""
+    },
+    {
+      "id": "destination-index",
+      "owner": "/cities",
+      "primaryQuery": "LGBTQ city guides",
+      "queryVariants": [
+        "gay destinations",
+        "queer city guides",
+        "gay friendly cities"
+      ],
+      "visitorTask": "Välj destination och öppna stadsguide",
+      "status": "befintlig",
+      "priority": "P2",
+      "note": ""
+    },
+    {
+      "id": "general-travel-guide",
+      "owner": "/lgbtq-travel-guide",
+      "primaryQuery": "LGBTQ travel guide",
+      "queryVariants": [
+        "gay travel guide",
+        "queer travel guide",
+        "gay travel",
+        "queer travel"
+      ],
+      "visitorTask": "Förstå hur man planerar en LGBTQ-resa",
+      "status": "befintlig",
+      "priority": "P2",
+      "note": "/lgbtq-travel-guide äger den breda reseguidefamiljen. /gay-guide stöder planering av cityresor med nattliv; /queer-guide hjälper besökare välja miljöer som passar dem. Båda behåller befintliga adresser; eventuell sammanslagning kräver separat sökdata."
+    },
+    {
+      "id": "global-hotels",
+      "owner": "/topics/hotels",
+      "primaryQuery": "gay hotels",
+      "queryVariants": [
+        "queer accommodation",
+        "LGBTQ-friendly hotels",
+        "gay friendly accommodation"
+      ],
+      "visitorTask": "Välj stad och hitta rätt typ av boende",
+      "status": "befintlig",
+      "priority": "P1",
+      "note": ""
+    },
+    {
+      "id": "global-nightlife",
+      "owner": "/topics/nightlife",
+      "primaryQuery": "queer nightlife",
+      "queryVariants": [
+        "gay nightlife",
+        "LGBTQ nightlife guide"
+      ],
+      "visitorTask": "Välj stad och typ av utekväll",
+      "status": "befintlig",
+      "priority": "P2",
+      "note": ""
+    },
+    {
+      "id": "global-sapphic",
+      "owner": "/topics/community",
+      "primaryQuery": "lesbian nightlife guide",
+      "queryVariants": [
+        "sapphic nightlife",
+        "lesbian bars by city"
+      ],
+      "visitorTask": "Välj destination för sapphiskt nattliv",
+      "status": "befintlig",
+      "priority": "P1",
+      "note": "Publika People/Rooms är inte söklandning för denna avsikt."
+    },
+    {
+      "id": "global-cafes",
+      "owner": "/topics/cafes",
+      "primaryQuery": "queer cafes",
+      "queryVariants": [
+        "LGBTQ-friendly cafes",
+        "gay friendly cafes"
+      ],
+      "visitorTask": "Välj stad för caféer och daghäng",
+      "status": "befintlig",
+      "priority": "P2",
+      "note": ""
+    },
+    {
+      "id": "global-events",
+      "owner": "/events/calendar",
+      "primaryQuery": "LGBTQ events calendar",
+      "queryVariants": [
+        "gay events",
+        "queer events",
+        "Pride calendar"
+      ],
+      "visitorTask": "Välj datum och destination",
+      "status": "befintlig",
+      "priority": "P1",
+      "note": "/events är en alias, ingen separat ägare."
+    },
+    {
+      "id": "global-upcoming",
+      "owner": "/events/happening-soon",
+      "primaryQuery": "upcoming LGBTQ events",
+      "queryVariants": [
+        "queer events this weekend",
+        "gay events coming up"
+      ],
+      "visitorTask": "Hitta nära förestående evenemang",
+      "status": "befintlig",
+      "priority": "P1",
+      "note": "Sidan täcker kommande period, inte ett löfte att allt sker i kväll."
+    },
+    {
+      "id": "event-city-picker",
+      "owner": "/topics/events",
+      "primaryQuery": "LGBTQ events tonight by city",
+      "queryVariants": [
+        "gay events tonight destinations"
+      ],
+      "visitorTask": "Välj stad före en lokalt tidsfiltrerad lista",
+      "status": "befintlig",
+      "priority": "P2",
+      "note": ""
+    },
+    {
+      "id": "off-grid",
+      "owner": "/events/off-grid",
+      "primaryQuery": "independent queer events",
+      "queryVariants": [
+        "community-led LGBTQ events",
+        "underground queer events"
+      ],
+      "visitorTask": "Hitta oberoende arrangemang",
+      "status": "befintlig",
+      "priority": "P2",
+      "note": ""
+    },
+    {
+      "id": "safety-advice",
+      "owner": "/topics/safety",
+      "primaryQuery": "LGBTQ travel safety advice",
+      "queryVariants": [
+        "queer travel safety tips",
+        "gay travel precautions"
+      ],
+      "visitorTask": "Få generella råd och välj lokal kontext",
+      "status": "befintlig",
+      "priority": "P1",
+      "note": ""
+    },
+    {
+      "id": "risk-map",
+      "owner": "/qari",
+      "primaryQuery": "LGBTQ travel risk map",
+      "queryVariants": [
+        "gay travel safety map",
+        "LGBTQ country risk"
+      ],
+      "visitorTask": "Jämför destinationers riskkontext",
+      "status": "befintlig",
+      "priority": "P1",
+      "note": ""
+    },
+    {
+      "id": "country-risk",
+      "owner": "/qari/{country}",
+      "primaryQuery": "is {country} safe for LGBTQ travellers",
+      "queryVariants": [
+        "LGBTQ travel safety {country}",
+        "gay travel laws {country}"
+      ],
+      "visitorTask": "Läs landets aktuella, källbelagda rätts- och riskkontext",
+      "status": "befintlig",
+      "priority": "P1",
+      "note": "Ingen garanti om individuell säkerhet."
+    },
+    {
+      "id": "rankings",
+      "owner": "/now/rankings",
+      "primaryQuery": "queer destination rankings",
+      "queryVariants": [
+        "LGBTQ destination comparison",
+        "queer safety and culture index"
+      ],
+      "visitorTask": "Jämför publicerade mått med metodförklaring",
+      "status": "befintlig",
+      "priority": "P2",
+      "note": ""
+    },
+    {
+      "id": "reports",
+      "owner": "/reports",
+      "primaryQuery": "LGBTQ travel research",
+      "queryVariants": [
+        "queer travel reports",
+        "LGBTQ destination data"
+      ],
+      "visitorTask": "Välj en rapport eller metod",
+      "status": "befintlig",
+      "priority": "P2",
+      "note": ""
+    },
+    {
+      "id": "report-detail",
+      "owner": "/reports/{slug}",
+      "primaryQuery": "{report topic} methodology",
+      "queryVariants": [
+        "{report title}",
+        "{index name} sources"
+      ],
+      "visitorTask": "Förstå rapportens slutsatser, belägg och begränsningar",
+      "status": "befintlig",
+      "priority": "P2",
+      "note": ""
+    },
+    {
+      "id": "latest-news",
+      "owner": "/now/news",
+      "primaryQuery": "LGBTQ news",
+      "queryVariants": [
+        "queer news",
+        "gay community news"
+      ],
+      "visitorTask": "Läs de senaste nyheterna",
+      "status": "befintlig",
+      "priority": "P2",
+      "note": "/now är en alias. Äger inte lokal säkerhetsrådgivning."
+    },
+    {
+      "id": "news-article",
+      "owner": "/now/news/{articleId}",
+      "primaryQuery": "{specific news topic}",
+      "queryVariants": [
+        "{headline topic} {place}"
+      ],
+      "visitorTask": "Förstå en specifik nyhet och dess källor",
+      "status": "befintlig",
+      "priority": "P2",
+      "note": ""
+    },
+    {
+      "id": "collections-index",
+      "owner": "/now/collections",
+      "primaryQuery": "queer travel collections",
+      "queryVariants": [
+        "LGBTQ trip inspiration",
+        "curated queer travel guides"
+      ],
+      "visitorTask": "Välj ett tema, en resestil eller en målgrupp",
+      "status": "befintlig",
+      "priority": "P2",
+      "note": ""
+    },
+    {
+      "id": "collection-detail",
+      "owner": "/now/collections/{slug}",
+      "primaryQuery": "{specific travel theme}",
+      "queryVariants": [
+        "{theme} LGBTQ travel",
+        "{audience} {travel style}"
+      ],
+      "visitorTask": "Jämför en redaktionellt sammanhållen samling",
+      "status": "befintlig",
+      "priority": "P1",
+      "note": "Äger endast sitt faktiska tema, inte alla stads- och hotelltermer i samlingen."
+    },
+    {
+      "id": "dictionary",
+      "owner": "/dictionary",
+      "primaryQuery": "queer dictionary",
+      "queryVariants": [
+        "LGBTQ glossary",
+        "queer terminology",
+        "pronouns explained"
+      ],
+      "visitorTask": "Förstå begrepp och språkbruk",
+      "status": "befintlig",
+      "priority": "P2",
+      "note": ""
+    },
+    {
+      "id": "dictionary-definition",
+      "owner": "/dictionary",
+      "primaryQuery": "{term} meaning",
+      "queryVariants": [
+        "what does {term} mean",
+        "{term} definition"
+      ],
+      "visitorTask": "Öppna rätt befintlig definition",
+      "status": "befintlig",
+      "priority": "P2",
+      "note": "Ankarlänk kan öppna definitionen; fragment är inte separata indexerbara sidor."
+    },
+    {
+      "id": "city-overview",
+      "owner": "/{city}",
+      "primaryQuery": "gay {city} guide",
+      "queryVariants": [
+        "queer {city}",
+        "LGBTQ travel guide {city}",
+        "gay travel {city}"
+      ],
+      "visitorTask": "Få överblick över stadens områden, scen och praktiska förutsättningar",
+      "status": "befintlig",
+      "priority": "P1",
+      "note": "Kategorier stöds med sammanfattning och länkar; de får egna mer precisa sökbehov."
+    },
+    {
+      "id": "city-directory",
+      "owner": "/{city}/directory",
+      "primaryQuery": "queer venues in {city}",
+      "queryVariants": [
+        "LGBTQ places {city}",
+        "{city} venue directory"
+      ],
+      "visitorTask": "Bläddra bland många venues",
+      "status": "befintlig",
+      "priority": "P2",
+      "note": "Katalog för bredd; stadsguiden äger överblick. Ska inte kopiera alla kategoriguider."
+    },
+    {
+      "id": "named-venue",
+      "owner": "/{city}/venues/{slug}--{id}",
+      "primaryQuery": "{venue name} {city}",
+      "queryVariants": [
+        "{venue name} opening hours",
+        "{venue name} entry rules",
+        "{venue name} address"
+      ],
+      "visitorTask": "Bestäm om, när och hur man besöker en specifik plats",
+      "status": "befintlig",
+      "priority": "P1",
+      "note": "Faktisk venue-typ och målgrupp styr språkbruket. Alla queer-friendly venues får inte kallas gaybarer."
+    },
+    {
+      "id": "named-hotel",
+      "owner": "/{city}/venues/{slug}--{id}",
+      "primaryQuery": "{hotel name} {city}",
+      "queryVariants": [
+        "{hotel name} location",
+        "{hotel name} LGBTQ",
+        "{hotel name} booking"
+      ],
+      "visitorTask": "Bedöm ett specifikt hotell och gå vidare till bokning",
+      "status": "befintlig",
+      "priority": "P1",
+      "note": "Hotell är en egen innehållsroll på samma venue-rutt; inget nytt URL-format."
+    },
+    {
+      "id": "named-event",
+      "owner": "/{city}/events/{slug}--{id}",
+      "primaryQuery": "{event name} {year}",
+      "queryVariants": [
+        "{event name} dates",
+        "{event name} tickets",
+        "{event name} venue"
+      ],
+      "visitorTask": "Kontrollera rätt upplaga, datum, plats och biljetter",
+      "status": "befintlig",
+      "priority": "P1",
+      "note": "Blanda inte gamla och nya upplagors fakta."
+    },
+    {
+      "id": "named-service",
+      "owner": "/{city}/services/{slug}--{id}",
+      "primaryQuery": "{service or provider name} {city}",
+      "queryVariants": [
+        "{provider name} booking",
+        "{provider name} contact"
+      ],
+      "visitorTask": "Bedöm en specifik tjänst och kontakta leverantören",
+      "status": "befintlig",
+      "priority": "P2",
+      "note": ""
+    },
+    {
+      "id": "city-queer-bars",
+      "owner": "/{city}/discover/queer-bars",
+      "primaryQuery": "gay bars {city}",
+      "queryVariants": [
+        "queer bars {city}",
+        "LGBTQ bars {city}"
+      ],
+      "visitorTask": "Välj bar efter atmosfär, område och relevant målgrupp",
+      "status": "befintlig-villkorad",
+      "priority": "P1",
+      "note": "Indexering och lokal efterfrågan måste stödjas av innehåll. Undvik en nästan identisk lista jämfört med närliggande kategorier."
+    },
+    {
+      "id": "city-queer-clubs",
+      "owner": "/{city}/discover/queer-clubs",
+      "primaryQuery": "gay clubs {city}",
+      "queryVariants": [
+        "queer clubs {city}",
+        "LGBTQ nightclubs {city}"
+      ],
+      "visitorTask": "Jämför klubbar och deras program",
+      "status": "befintlig-villkorad",
+      "priority": "P1",
+      "note": "Indexering och lokal efterfrågan måste stödjas av innehåll. Undvik en nästan identisk lista jämfört med närliggande kategorier."
+    },
+    {
+      "id": "city-lesbian-nightlife",
+      "owner": "/{city}/discover/lesbian-nightlife",
+      "primaryQuery": "lesbian bars {city}",
+      "queryVariants": [
+        "sapphic nightlife {city}",
+        "queer women nightlife {city}"
+      ],
+      "visitorTask": "Skilj sapphiska platser, återkommande kvällar och bredare queer-alternativ",
+      "status": "befintlig-villkorad",
+      "priority": "P1",
+      "note": "Indexering och lokal efterfrågan måste stödjas av innehåll. Undvik en nästan identisk lista jämfört med närliggande kategorier."
+    },
+    {
+      "id": "city-queer-hotels",
+      "owner": "/{city}/discover/queer-hotels",
+      "primaryQuery": "gay hotels {city}",
+      "queryVariants": [
+        "queer accommodation {city}",
+        "LGBTQ-friendly hotels {city}",
+        "gay friendly hotels {city}"
+      ],
+      "visitorTask": "Jämför boenden och områden inför bokning",
+      "status": "befintlig-villkorad",
+      "priority": "P1",
+      "note": "Indexering och lokal efterfrågan måste stödjas av innehåll. Undvik en nästan identisk lista jämfört med närliggande kategorier."
+    },
+    {
+      "id": "city-gay-sauna-guide",
+      "owner": "/{city}/discover/gay-sauna-guide",
+      "primaryQuery": "gay sauna {city}",
+      "queryVariants": [
+        "gay bathhouse {city}",
+        "men sauna {city}"
+      ],
+      "visitorTask": "Jämför verkliga saunor, tillträde, prisinformation och regler",
+      "status": "befintlig-villkorad",
+      "priority": "P1",
+      "note": "Indexering och lokal efterfrågan måste stödjas av innehåll. Undvik en nästan identisk lista jämfört med närliggande kategorier."
+    },
+    {
+      "id": "city-queer-cafes",
+      "owner": "/{city}/discover/queer-cafes",
+      "primaryQuery": "queer cafes {city}",
+      "queryVariants": [
+        "LGBTQ-friendly cafes {city}",
+        "gay friendly coffee {city}"
+      ],
+      "visitorTask": "Välj café och daghäng",
+      "status": "befintlig-villkorad",
+      "priority": "P2",
+      "note": "Indexering och lokal efterfrågan måste stödjas av innehåll. Undvik en nästan identisk lista jämfört med närliggande kategorier."
+    },
+    {
+      "id": "city-events-tonight",
+      "owner": "/{city}/discover/events-tonight",
+      "primaryQuery": "gay events tonight {city}",
+      "queryVariants": [
+        "LGBTQ events tonight {city}",
+        "queer parties tonight {city}"
+      ],
+      "visitorTask": "Se vad som faktiskt äger rum i kväll lokalt",
+      "status": "befintlig-villkorad",
+      "priority": "P1",
+      "note": "Indexering och lokal efterfrågan måste stödjas av innehåll. Undvik en nästan identisk lista jämfört med närliggande kategorier."
+    },
+    {
+      "id": "city-queer-events-this-week",
+      "owner": "/{city}/discover/queer-events-this-week",
+      "primaryQuery": "LGBTQ events this week {city}",
+      "queryVariants": [
+        "gay events this weekend {city}",
+        "queer events this week {city}"
+      ],
+      "visitorTask": "Välj bland daterade evenemang för rätt tidsperiod",
+      "status": "befintlig-villkorad",
+      "priority": "P1",
+      "note": "Indexering och lokal efterfrågan måste stödjas av innehåll. Undvik en nästan identisk lista jämfört med närliggande kategorier."
+    },
+    {
+      "id": "city-drag-shows-tonight",
+      "owner": "/{city}/discover/drag-shows-tonight",
+      "primaryQuery": "drag shows tonight {city}",
+      "queryVariants": [
+        "drag performances tonight {city}"
+      ],
+      "visitorTask": "Hitta bekräftade dragframträdanden för rätt datum",
+      "status": "befintlig-villkorad",
+      "priority": "P2",
+      "note": "Indexering och lokal efterfrågan måste stödjas av innehåll. Undvik en nästan identisk lista jämfört med närliggande kategorier."
+    },
+    {
+      "id": "city-queer-techno-clubs",
+      "owner": "/{city}/discover/queer-techno-clubs",
+      "primaryQuery": "queer techno clubs {city}",
+      "queryVariants": [
+        "gay techno parties {city}",
+        "LGBTQ electronic music {city}"
+      ],
+      "visitorTask": "Hitta musik- och scenmatchning utöver allmän klubbguide",
+      "status": "befintlig-villkorad",
+      "priority": "P2",
+      "note": "Indexering och lokal efterfrågan måste stödjas av innehåll. Undvik en nästan identisk lista jämfört med närliggande kategorier."
+    },
+    {
+      "id": "city-underground-queer-nightlife",
+      "owner": "/{city}/discover/underground-queer-nightlife",
+      "primaryQuery": "underground queer nightlife {city}",
+      "queryVariants": [
+        "alternative queer clubs {city}"
+      ],
+      "visitorTask": "Hitta belagda alternativa arrangörer och miljöer",
+      "status": "befintlig-villkorad",
+      "priority": "P3",
+      "note": "Indexering och lokal efterfrågan måste stödjas av innehåll. Undvik en nästan identisk lista jämfört med närliggande kategorier."
+    },
+    {
+      "id": "city-queer-rooftop-bars",
+      "owner": "/{city}/discover/queer-rooftop-bars",
+      "primaryQuery": "gay friendly rooftop bars {city}",
+      "queryVariants": [
+        "queer rooftop bars {city}"
+      ],
+      "visitorTask": "Hitta relevanta takbarer och terrasser",
+      "status": "befintlig-villkorad",
+      "priority": "P3",
+      "note": "Indexering och lokal efterfrågan måste stödjas av innehåll. Undvik en nästan identisk lista jämfört med närliggande kategorier."
+    },
+    {
+      "id": "city-queer-friendly-coworking",
+      "owner": "/{city}/discover/queer-friendly-coworking",
+      "primaryQuery": "LGBTQ-friendly coworking {city}",
+      "queryVariants": [
+        "queer coworking {city}"
+      ],
+      "visitorTask": "Hitta belagda arbetsplatser och praktiska villkor",
+      "status": "befintlig-villkorad",
+      "priority": "P3",
+      "note": "Indexering och lokal efterfrågan måste stödjas av innehåll. Undvik en nästan identisk lista jämfört med närliggande kategorier."
+    },
+    {
+      "id": "city-queer-travel-safety",
+      "owner": "/{city}/discover/queer-travel-safety",
+      "primaryQuery": "is {city} safe for LGBTQ travellers",
+      "queryVariants": [
+        "gay travel safety {city}",
+        "LGBTQ travel advice {city}"
+      ],
+      "visitorTask": "Få aktuell lokal riskkontext och praktiska råd",
+      "status": "befintlig-villkorad",
+      "priority": "P1",
+      "note": "Indexering och lokal efterfrågan måste stödjas av innehåll. Undvik en nästan identisk lista jämfört med närliggande kategorier."
+    },
+    {
+      "id": "city-queer-safe-areas",
+      "owner": "/{city}/discover/queer-safe-areas",
+      "primaryQuery": "LGBTQ neighbourhoods {city}",
+      "queryVariants": [
+        "gay area {city}",
+        "queer neighbourhoods {city}"
+      ],
+      "visitorTask": "Förstå stadsdelar, rörelsemönster och lokala begränsningar",
+      "status": "befintlig-villkorad",
+      "priority": "P2",
+      "note": "Indexering och lokal efterfrågan måste stödjas av innehåll. Undvik en nästan identisk lista jämfört med närliggande kategorier."
+    },
+    {
+      "id": "city-safest-queer-bars",
+      "owner": "/{city}/discover/safest-queer-bars",
+      "primaryQuery": "LGBTQ nightlife safety {city}",
+      "queryVariants": [
+        "safe gay bars {city}",
+        "queer bar entry advice {city}"
+      ],
+      "visitorTask": "Läs belagd entré-, inkluderings- och rörelsekontext för barbesök",
+      "status": "befintlig-villkorad",
+      "priority": "P2",
+      "note": "Indexering och lokal efterfrågan måste stödjas av innehåll. Undvik en nästan identisk lista jämfört med närliggande kategorier."
+    },
+    {
+      "id": "city-events-all-dates",
+      "owner": "/{city}",
+      "primaryQuery": "LGBTQ events {city}",
+      "queryVariants": [
+        "gay events {city}",
+        "queer events {city}"
+      ],
+      "visitorTask": "Se hela stadens kommande kalender",
+      "status": "lucka",
+      "priority": "P1",
+      "note": "/{city}/events omdirigerar till stadens events-flik. Det är ingen fristående indexerbar evenemangsguide. Bedöm om rutten bör få en riktig serverrenderad lista i nästa innehållssteg."
+    },
+    {
+      "id": "city-restaurants",
+      "owner": "",
+      "primaryQuery": "gay friendly restaurants {city}",
+      "queryVariants": [
+        "LGBTQ-friendly restaurants {city}"
+      ],
+      "visitorTask": "Jämför relevanta matställen",
+      "status": "lucka",
+      "priority": "P2",
+      "note": "Inga separata restaurangguider verifierade i nuvarande discover-taxonomi. Befintliga namngivna venues behålls; skapa bara kategori vid tillräckligt innehåll och efterfrågan."
+    },
+    {
+      "id": "city-cruising",
+      "owner": "",
+      "primaryQuery": "cruising clubs {city}",
+      "queryVariants": [
+        "gay cruising venues {city}"
+      ],
+      "visitorTask": "Jämför avsedda venues med korrekta tillträdesregler",
+      "status": "lucka",
+      "priority": "P2",
+      "note": "Ingen verifierad egen discover-kategori. Offentliga känsliga mötesplatser kräver separat säkerhetsbedömning; behandla dem inte som kommersiella klubbar."
+    },
+    {
+      "id": "city-services",
+      "owner": "",
+      "primaryQuery": "LGBTQ-friendly services {city}",
+      "queryVariants": [
+        "{service category} {city}"
+      ],
+      "visitorTask": "Jämför tjänster i staden",
+      "status": "lucka",
+      "priority": "P2",
+      "note": "Services-fliken är en funktion på stadssidan, inte en egen canonical landningssida för varje tjänstekategori."
+    },
+    {
+      "id": "city-stores",
+      "owner": "",
+      "primaryQuery": "queer shops {city}",
+      "queryVariants": [
+        "LGBTQ stores {city}",
+        "gay bookshops {city}"
+      ],
+      "visitorTask": "Hitta relevanta butiker",
+      "status": "lucka",
+      "priority": "P3",
+      "note": "Egen discover-kategori saknas. Namngivna butikssidor äger sina namn; en kategoriguide kräver eget urval och belägg."
+    }
+  ]
+}

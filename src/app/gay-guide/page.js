@@ -7,9 +7,8 @@ import { keywordOwnership } from "@/lib/seo/keywordOwnership";
 import JourneyDeck from "@/components/seo/JourneyDeck";
 
 export const metadata = {
-  title: "Gay Travel Guide 2026",
-  description:
-    "Gay travel guide for LGBTQ-friendly cities, safe queer nightlife, events, and trusted local venue signal.",
+  title: "Plan a Gay City Break",
+  description: "Plan a gay city break around neighbourhoods, nightlife and event dates. Open local guides and check individual venue details before you go.",
   keywords: [
     keywordOwnership.gayGuide.primary,
     ...keywordOwnership.gayGuide.secondary,
@@ -18,18 +17,16 @@ export const metadata = {
     canonical: "/gay-guide",
   },
   openGraph: {
-    title: "Gay Travel Guide 2026 | Queer Atlas",
-    description:
-      "Plan gay travel with city-by-city nightlife guides, events, and queer-friendly places.",
+    title: "Plan a Gay City Break | Queer Atlas",
+    description: "Plan a gay city break around neighbourhoods, nightlife and event dates. Open local guides and check individual venue details before you go.",
     url: "https://www.queeratlas.app/gay-guide",
     siteName: "Queer Atlas",
     type: "article",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Gay Travel Guide 2026 | Queer Atlas",
-    description:
-      "Find gay-friendly cities, events, and safe nightlife routes in one global travel guide.",
+    title: "Plan a Gay City Break | Queer Atlas",
+    description: "Plan a gay city break around neighbourhoods, nightlife and event dates. Open local guides and check individual venue details before you go.",
   },
 };
 
@@ -83,7 +80,7 @@ export default async function GayGuidePage() {
     "@context": "https://schema.org",
     "@type": "Article",
     "@id": "https://www.queeratlas.app/gay-guide#article",
-    headline: "Gay Travel Guide 2026",
+    headline: "Plan a Gay City Break",
     url: "https://www.queeratlas.app/gay-guide",
     datePublished: editorial.publishedAt,
     dateModified: editorial.updatedAt,
@@ -130,17 +127,16 @@ export default async function GayGuidePage() {
       <div className="mx-auto max-w-6xl">
         <section className="rounded-[32px] border border-white/10 bg-[radial-gradient(circle_at_10%_10%,rgba(244,114,182,0.12),transparent_28%),radial-gradient(circle_at_90%_14%,rgba(34,211,238,0.12),transparent_30%),linear-gradient(160deg,rgba(20,20,20,0.96),rgba(10,10,10,0.99))] p-8 shadow-[0_30px_90px_rgba(0,0,0,0.45)]">
           <p className="text-xs uppercase tracking-[0.3em] text-white/45">Global Gay Travel Intelligence</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-[-0.03em]">Gay Guide: Cities, Venues, Events</h1>
+          <h1 className="mt-3 text-4xl font-semibold tracking-[-0.03em]">Plan a gay city break</h1>
           <p className="mt-4 max-w-4xl text-sm leading-7 text-white/78 sm:text-[15px]">
-            Queer Atlas is a city-first gay guide for nightlife travelers who want signal, not noise. Compare cities,
-            locate trusted venues, map event weekends, and move through each destination with culture-aware confidence.
+            Choose a city break around the places and events you want to visit. Compare neighbourhoods, check venue entry details and confirm dates before booking. For the wider planning basics, read the <Link href="/lgbtq-travel-guide" className="text-cyan-200 underline underline-offset-4">LGBTQ+ travel guide</Link>.
           </p>
           <p className="mt-3 max-w-4xl text-sm leading-7 text-white/68">
             Start with the <Link href="/topics/nightlife" className="text-fuchsia-200 underline decoration-fuchsia-200/50 underline-offset-4 hover:text-fuchsia-100">nightlife topic hub</Link>, then layer{" "}
             <Link href="/topics/events" className="text-cyan-200 underline decoration-cyan-200/50 underline-offset-4 hover:text-cyan-100">events-first routing</Link> to turn broad city intent into concrete route decisions.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
-            <Link href="/events" className="motion-safe:animate-pulse rounded-full border border-white/45 bg-gradient-to-r from-cyan-200 via-fuchsia-200 to-lime-200 px-5 py-3 text-sm font-black uppercase tracking-[0.12em] text-black shadow-[0_0_42px_rgba(34,211,238,0.34),0_0_24px_rgba(244,114,182,0.22)] transition hover:scale-[1.02] hover:shadow-[0_0_62px_rgba(34,211,238,0.42),0_0_34px_rgba(244,114,182,0.30)]">
+            <Link href="/events/calendar" className="motion-safe:animate-pulse rounded-full border border-white/45 bg-gradient-to-r from-cyan-200 via-fuchsia-200 to-lime-200 px-5 py-3 text-sm font-black uppercase tracking-[0.12em] text-black shadow-[0_0_42px_rgba(34,211,238,0.34),0_0_24px_rgba(244,114,182,0.22)] transition hover:scale-[1.02] hover:shadow-[0_0_62px_rgba(34,211,238,0.42),0_0_34px_rgba(244,114,182,0.30)]">
               Open global events
             </Link>
             <Link href="/cities" className="rounded-full border border-fuchsia-100/44 bg-gradient-to-r from-fuchsia-500/30 via-violet-400/24 to-cyan-300/22 px-4 py-2.5 text-sm font-bold text-fuchsia-50 shadow-[0_0_28px_rgba(217,70,239,0.18)] transition hover:-translate-y-[1px] hover:border-fuchsia-100/62 hover:from-fuchsia-400/38 hover:via-violet-300/30 hover:to-cyan-200/28 hover:shadow-[0_0_38px_rgba(217,70,239,0.26)]">
@@ -177,7 +173,7 @@ export default async function GayGuidePage() {
           cards={[
             { href: "/cities", kicker: "Destination", title: "Compare gay-friendly cities", description: "Open a city guide for neighbourhoods, places and scene depth.", accent: "cyan" },
             { href: "/topics/nightlife", kicker: "Nightlife", title: "Find your kind of night", description: "Explore bars, clubs, techno, rooftops and sauna routes.", accent: "fuchsia" },
-            { href: "/events", kicker: "Dates", title: "Check events before you go", description: "Find what is on tonight, this weekend, or during your trip.", accent: "amber" },
+            { href: "/events/calendar", kicker: "Dates", title: "Check events before you go", description: "Find what is on tonight, this weekend, or during your trip.", accent: "amber" },
           ]}
         />
 

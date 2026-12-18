@@ -1,3 +1,5 @@
+import { hubIntentCopy } from "./hubIntentCopy.js";
+
 export const TOPIC_HUBS = {
   nightlife: {
     key: "nightlife",
@@ -77,10 +79,10 @@ export const TOPIC_HUBS = {
 };
 
 export function listTopicHubs() {
-  return Object.keys(TOPIC_HUBS).map((key) => ({ ...TOPIC_HUBS[key] }));
+  return Object.keys(TOPIC_HUBS).map((key) => getTopicHub(key));
 }
 
-export function getTopicHub(key = "") {
+export function getTopicHub(key = "", locale = "en") {
   const normalized = String(key || "").trim().toLowerCase();
-  return TOPIC_HUBS[normalized] || null;
+  return TOPIC_HUBS[normalized] ? { ...TOPIC_HUBS[normalized], ...hubIntentCopy(normalized, locale) } : null;
 }

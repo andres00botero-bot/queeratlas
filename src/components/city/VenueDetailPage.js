@@ -16,6 +16,7 @@ import { isVenueView, venueDesignCopy } from "@/lib/venuePresentation";
 import VenueCategorySymbol from "./VenueCategorySymbol";
 import venueStyles from "./VenueView.module.css";
 import VenueUpcomingEvents from "./VenueUpcomingEvents";
+import { venueCategoryPath, venueCategoryTopic } from "@/lib/seo/intentLinks";
 
 const copy = {
   en: { map: "Explore on the city map", directions: "Directions", reviews: "Reviews", first: "Be the first to review", about: "About", visit: "Plan your visit", address: "Address", hours: "Opening hours", unknown: "Check with the venue before your visit.", website: "Website & details", explore: "Explore", places: "More places", events: "Upcoming events", city: "City guide", stay: "Book this stay", empty: "Open the city guide for more information about this place." },
@@ -47,8 +48,7 @@ export default function VenueDetailPage({ place, city, cityName, locale, booking
     return localePath(pathname, locale) + (query ? `?${query}` : "");
   };
   const cityHref = local(cityPath(city));
-  const topic = { sauna: "gay-sauna-guide", hotel: "queer-hotels", bar: "queer-bars", club: "queer-clubs", cafe: "queer-cafes", store: "queer-stores", cruise_club: "underground-queer-nightlife" }[type];
-  const categoryHref = local(`${cityPath(city)}/${topic ? `discover/${topic}` : "directory"}`);
+  const categoryHref = venueCategoryPath(city, type, locale);
   const mapHref = local(citySelectionPath(city, { placeId: String(place.id) }));
   const reviewHref = local(citySelectionPath(city, { placeId: String(place.id), extraParams: { review: "1" } }));
   const reviews = Number(place.reviewCount || 0);
@@ -68,7 +68,7 @@ export default function VenueDetailPage({ place, city, cityName, locale, booking
         <ol className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-slate-400">
           <li><Link href={cityHref} className="py-3 text-cyan-100 hover:underline">{cityName}</Link></li>
           <li aria-hidden="true">/</li>
-          <li><Link href={categoryHref} className="py-3 hover:text-cyan-100 hover:underline">{category}</Link></li>
+          <li><Link href={categoryHref} className="py-3 hover:text-cyan-100 hover:underline">{venueCategoryTopic(type) ? category : c.morePlaces}</Link></li>
         </ol>
       </nav>
 

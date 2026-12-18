@@ -16,7 +16,7 @@ import { localePath, localizedAlternates, localizedOpenGraphUrl, openGraphLocale
 const metadata = {
   title: "Atlas Collections | Best Queer Travel, Stays, Events & Culture",
   description: "Explore researched LGBTQ+ travel collections for queer-owned stays, honeymoons, affordable city breaks, sapphic travel, events, wellness, food, nightlife, and beaches.",
-  keywords: ["queer travel collections", "best LGBTQ honeymoon destinations", "queer owned hotels", "affordable LGBTQ city breaks", "sapphic solo travel", "gay travel over 40", "body positive gay destinations", "LGBTQ weekend trips", "queer nightlife without techno"],
+  keywords: ["queer travel collections", "LGBTQ trip inspiration", "curated queer travel guides"],
   alternates: { canonical: "/now/collections" },
   robots: { index: true, follow: true },
   openGraph: {

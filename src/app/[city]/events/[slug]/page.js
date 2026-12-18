@@ -8,6 +8,8 @@ import Link from "next/link";
 import { cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { headers } from "next/headers";
+import { eventDateLabel, shortSearchDescription } from "@/lib/seo/intentLinks";
+import { intentUiCopy } from "@/lib/seo/intentUiCopy";
 import { getCityRegistryEntry } from "@/lib/server/cityRegistry";
 import { getEntityLifecycle, normalizeLifecyclePath } from "@/lib/server/entityLifecycle";
 import { supabase } from "@/lib/supabase";
@@ -205,14 +207,14 @@ function buildEventJsonLd({ event, city, cityName, canonicalUrl }) {
   return payload;
 }
 
-function buildEventDetailBreadcrumbJsonLd({ city, cityName, event, canonicalUrl }) {
+function buildEventDetailBreadcrumbJsonLd({ city, cityName, event, canonicalUrl, locale }) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: toAbsoluteUrl("/") },
-      { "@type": "ListItem", position: 2, name: "Cities", item: toAbsoluteUrl("/cities") },
-      { "@type": "ListItem", position: 3, name: cityName, item: toAbsoluteUrl(`/${city}`) },
+      { "@type": "ListItem", position: 1, name: "Home", item: toAbsoluteUrl(localePath("/", locale)) },
+      { "@type": "ListItem", position: 2, name: "Cities", item: toAbsoluteUrl(localePath("/cities", locale)) },
+      { "@type": "ListItem", position: 3, name: cityName, item: toAbsoluteUrl(localePath(cityPath(city), locale)) },
       { "@type": "ListItem", position: 4, name: "Events", item: toAbsoluteUrl("/events") },
       { "@type": "ListItem", position: 5, name: String(event?.name || "Event"), item: canonicalUrl },
     ],
@@ -258,15 +260,16 @@ export async function generateMetadata({ params }) {
   const normalizedEvent = normalizeEventRange(event);
   const searchCopy = getEntitySearchCopy({ kind: "event", city, cityName, entity: normalizedEvent });
   const isFrench = locale === "fr";
-  const translated = entityLocaleCopy(locale, event.name, cityName, "event", String(normalizedEvent.startDate || ""));
+  const translated = entityLocaleCopy(locale, event.name, cityName, "event", String(normalizedEvent.startDate || ""), event);
   const title = translated?.title || searchCopy?.title || (isFrench
     ? `${event.name} à ${cityName} | Guide des événements Queer Atlas`
     : `${event.name} (${cityName}) | Queer Atlas Event Guide`);
-  const description = translated?.description || (isFrench
+  const rawDescription = translated?.description || (isFrench
     ? `${event.name} à ${cityName} : date, lieu, ambiance et contexte queer pratique.`
     : searchCopy?.description ||
       descriptionPlainText(event?.description) ||
       `${event.name} in ${cityName}: date, location, vibe and safer queer nightlife context.`);
+  const description = shortSearchDescription(rawDescription);
   const quality = evaluateEventSeoQuality(event);
 
   return {
@@ -297,6 +300,7 @@ export async function generateMetadata({ params }) {
 
 export default async function CityEventDetailPage({ params }) {
   const locale = normalizeLocale((await headers()).get("x-qa-locale"));
+  const ui = intentUiCopy(locale);
   const resolved = await params;
   const { city, event, coreConfig } = await findEventByParams(
     resolved?.city,
@@ -324,7 +328,6 @@ export default async function CityEventDetailPage({ params }) {
       : `/${city}/events`;
     permanentRedirect(localePath(destination, locale));
   }
-  const searchCopy = getEntitySearchCopy({ kind: "event", city, cityName, entity: normalizedEvent });
   const canonicalSlug = canonicalPath.split("/").filter(Boolean).at(-1) || "";
   if (canonicalSlug !== String(resolved?.slug || "").trim()) {
     permanentRedirect(localizedCanonicalPath);
@@ -336,6 +339,7 @@ export default async function CityEventDetailPage({ params }) {
     cityName,
     event,
     canonicalUrl,
+    locale,
   });
   const webPageJsonLd = buildEventDetailWebPageJsonLd({
     cityName,
@@ -361,7 +365,7 @@ export default async function CityEventDetailPage({ params }) {
       />
       <div className="mx-auto max-w-4xl space-y-3.5 sm:space-y-6">
         <nav className="sticky top-2 z-40 flex min-h-12 items-center justify-between gap-2 rounded-2xl border border-white/14 bg-[#090a0ee8] px-2.5 shadow-[0_14px_38px_rgba(0,0,0,0.32)] backdrop-blur-xl sm:static sm:hidden">
-          <Link href={cityPath(city)} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2.5 text-sm font-semibold text-white/88">
+          <Link href={localePath(cityPath(city), locale)} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2.5 text-sm font-semibold text-white/88">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             {cityName}
           </Link>
@@ -373,14 +377,14 @@ export default async function CityEventDetailPage({ params }) {
         </nav>
         <header className="rounded-[28px] border border-white/12 bg-white/[0.03] p-6">
           <p className="text-[11px] uppercase tracking-[0.16em] text-fuchsia-100/78">
-            Event Detail
+            {ui.event}
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.02em]">
             {event.name}
           </h1>
           <AmbassadorLink kind="event" entity={{ id: event.id, city, name: event.name, ambassador_venue_id: event.ambassador_venue_id, ambassador_protected: event.ambassador_protected, seo_indexable: event.seo_indexable, seo_quality_status: event.seo_quality_status }} />
           <p className="mt-2 text-sm text-white/70">
-            {searchCopy?.description || `${cityName} event intelligence with schedule context, vibe signal, and safer routing.`}
+            {[eventDateLabel(normalizedEvent, locale), event.location || cityName].filter(Boolean).join(" · ") || ui.programme}
           </p>
           <div className="mt-4 flex flex-wrap gap-2 text-xs text-white/65">
             {normalizedEvent.eventStatus !== "scheduled" ? (
@@ -407,7 +411,7 @@ export default async function CityEventDetailPage({ params }) {
         </header>
 
         <section className="rounded-[24px] border border-white/12 bg-white/[0.03] p-6">
-          <h2 className="text-lg font-semibold">About this event</h2>
+          <h2 className="text-lg font-semibold">{ui.eventAbout}</h2>
           <FormattedDescription className="mt-3 text-sm leading-7 text-white/82" value={event.description?.trim() || `${event.name} is part of ${cityName}'s live queer event network.`} />
           {vibeTags.length > 0 ? (
             <div className="mt-4 flex flex-wrap gap-2">
@@ -477,7 +481,7 @@ export default async function CityEventDetailPage({ params }) {
 
         <nav className="flex flex-wrap gap-2">
           <Link
-            href={cityPath(city)}
+            href={localePath(cityPath(city), locale)}
             className="rounded-full border border-white/16 bg-white/[0.04] px-4 py-2 text-xs uppercase tracking-[0.12em] text-white/84"
           >
             Back to {cityName}

@@ -7,21 +7,21 @@ import { keywordOwnership } from "@/lib/seo/keywordOwnership";
 import JourneyDeck from "@/components/seo/JourneyDeck";
 
 export const metadata = {
-  title: "LGBTQ+ Travel Guide 2026",
-  description: "Plan LGBTQ+ travel with city context, inclusive places, current events, and practical safety-aware planning guidance.",
+  title: "LGBTQ+ Travel Guide",
+  description: "Plan an LGBTQ+ trip: choose a destination, compare places to stay, check event dates and read practical travel and safety information.",
   keywords: [keywordOwnership.lgbtqGuide.primary, ...keywordOwnership.lgbtqGuide.secondary],
   alternates: { canonical: "/lgbtq-travel-guide" },
   openGraph: {
-    title: "LGBTQ+ Travel Guide 2026 | Queer Atlas",
-    description: "Find LGBTQ+-friendly cities, places, events, and practical travel context in one global guide.",
+    title: "LGBTQ+ Travel Guide | Queer Atlas",
+    description: "Plan an LGBTQ+ trip: choose a destination, compare places to stay, check event dates and read practical travel and safety information.",
     url: "https://www.queeratlas.app/lgbtq-travel-guide",
     siteName: "Queer Atlas",
     type: "article",
   },
   twitter: {
     card: "summary_large_image",
-    title: "LGBTQ+ Travel Guide 2026 | Queer Atlas",
-    description: "Plan a more informed LGBTQ+ trip with city, venue, event, and safety context.",
+    title: "LGBTQ+ Travel Guide | Queer Atlas",
+    description: "Plan an LGBTQ+ trip: choose a destination, compare places to stay, check event dates and read practical travel and safety information.",
   },
 };
 
@@ -48,7 +48,7 @@ export default async function LgbtqTravelGuidePage() {
     "@context": "https://schema.org",
     "@type": "Article",
     "@id": "https://www.queeratlas.app/lgbtq-travel-guide#article",
-    headline: "LGBTQ+ Travel Guide 2026",
+    headline: "LGBTQ+ Travel Guide",
     url: "https://www.queeratlas.app/lgbtq-travel-guide",
     datePublished: editorial.publishedAt,
     dateModified: editorial.updatedAt,
@@ -75,7 +75,7 @@ export default async function LgbtqTravelGuidePage() {
           <p className="mt-5 max-w-3xl text-sm leading-7 text-white/80 sm:text-base">A grounded way to choose an LGBTQ+-friendly destination, understand local context, and make a plan that works beyond a generic list of places.</p>
           <div className="mt-7 flex flex-wrap gap-2">
             <Link href="/cities" className="rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-emerald-50">Explore LGBTQ-Friendly Cities</Link>
-            <Link href="/events" className="rounded-full border border-emerald-100/30 bg-emerald-100/[0.10] px-4 py-2.5 text-sm font-semibold text-emerald-50 transition hover:border-emerald-100/50">LGBTQ+ Events & Pride Calendar</Link>
+            <Link href="/events/calendar" className="rounded-full border border-emerald-100/30 bg-emerald-100/[0.10] px-4 py-2.5 text-sm font-semibold text-emerald-50 transition hover:border-emerald-100/50">LGBTQ+ Events & Pride Calendar</Link>
             <Link href="/topics/safety" className="rounded-full border border-white/18 bg-white/[0.05] px-4 py-2.5 text-sm font-semibold text-white/85 transition hover:border-white/32">Travel safety context</Link>
           </div>
         </section>
@@ -87,8 +87,9 @@ export default async function LgbtqTravelGuidePage() {
           title="Start with the question behind your trip"
           intro="Choose a path instead of wading through a generic destination list. Each route opens the relevant live Atlas layer."
           cards={[
+            { href: "/topics/hotels", kicker: "Choose where to stay", title: "Compare gay hotels and queer-friendly stays", description: "Choose a city, compare areas and open a hotel guide before checking booking options.", accent: "amber" },
             { href: "/cities", kicker: "Choose a destination", title: "Compare LGBTQ-Friendly Cities", description: "Start with city context, local places, and current scene signal.", accent: "cyan" },
-            { href: "/events", kicker: "Choose the moment", title: "Find Events & Pride Dates", description: "Use the calendar to anchor a trip around what is genuinely happening.", accent: "fuchsia" },
+            { href: "/events/calendar", kicker: "Choose the moment", title: "Find Events & Pride Dates", description: "Use the calendar to anchor a trip around what is genuinely happening.", accent: "fuchsia" },
             { href: "/topics/safety", kicker: "Plan with context", title: "Read Travel Safety Context", description: "Use country and city information without treating it as a promise of safety.", accent: "amber" },
           ]}
         />

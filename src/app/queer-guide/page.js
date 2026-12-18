@@ -6,9 +6,8 @@ import { buildEditorialAuthorJsonLd, EDITORIAL_TEAM, GUIDE_EDITORIAL_META } from
 import { keywordOwnership } from "@/lib/seo/keywordOwnership";
 
 export const metadata = {
-  title: "Queer Travel Guide 2026",
-  description:
-    "Queer traveler guide with LGBTQ travel safety context, queer safe spaces, and inclusive nightlife discovery.",
+  title: "Queer Travel: Choosing Places That Fit",
+  description: "Choose queer travel experiences that fit your interests and comfort. Compare places, visiting details and local context.",
   keywords: [
     keywordOwnership.queerGuide.primary,
     ...keywordOwnership.queerGuide.secondary,
@@ -17,18 +16,16 @@ export const metadata = {
     canonical: "/queer-guide",
   },
   openGraph: {
-    title: "Queer Travel Guide 2026 | Queer Atlas",
-    description:
-      "Discover queer-safe spaces, inclusive nightlife, and city-level LGBTQ safety context.",
+    title: "Queer Travel: Choosing Places That Fit | Queer Atlas",
+    description: "Choose queer travel experiences that fit your interests and comfort. Compare places, visiting details and local context.",
     url: "https://www.queeratlas.app/queer-guide",
     siteName: "Queer Atlas",
     type: "article",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Queer Travel Guide 2026 | Queer Atlas",
-    description:
-      "Queer travel with safer nightlife context, events, and community-backed city discovery.",
+    title: "Queer Travel: Choosing Places That Fit | Queer Atlas",
+    description: "Choose queer travel experiences that fit your interests and comfort. Compare places, visiting details and local context.",
   },
 };
 
@@ -88,7 +85,7 @@ export default async function QueerGuidePage() {
     "@context": "https://schema.org",
     "@type": "Article",
     "@id": "https://www.queeratlas.app/queer-guide#article",
-    headline: "Queer Travel Guide 2026",
+    headline: "Queer Travel: Choosing Places That Fit",
     url: "https://www.queeratlas.app/queer-guide",
     datePublished: editorial.publishedAt,
     dateModified: editorial.updatedAt,
@@ -135,10 +132,9 @@ export default async function QueerGuidePage() {
       <div className="mx-auto max-w-6xl">
         <section className="rounded-[32px] border border-white/10 bg-[radial-gradient(circle_at_14%_8%,rgba(16,185,129,0.14),transparent_28%),radial-gradient(circle_at_88%_18%,rgba(167,139,250,0.12),transparent_30%),linear-gradient(160deg,rgba(20,20,20,0.96),rgba(10,10,10,0.99))] p-8 shadow-[0_30px_90px_rgba(0,0,0,0.45)]">
           <p className="text-xs uppercase tracking-[0.3em] text-white/45">Queer Atlas Editorial Guide</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-[-0.03em]">Queer Guide for Global Discovery</h1>
+          <h1 className="mt-3 text-4xl font-semibold tracking-[-0.03em]">Queer travel: choosing places that fit</h1>
           <p className="mt-4 max-w-4xl text-sm leading-7 text-white/78 sm:text-[15px]">
-            This queer guide is built for travelers and locals who want clear scene intelligence. Understand city energy,
-            discover trusted places, track event momentum, and move with community context instead of algorithm noise.
+            Think about who a space is for, how you want to spend your time and which visiting details matter to you. Use the individual listings to check those details. For the full trip-planning overview, start with the <Link href="/lgbtq-travel-guide" className="text-cyan-200 underline underline-offset-4">LGBTQ+ travel guide</Link>.
           </p>
           <p className="mt-3 max-w-4xl text-sm leading-7 text-white/68">
             If safety-fit is your priority, begin with the <Link href="/topics/safety" className="text-emerald-200 underline decoration-emerald-200/50 underline-offset-4 hover:text-emerald-100">safety topic hub</Link> and compare with{" "}

@@ -43,8 +43,8 @@ export async function generateMetadata({ params }) {
   const isFrench = locale === "fr";
   const isPortuguese = locale === "pt";
   const defaultTitle = isSpanish
-    ? `Guía queer de ${cityName} 2026: bares, eventos y seguridad`
-    : isGerman ? `Queerer Guide für ${cityName} 2026: Bars, Events & Sicherheit` : isFrench ? `Guide queer de ${cityName} 2026 : bars, événements et sécurité` : isPortuguese ? `Guia queer de ${cityName} 2026: lugares, eventos e segurança` : `Queer ${cityName} Guide 2026: Bars, Events & Safety`;
+    ? `Guía LGBTQ+ de ${cityName}: barrios, lugares y eventos`
+    : isGerman ? `LGBTQ+ Reiseführer ${cityName}: Viertel, Orte und Events` : isFrench ? `Guide LGBTQ+ de ${cityName} : quartiers, lieux et événements` : isPortuguese ? `Guia LGBTQ+ de ${cityName}: bairros, lugares e eventos` : `Gay & queer ${cityName} travel guide`;
   const title = venueAccessRestricted
     ? (isSpanish ? `${cityName}: contexto de viaje y seguridad LGBTQ+` : isGerman ? `${cityName}: LGBTQ+ Reisekontext & Sicherheit` : isFrench ? `${cityName} : contexte de voyage et sécurité LGBTQ+` : isPortuguese ? `${cityName}: contexto de viagem e segurança LGBTQ+` : `${cityName}: LGBTQ+ Travel Context & Safety`)
     : defaultTitle;
@@ -52,33 +52,33 @@ export async function generateMetadata({ params }) {
   const detailedDescription = isSpanish
     ? isMiamiRegionalGuide
       ? `Guía queer de Miami y el sur de Florida: Miami Beach, Fort Lauderdale Beach y Wilton Manors, con lugares verificados, eventos y contexto práctico para planificar la ruta.`
-      : `En ${cityName}, descubre lugares queer verificados, eventos en directo, vida nocturna y contexto práctico de seguridad. Actualizado para 2026.`
+      : `En ${cityName}, descubre lugares queer verificados, eventos en directo, vida nocturna y contexto práctico de seguridad.`
     : isGerman
       ? isMiamiRegionalGuide
         ? "Queerer Guide für Miami und Südflorida: Miami Beach, Fort Lauderdale Beach und Wilton Manors – mit geprüften Orten, Events und praktischem Kontext für deine Route."
-        : `${cityName}, ${country}: entdecke geprüfte queere Orte, aktuelle Events, Nachtleben und praktischen Sicherheitskontext. Aktualisiert für 2026.`
+        : `${cityName}, ${country}: entdecke geprüfte queere Orte, aktuelle Events, Nachtleben und praktischen Sicherheitskontext.`
     : isFrench
       ? isMiamiRegionalGuide
         ? "Guide queer de Miami et du sud de la Floride : Miami Beach, Fort Lauderdale Beach et Wilton Manors, avec des lieux fiables, événements et contexte pratique pour votre itinéraire."
-        : `${cityName}, ${country} : découvrez des lieux queer fiables, des événements actuels, la vie nocturne et un contexte de sécurité pratique. Mis à jour en 2026.`
+        : `${cityName}, ${country} : découvrez des lieux queer fiables, des événements actuels, la vie nocturne et un contexte de sécurité pratique.`
     : isPortuguese
       ? isMiamiRegionalGuide
         ? "Guia queer de Miami e do sul da Flórida: Miami Beach, Fort Lauderdale Beach e Wilton Manors, com lugares de confiança, eventos e contexto prático para a sua rota."
-        : `${cityName}, ${country}: descubra lugares queer de confiança, eventos atuais, vida noturna e contexto prático de segurança. Atualizado em 2026.`
+        : `${cityName}, ${country}: descubra lugares queer de confiança, eventos atuais, vida noturna e contexto prático de segurança.`
     : isMiamiRegionalGuide
       ? "Queer Miami and South Florida guide: Miami Beach, Fort Lauderdale Beach and Wilton Manors, with trusted venues, live events and practical route context."
-      : `${cityName}, ${country}: ${ownership.primary}, trusted queer venues, live events, and route-smart safety context${vibe ? ` with a ${vibe} city vibe` : ""}. Updated for 2026.`;
+      : `Explore ${cityName}, ${country}: neighbourhoods, queer venues, places to stay and events. Use the local guides to plan your visit.`;
   const defaultDescription = detailedDescription.length <= 160
     ? detailedDescription
     : isSpanish
-      ? `${cityName}, ${country}: descubre lugares queer verificados, eventos en directo, vida nocturna y contexto práctico de seguridad. Actualizado para 2026.`
+      ? `${cityName}, ${country}: descubre lugares queer verificados, eventos en directo, vida nocturna y contexto práctico de seguridad.`
       : isGerman
-        ? `${cityName}, ${country}: geprüfte queere Orte, aktuelle Events, Nachtleben und praktischer Sicherheitskontext. Aktualisiert für 2026.`
+        ? `${cityName}, ${country}: geprüfte queere Orte, aktuelle Events, Nachtleben und praktischer Sicherheitskontext.`
       : isFrench
-        ? `${cityName}, ${country} : lieux queer fiables, événements actuels, vie nocturne et contexte de sécurité pratique. Mis à jour en 2026.`
+        ? `${cityName}, ${country} : lieux queer fiables, événements actuels, vie nocturne et contexte de sécurité pratique.`
       : isPortuguese
-        ? `${cityName}, ${country}: lugares queer de confiança, eventos atuais, vida noturna e contexto prático de segurança. Atualizado em 2026.`
-      : `${cityName}, ${country}: discover trusted queer venues, live events, nightlife and practical safety context. Updated for 2026.`;
+        ? `${cityName}, ${country}: lugares queer de confiança, eventos atuais, vida noturna e contexto prático de segurança.`
+      : `${cityName}, ${country}: discover trusted queer venues, live events, nightlife and practical safety context.`;
   const description = venueAccessRestricted
     ? (isSpanish
       ? `${cityName}, ${country}: contexto de viaje LGBTQ+, información de seguridad actualizada y detalles locales protegidos.`

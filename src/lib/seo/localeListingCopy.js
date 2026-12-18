@@ -36,13 +36,14 @@ export function venueLocaleCopy(locale, name, city, entity = {}) {
   };
 }
 
-export function entityLocaleCopy(locale, name, city, kind, date = "") {
-  const base = venueLocaleCopy(locale, name, city);
+export function entityLocaleCopy(locale, name, city, kind, date = "", entity = {}) {
+  const base = venueLocaleCopy(locale, name, city, entity);
   if (!base) return null;
   const labels = {
     de: { event: "Veranstaltungsinfos", service: "Serviceinfos" },
     es: { event: "Guía del evento", service: "Guía de servicios" },
     pt: { event: "Guia do evento", service: "Guia de serviços" },
+    fr: { event: "Détails de l’événement", service: "Détails du service" },
   };
   if (!labels[locale]) return null;
   return {

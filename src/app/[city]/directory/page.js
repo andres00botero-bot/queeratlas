@@ -13,6 +13,12 @@ import { isVenueAccessRestricted } from "@/lib/venueAccessPolicy";
 import { normalizeLocale } from "@/lib/i18n/locales";
 import { createPageMetadata } from "@/lib/seo/pageMetadata";
 import { localePath } from "@/lib/seo/localizedSeo";
+import { getLocalizedCityClusterTopic } from "@/lib/seo/cityClusters";
+import { venueCategoryTopic, venueCategoryPath } from "@/lib/seo/intentLinks";
+import { cityTopicHeading } from "@/lib/seo/intentLinks";
+import { intentUiCopy } from "@/lib/seo/intentUiCopy";
+import { selectCityDiscoveryResults } from "@/lib/seo/cityDiscoveryData";
+import { evaluateCityDiscoveryIndexability } from "@/lib/seo/cityDiscoveryQuality";
 
 export const revalidate = 300;
 
@@ -42,11 +48,13 @@ export async function generateMetadata({ params, searchParams }) {
   const page = pageNumber((await searchParams)?.page);
   const cityName = cityNameFromConfig(config, city);
   const path = `${cityPath(city)}/directory`;
+  const locale = normalizeLocale((await headers()).get("x-qa-locale"));
+  const copy = intentUiCopy(locale);
   const metadata = createPageMetadata({
     path,
-    locale: normalizeLocale((await headers()).get("x-qa-locale")),
-    title: `Verified queer venues in ${cityName} | Queer Atlas`,
-    description: `Browse source-backed queer venues in ${cityName}, with practical local context and direct venue guides.`,
+    locale,
+    title: `${cityTopicHeading(copy.directory, cityName, locale)} | Queer Atlas`,
+    description: copy.directoryIntro,
   });
 
   return page > 1 ? { ...metadata, robots: { index: false, follow: true } } : metadata;
@@ -69,14 +77,26 @@ export default async function CityDirectoryPage({ params, searchParams }) {
   if (page > pageCount) notFound();
   const pageVenues = venues.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const basePath = localePath(`${cityPath(city)}/directory`, locale);
+  const categories = [...new Set(venues.map((venue) => venueCategoryTopic(venue.type)).filter(Boolean))].filter((topic) => {
+    if (topic === "queer-hotels") return true;
+    const discovery = selectCityDiscoveryResults({ city, topic, places: venues, events: [], services: [] });
+    return evaluateCityDiscoveryIndexability({ topic, discovery }).indexable;
+  });
+  const copy = intentUiCopy(locale);
 
   return (
     <main className="qa-page min-h-screen bg-[#050505] px-4 py-12 text-white sm:px-6">
       <section className="mx-auto w-full max-w-6xl">
         <Link href={localePath(cityPath(city), locale)} className="text-sm text-cyan-100 underline underline-offset-4">Back to {cityName}</Link>
         <p className="mt-8 text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-100/70">Queer Atlas directory</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Verified queer venues in {cityName}</h1>
-        <p className="mt-3 max-w-3xl text-sm leading-6 text-white/70">Source-backed venue guides with practical local context. Only venues that meet our publication standard appear here.</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{cityTopicHeading(copy.directory, cityName, locale)}</h1>
+        <p className="mt-3 max-w-3xl text-sm leading-6 text-white/70">{copy.directoryIntro}</p>
+        {categories.length > 0 && <nav aria-label={copy.categories} className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
+          {categories.map((topic) => {
+            const type = venues.find((venue) => venueCategoryTopic(venue.type) === topic).type;
+            return <Link key={topic} href={venueCategoryPath(city, type, locale)} className="inline-flex min-h-11 items-center text-sm text-cyan-100 underline decoration-cyan-100/30 underline-offset-4 hover:text-white">{getLocalizedCityClusterTopic(topic, locale).title}</Link>;
+          })}
+        </nav>}
 
         {restricted ? (
           <p className="mt-8 rounded-2xl border border-amber-100/20 bg-amber-100/[0.06] p-5 text-sm leading-6 text-amber-50/85">Venue details are protected for this destination.</p>
@@ -85,7 +105,7 @@ export default async function CityDirectoryPage({ params, searchParams }) {
             {pageVenues.map((venue) => (
               <li key={String(venue.id)} className="rounded-2xl border border-white/10 bg-white/[0.035] p-5">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan-100/70">{venue.type || "Venue"}</p>
-                <Link href={buildVenuePath(city, venue)} className="mt-2 block text-lg font-semibold text-cyan-50 underline-offset-4 hover:underline">{venue.name}</Link>
+                <Link href={localePath(buildVenuePath(city, venue), locale)} className="mt-2 block text-lg font-semibold text-cyan-50 underline-offset-4 hover:underline">{venue.name}</Link>
                 {venue.location ? <p className="mt-2 text-sm text-white/58">{venue.location}</p> : null}
                 {venue.description ? <p className="mt-3 line-clamp-4 text-sm leading-6 text-white/70">{descriptionPlainText(venue.description)}</p> : null}
               </li>

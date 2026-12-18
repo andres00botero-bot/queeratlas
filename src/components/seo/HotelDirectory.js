@@ -7,6 +7,7 @@ const steps = [
   [BedDouble, "stay", "stayText"],
   [CalendarDays, "dates", "datesText"],
 ];
+const cityLinksLabel = { en: "Browse hotel guides by city", es: "Ver guías de hoteles por ciudad", de: "Hotelguides nach Stadt ansehen", fr: "Parcourir les hôtels par ville", pt: "Ver guias de hotéis por cidade" };
 
 export default function HotelDirectory({ routes, locale }) {
   const t = hotelGuide[locale];
@@ -30,7 +31,10 @@ export default function HotelDirectory({ routes, locale }) {
             <button className="qa-action flex h-12 items-center justify-center gap-2 rounded-xl bg-[#e7c67f] px-6 font-semibold text-[#211b33] hover:bg-[#f2d997] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-200">{t.view} <ArrowRight aria-hidden="true" size={17} /></button>
           </div>
         </form> : <p className="my-8">{t.offline}</p>}
-        <noscript><ul>{routes.map(route => <li key={route.city}><a href={route.href}>{t.city.replace("{city}", route.label)}</a></li>)}</ul></noscript>
+        {routes.length > 0 && <details className="mb-8 max-w-2xl border-t border-white/10 pt-4">
+          <summary className="cursor-pointer py-2 text-sm font-medium text-cyan-100 focus-visible:outline-2 focus-visible:outline-cyan-200">{cityLinksLabel[locale] || cityLinksLabel.en}</summary>
+          <ul className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2">{routes.map(route => <li key={route.city}><a className="inline-flex min-h-11 items-center text-sm text-slate-200 underline decoration-white/20 underline-offset-4 hover:text-cyan-100" href={route.href}>{t.city.replace("{city}", route.label)}</a></li>)}</ul>
+        </details>}
         <section aria-label={t.how} className="grid gap-6 border-t border-white/15 py-7 sm:grid-cols-3 sm:gap-8">
           {steps.map(([Icon, heading, copy]) => <article key={heading}>
             <Icon aria-hidden="true" size={20} strokeWidth={1.5} className="mb-3 text-cyan-200" />

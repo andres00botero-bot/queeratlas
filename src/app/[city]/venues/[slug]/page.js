@@ -28,6 +28,7 @@ import {
 import { getMessage } from "@/lib/i18n/messages";
 import { getBookingAffiliateLink } from "@/lib/bookingAffiliate";
 import { localizeVenueEditorial } from "@/lib/venueEditorialTranslations";
+import { shortSearchDescription, venueCategoryPath, venueCategoryTopic } from "@/lib/seo/intentLinks";
 
 export const revalidate = 300;
 
@@ -140,15 +141,15 @@ function buildPlaceJsonLd({ place, city, cityName, canonicalUrl }) {
   return payload;
 }
 
-function buildVenueDetailBreadcrumbJsonLd({ city, cityName, place, canonicalUrl }) {
+function buildVenueDetailBreadcrumbJsonLd({ city, cityName, place, canonicalUrl, locale }) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: toAbsoluteUrl("/") },
-      { "@type": "ListItem", position: 2, name: "Cities", item: toAbsoluteUrl("/cities") },
-      { "@type": "ListItem", position: 3, name: cityName, item: toAbsoluteUrl(`/${city}`) },
-      { "@type": "ListItem", position: 4, name: "Venues", item: toAbsoluteUrl(`/${city}`) },
+      { "@type": "ListItem", position: 1, name: "Home", item: toAbsoluteUrl(localePath("/", locale)) },
+      { "@type": "ListItem", position: 2, name: "Cities", item: toAbsoluteUrl(localePath("/cities", locale)) },
+      { "@type": "ListItem", position: 3, name: cityName, item: toAbsoluteUrl(localePath(cityPath(city), locale)) },
+      { "@type": "ListItem", position: 4, name: venueCategoryTopic(place.type) ? String(place.type) : "Venues", item: toAbsoluteUrl(venueCategoryPath(city, place.type, locale)) },
       { "@type": "ListItem", position: 5, name: String(place?.name || "Venue"), item: canonicalUrl },
     ],
   };
@@ -196,11 +197,12 @@ export async function generateMetadata({ params }) {
   const title = translated?.title || (hotel ? `${place.name}${hotelLocation} | Queer Atlas Hotel Guide` : searchCopy?.title || (isFrench
     ? `${place.name} à ${cityName} | Guide des lieux Queer Atlas`
     : `${place.name} (${cityName}) | Queer Atlas Venue Guide`));
-  const description = translated?.description || (hotel && !isFrench && String(place.id) === "84" ? "Explore Axel Hotel Berlin, an adults-only hotel in Schöneberg. Find its location, practical details for your stay and booking information." : isFrench
+  const rawDescription = translated?.description || (hotel && !isFrench && String(place.id) === "84" ? "Explore Axel Hotel Berlin, an adults-only hotel in Schöneberg. Find its location, practical details for your stay and booking information." : isFrench
     ? `${place.name} à ${cityName} : horaires, ambiance, localisation et contexte queer pratique.`
     : searchCopy?.description ||
       descriptionPlainText(place?.description) ||
       `${place.name} in ${cityName}: opening hours, vibe, location, and trusted queer nightlife context.`);
+  const description = shortSearchDescription(rawDescription);
   const quality = evaluateVenueSeoQuality(place);
 
   return {
@@ -258,6 +260,7 @@ export default async function CityVenueDetailPage({ params }) {
     cityName,
     place,
     canonicalUrl,
+    locale,
   });
   const webPageJsonLd = buildVenueDetailWebPageJsonLd({
     cityName,

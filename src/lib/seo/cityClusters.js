@@ -1,3 +1,5 @@
+import { categoryIntentCopy } from "./categoryIntentCopy.js";
+
 export const CITY_CLUSTER_TOPICS = {
   "queer-techno-clubs": {
     title: "Best Queer Techno Clubs",
@@ -219,23 +221,24 @@ const PORTUGUESE_CITY_CLUSTER_TOPICS = Object.freeze({
 
 export function getCityClusterTopic(topic = "") {
   const key = String(topic || "").trim().toLowerCase();
-  return CITY_CLUSTER_TOPICS[key] || null;
+  return CITY_CLUSTER_TOPICS[key] ? { ...CITY_CLUSTER_TOPICS[key], ...categoryIntentCopy(key, "en") } : null;
 }
 
 export function getLocalizedCityClusterTopic(topic = "", locale = "en") {
   const key = String(topic || "").trim().toLowerCase();
-  const base = CITY_CLUSTER_TOPICS[key];
+  const source = CITY_CLUSTER_TOPICS[key];
+  const base = source ? { ...source, ...categoryIntentCopy(key, "en") } : null;
   if (!base) return null;
   const language = String(locale || "").toLowerCase().split("-")[0];
   if (language === "fr") return { ...base, ...(FRENCH_CITY_CLUSTER_TOPICS[key] || {}) };
   if (language === "pt") return { ...base, ...(PORTUGUESE_CITY_CLUSTER_TOPICS[key] || {}) };
-  return base;
+  return { ...base, ...categoryIntentCopy(key, language) };
 }
 
 export function listCityClusterTopics() {
   return Object.keys(CITY_CLUSTER_TOPICS).map((key) => ({
     key,
-    ...CITY_CLUSTER_TOPICS[key],
+    ...getCityClusterTopic(key),
   }));
 }
 
