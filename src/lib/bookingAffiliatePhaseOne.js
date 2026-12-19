@@ -3358,6 +3358,21 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"7051",city:"ibiza",hotelName:"Pikes Ibiza",bookingUrl:"https://www.booking.com/hotel/es/ibiza-rocks-house-at-pikes.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
   {placeId:"7052",city:"ibiza",hotelName:"El Hotel Pacha",bookingUrl:"https://www.booking.com/hotel/es/el-pacha.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
   {placeId:"7053",city:"ibiza",hotelName:"Hostal Flamingo by Nest",bookingUrl:"https://www.booking.com/hotel/es/hostal-flamingo-es-cana.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7060",city:"malaga",hotelName:"Barceló Málaga",bookingUrl:"https://www.booking.com/hotel/es/barcelo-malaga.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7061",city:"malaga",hotelName:"Petit Palace La Equitativa",bookingUrl:"https://www.booking.com/hotel/es/soho-boutique-equitativa.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7062",city:"malaga",hotelName:"Novotel Suites Málaga Centro",bookingUrl:"https://www.booking.com/hotel/es/suite-novotel-malaga-centro.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7063",city:"malaga",hotelName:"Literal Hostel",bookingUrl:"https://www.booking.com/hotel/es/literal.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7064",city:"malaga",hotelName:"Room Mate Collection Valeria, Málaga",bookingUrl:"https://www.booking.com/hotel/es/room-mate-valeria.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7065",city:"malaga",hotelName:"Hotel Guadalmedina",bookingUrl:"https://www.booking.com/hotel/es/husa-guadalmedina.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7066",city:"malaga",hotelName:"NH Málaga",bookingUrl:"https://www.booking.com/hotel/es/nhmalaga.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7072",city:"pamplona",hotelName:"Hotel Maisonnave",bookingUrl:"https://www.booking.com/hotel/es/maisonnave.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7073",city:"pamplona",hotelName:"Hotel Europa",bookingUrl:"https://www.booking.com/hotel/es/occidentaleuropa.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7074",city:"pamplona",hotelName:"Hostal Navarra",bookingUrl:"https://www.booking.com/hotel/es/hostal-navarra.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7075",city:"pamplona",hotelName:"Hotel Ciudadela Pamplona",bookingUrl:"https://www.booking.com/hotel/es/ciudadela-pamplona.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7083",city:"san_sebastian",hotelName:"The Social Hub San Sebastián",bookingUrl:"https://www.booking.com/hotel/es/the-social-hub-san-sebastian.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7084",city:"san_sebastian",hotelName:"Lasala Plaza Hotel (Adults Only)",bookingUrl:"https://www.booking.com/hotel/es/plaza-lasala.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7085",city:"san_sebastian",hotelName:"Far Out Inn",bookingUrl:"https://www.booking.com/hotel/es/far-out-inn-san-sebastian.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7086",city:"san_sebastian",hotelName:"Hotel de Londres y de Inglaterra",bookingUrl:"https://www.booking.com/hotel/es/londresinglaterra.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
