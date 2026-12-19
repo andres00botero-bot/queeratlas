@@ -3396,6 +3396,14 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"7155",city:"tenerife",hotelName:"Coral Ocean View - Adults Only",bookingUrl:"https://www.booking.com/hotel/es/aparthotel-bonanza.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
   {placeId:"7156",city:"tenerife",hotelName:"Hyatt Ziva Jardín Tropical Tenerife",bookingUrl:"https://www.booking.com/hotel/es/jardin-tropical.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
   {placeId:"7157",city:"tenerife",hotelName:"Apartamentos Borinquen",bookingUrl:"https://www.booking.com/hotel/es/apartamentos-borinquen.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7171",city:"valencia",hotelName:"Jardín Botánico Hotel Boutique",bookingUrl:"https://www.booking.com/hotel/es/chill-art-jardin-botanico.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7172",city:"valencia",hotelName:"Hotel Valencia Suits You",bookingUrl:"https://www.booking.com/hotel/es/valencia-suits-you.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7173",city:"valencia",hotelName:"Casual del Cine Valencia",bookingUrl:"https://www.booking.com/hotel/es/casual-valencia.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7174",city:"valencia",hotelName:"Palacio Santa Clara, Autograph Collection",bookingUrl:"https://www.booking.com/hotel/es/palacio-santa-clara-autograph-collection.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7175",city:"valencia",hotelName:"Sercotel Valencia Ruzafa",bookingUrl:"https://www.booking.com/hotel/es/sercotel-valencia-ruzafa.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7177",city:"valencia",hotelName:"Sumsi28 Boutique Apartments",bookingUrl:"https://www.booking.com/hotel/es/sumsi28-boutique-apartments.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7178",city:"valencia",hotelName:"VLC Host - Sumsi",bookingUrl:"https://www.booking.com/hotel/es/vlc-host-sumsi.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7179",city:"valencia",hotelName:"easyHotel Valencia Ciutat Vella",bookingUrl:"https://www.booking.com/hotel/es/easyhotel-valencia.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
