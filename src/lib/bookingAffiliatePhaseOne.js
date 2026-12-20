@@ -3404,6 +3404,16 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"7177",city:"valencia",hotelName:"Sumsi28 Boutique Apartments",bookingUrl:"https://www.booking.com/hotel/es/sumsi28-boutique-apartments.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
   {placeId:"7178",city:"valencia",hotelName:"VLC Host - Sumsi",bookingUrl:"https://www.booking.com/hotel/es/vlc-host-sumsi.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
   {placeId:"7179",city:"valencia",hotelName:"easyHotel Valencia Ciutat Vella",bookingUrl:"https://www.booking.com/hotel/es/easyhotel-valencia.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7186",city:"atlanta",hotelName:"The Starling Atlanta Midtown",bookingUrl:"https://www.booking.com/hotel/us/hotel-midtown-atlanta-curio-collection-by-hilton.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7187",city:"atlanta",hotelName:"Hotel Indigo Atlanta Midtown",bookingUrl:"https://www.booking.com/hotel/us/indigo-atlanta-midtown.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7188",city:"atlanta",hotelName:"voco the Darwin - Atlanta Midtown",bookingUrl:"https://www.booking.com/hotel/us/the-stratford-inn.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7189",city:"atlanta",hotelName:"Residence Inn by Marriott Atlanta Midtown",bookingUrl:"https://www.booking.com/hotel/us/residence-inn-by-marriot-atlanta-midtown-georgia-tech.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7190",city:"atlanta",hotelName:"Renaissance Atlanta Midtown Hotel",bookingUrl:"https://www.booking.com/hotel/us/renaissance-atlanta-midtown.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7191",city:"atlanta",hotelName:"Epicurean Atlanta, Autograph Collection",bookingUrl:"https://www.booking.com/hotel/us/epicurean-atlanta-autograph-collection.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7197",city:"dallas",hotelName:"The Bentley Collection - The Jewel",bookingUrl:"https://www.booking.com/hotel/us/the-bentley-collection-the-jewel.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7198",city:"dallas",hotelName:"Home2 Suites By Hilton Dallas Medical District Lovefield",bookingUrl:"https://www.booking.com/hotel/us/home2-suites-by-hilton-dallas-medical-district-lovefield-tx.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7199",city:"dallas",hotelName:"Holiday Inn Express Dallas Market Center by IHG",bookingUrl:"https://www.booking.com/hotel/us/h-i-market-center-dallas-texas.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7200",city:"dallas",hotelName:"Canopy By Hilton Dallas Uptown",bookingUrl:"https://www.booking.com/hotel/us/canopy-by-hilton-dallas-uptown.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
