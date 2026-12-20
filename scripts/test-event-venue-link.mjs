@@ -1,0 +1,67 @@
+// Reuses the disposable database runtime installed by npm run setup:member-privacy-tests.
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import { PGlite } from "../node_modules/.cache/privacy-test-runtime/package/dist/index.js";
+import { eventBelongsToVenue, upcomingVenueEvents } from "../src/lib/venueEvents.js";
+
+const migrationName = process.argv[2] || (await readdir(new URL("../supabase/migrations/", import.meta.url))).find(name => name.endsWith("_event_venue_link_management.sql"));
+assert.ok(migrationName, "Versioned venue-link migration exists");
+const sql = await readFile(process.argv[2] || new URL(`../supabase/migrations/${migrationName}`, import.meta.url), "utf8");
+const db = new PGlite();
+const admin = "00000000-0000-4000-8000-000000000001";
+const member = "00000000-0000-4000-8000-000000000002";
+const signIn = async id => { await db.exec("set role authenticated"); await db.query("select set_config('request.jwt.claim.sub',$1,false)", [id]); };
+const getEvent = async () => (await db.query("select * from events where id=1")).rows[0];
+const link = (eventId, venueId) => db.query("select public.qa_admin_link_ambassador_event($1,$2)", [eventId, venueId]);
+try {
+  await db.exec(`
+    create role anon; create role authenticated;
+    create schema auth;
+    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+    grant usage on schema auth to authenticated,anon;
+    create function public.qa_is_admin() returns boolean language sql stable as $$ select auth.uid()='${admin}'::uuid $$;
+    create table places(id bigint primary key,city text,name text,location text);
+    create table events(id bigint primary key,city text,name text,location text,date date,description text,ambassador_venue_id bigint references places(id));
+    insert into places values(1,'copenhagen','DAS','Street 1'),(2,'copenhagen','Other club','Street 2'),(3,'berlin','Berlin club','Street 3');
+    insert into events values(1,'copenhagen','Test night','Street 1','2027-06-01','Keep this description',null);
+    alter table events enable row level security;
+    create policy event_read on events for select using(true);
+    create policy event_write on events for update using(public.qa_is_admin()) with check(public.qa_is_admin());
+    grant select on events,places to anon,authenticated;
+    grant update on events to authenticated;
+  `);
+  await db.exec(sql);
+  await db.exec("set role anon");
+  await assert.rejects(link(1,1), /permission denied/);
+  await signIn(member);
+  await assert.rejects(link(1,1), /insufficient_privilege|insufficient privilege/);
+  await db.exec("update events set venue_link_disabled=true where id=1");
+  assert.equal((await getEvent()).venue_link_disabled,false,"Member cannot bypass UI to unlink");
+  await signIn(admin);
+  await link(1,1);
+  assert.equal((await getEvent()).ambassador_venue_id,1);
+  await link(1,2);
+  assert.equal((await getEvent()).ambassador_venue_id,2,"Admin can reassign an already linked event");
+  await assert.rejects(link(1,3), /must share a city/);
+  assert.equal((await getEvent()).ambassador_venue_id,2,"Cross-city rejection leaves previous link intact");
+  await assert.rejects(link(1,999), /no rows/);
+  await assert.rejects(link(999,1), /no rows/);
+  await link(1,null);
+  let event = await getEvent();
+  assert.equal(event.ambassador_venue_id,null);
+  assert.equal(event.venue_link_disabled,true);
+  const venue = {id:1,city:"copenhagen",name:"DAS",location:"Street 1"};
+  assert.equal(eventBelongsToVenue(event,venue),false,"Explicit unlink defeats address fallback");
+  assert.equal(eventBelongsToVenue({...event,venue_link_disabled:false},venue),true,"Legacy matching stays intact for other events");
+  await link(1,1);
+  event = await getEvent();
+  assert.equal(event.venue_link_disabled,false);
+  assert.equal(event.description,"Keep this description");
+  assert.equal(event.location,"Street 1","Linking does not overwrite event address");
+  const upcoming = {...event,date:"2027-06-01"};
+  assert.equal(upcomingVenueEvents([upcoming],venue,"2027-05-01").length,1);
+  assert.equal(upcomingVenueEvents([{...upcoming,event_status:"cancelled"}],venue,"2027-05-01").length,0);
+  assert.equal(upcomingVenueEvents([upcoming],venue,"2027-07-01").length,0);
+  assert.equal(eventBelongsToVenue({...upcoming,ambassador_venue_id:2},venue),false,"Explicit link overrides address fallback");
+  console.log("Event venue linking: admin/member/anon permissions, same-city assignment, reassign, unlink, legacy fallback and upcoming visibility passed.");
+} finally { await db.close(); }

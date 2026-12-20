@@ -3,6 +3,7 @@
 import Link from "next/link";
 import SelectedEventActions from "@/components/city/SelectedEventActions";
 import SelectedEventAdminControls from "@/components/city/SelectedEventAdminControls";
+import EventVenueLink from "@/components/city/EventVenueLink";
 
 import SelectedEventMetaCards from "@/components/city/SelectedEventMetaCards";
 import SelectedEventSummary from "@/components/city/SelectedEventSummary";
@@ -100,6 +101,7 @@ export default function SelectedEventPanel({
           isDeleting={isDeletingEventAdmin}
           city={selectedEvent.city || cityName || cityLabel}
         />
+        <EventVenueLink event={selectedEvent} isAdmin={isAdmin} />
       </div>
 
       <SelectedEventActions

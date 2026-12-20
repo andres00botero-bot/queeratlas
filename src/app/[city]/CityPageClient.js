@@ -213,6 +213,16 @@ export default function CityPageClient({ indexableContent = null }) {
   } = usePlaces(city, { enabled: !venueAccessRestricted });
   const [restrictedVenueAccessOpen, setRestrictedVenueAccessOpen] = useState(false);
   const [eventsData, setEventsData] = useState([]);
+  useEffect(() => {
+    const updateVenueLink = ({ detail }) => {
+      if (!detail?.id) return;
+      setEventsData(current => current.map(event => String(event.id) === String(detail.id) ? {
+        ...event, ambassador_venue_id: detail.ambassador_venue_id, venue_link_disabled: detail.venue_link_disabled,
+      } : event));
+    };
+    window.addEventListener("qa:event-venue-linked", updateVenueLink);
+    return () => window.removeEventListener("qa:event-venue-linked", updateVenueLink);
+  }, []);
   const [servicesData, setServicesData] = useState([]);
   const [servicesLoading, setServicesLoading] = useState(true);
   const [servicesLoadError, setServicesLoadError] = useState("");

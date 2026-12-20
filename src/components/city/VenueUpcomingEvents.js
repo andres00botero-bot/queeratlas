@@ -32,7 +32,7 @@ export default function VenueUpcomingEvents({ venue, events, isAdmin: explicitAd
     if (!enabled || events !== undefined) return;
     let active = true;
     const today = new Date().toISOString().slice(0, 10);
-    supabase.from("events").select("id,name,city,date,start_date,end_date,event_status,location,ambassador_venue_id")
+    supabase.from("events").select("id,name,city,date,start_date,end_date,event_status,location,ambassador_venue_id,venue_link_disabled")
       .eq("city", venue.city).or(`end_date.gte.${today},and(end_date.is.null,date.gte.${today})`).order("date", { ascending: true }).limit(1000)
       .then(({ data, error }) => { if (active) setInventory({ venueId: venue.id, attempt, data: data || [], error: Boolean(error) }); })
       .catch(() => { if (active) setInventory({ venueId: venue.id, attempt, data: [], error: true }); });

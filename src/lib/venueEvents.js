@@ -11,6 +11,7 @@ export function supportsVenueEvents(venue) {
 }
 
 export function eventBelongsToVenue(event, venue) {
+  if (event?.venue_link_disabled) return false;
   if (!venue?.id || normalize(event.city) !== normalize(venue.city)) return false;
   if (event.ambassador_venue_id != null) return String(event.ambassador_venue_id) === String(venue.id);
   const location = normalize(event.location);

@@ -13,6 +13,7 @@ import { intentUiCopy } from "@/lib/seo/intentUiCopy";
 import { getCityRegistryEntry } from "@/lib/server/cityRegistry";
 import { getEntityLifecycle, normalizeLifecyclePath } from "@/lib/server/entityLifecycle";
 import { supabase } from "@/lib/supabase";
+import EventVenueLink from "@/components/city/EventVenueLink";
 import { mergeSeedEventsAsync } from "@/lib/seedMerge";
 import { cityNameFromConfig, normalizeCityKey } from "@/features/city/checkinFeature";
 import { cityPath } from "@/lib/cityRouting";
@@ -383,6 +384,7 @@ export default async function CityEventDetailPage({ params }) {
             {event.name}
           </h1>
           <AmbassadorLink kind="event" entity={{ id: event.id, city, name: event.name, ambassador_venue_id: event.ambassador_venue_id, ambassador_protected: event.ambassador_protected, seo_indexable: event.seo_indexable, seo_quality_status: event.seo_quality_status }} />
+          <EventVenueLink event={{ id: event.id, ambassador_venue_id: event.ambassador_venue_id, venue_link_disabled: event.venue_link_disabled }} />
           <p className="mt-2 text-sm text-white/70">
             {[eventDateLabel(normalizedEvent, locale), event.location || cityName].filter(Boolean).join(" · ") || ui.programme}
           </p>
