@@ -3414,6 +3414,15 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"7198",city:"dallas",hotelName:"Home2 Suites By Hilton Dallas Medical District Lovefield",bookingUrl:"https://www.booking.com/hotel/us/home2-suites-by-hilton-dallas-medical-district-lovefield-tx.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
   {placeId:"7199",city:"dallas",hotelName:"Holiday Inn Express Dallas Market Center by IHG",bookingUrl:"https://www.booking.com/hotel/us/h-i-market-center-dallas-texas.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
   {placeId:"7200",city:"dallas",hotelName:"Canopy By Hilton Dallas Uptown",bookingUrl:"https://www.booking.com/hotel/us/canopy-by-hilton-dallas-uptown.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7228",city:"munich",hotelName:"Bob W Munich Old Town",bookingUrl:"https://www.booking.com/hotel/de/hotello.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7229",city:"munich",hotelName:"Living Hotel Das Viktualienmarkt",bookingUrl:"https://www.booking.com/hotel/de/derag-livinghotel-am-viktualienmarkt.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7231",city:"munich",hotelName:"Hotel Olympic",bookingUrl:"https://www.booking.com/hotel/de/olympic.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7232",city:"munich",hotelName:"myMINGA4 - Hotel & serviced Apartments",bookingUrl:"https://www.booking.com/hotel/de/my-minga-amp-serviced-apartments.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7203",city:"denver",hotelName:"The Acoma House",bookingUrl:"https://www.booking.com/hotel/us/the-acoma-house.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7204",city:"denver",hotelName:"Ember Hostel",bookingUrl:"https://www.booking.com/hotel/us/ember-hostel.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7205",city:"denver",hotelName:"Limelight Denver",bookingUrl:"https://www.booking.com/hotel/us/limelight-hotel-denver.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"2324",city:"fireisland",hotelName:"The Grove Hotel",bookingUrl:"https://www.booking.com/hotel/us/grove-cherry-grove2.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"7211",city:"honolulu",hotelName:"Shoreline Hotel Waikiki",bookingUrl:"https://www.booking.com/hotel/us/shoreline-hotel-waikiki.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
