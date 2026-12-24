@@ -3444,6 +3444,10 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"6257",city:"milano",hotelName:"Room Mate Collection Giulia",bookingUrl:"https://www.booking.com/hotel/it/room-mate-giulia.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
   {placeId:"6259",city:"milano",hotelName:"Hotel VIU Milan",bookingUrl:"https://www.booking.com/hotel/it/viu-milan.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
   {placeId:"6264",city:"milano",hotelName:"nhow Milano",bookingUrl:"https://www.booking.com/hotel/it/nhow-milano.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7270",city:"rotterdam",hotelName:"The Usual Rotterdam",bookingUrl:"https://www.booking.com/hotel/nl/the-usual-rotterdam.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7271",city:"rotterdam",hotelName:"Hotel âme",bookingUrl:"https://www.booking.com/hotel/nl/ame.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7272",city:"rotterdam",hotelName:"nhow Rotterdam Hotel",bookingUrl:"https://www.booking.com/hotel/nl/nhow-rotterdam.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7273",city:"rotterdam",hotelName:"citizenM Rotterdam",bookingUrl:"https://www.booking.com/hotel/nl/citizenm-rotterdam.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
