@@ -2551,10 +2551,10 @@ export default function CityPageClient({ indexableContent = null }) {
         ? typeConfig?.color || "#2ef2c8"
         : typeConfig?.color || "#10b981";
 
-      const element = useNeonMarkers
+      const element = (service.type === "wellness" && categoryMapMarker("wellness", service.name)) || (useNeonMarkers
         ? createNeonPinElement(serviceNeonColor)
-        : document.createElement("div");
-      if (!useNeonMarkers) {
+        : document.createElement("div"));
+      if (!useNeonMarkers && !element.classList.contains("qa-category-marker")) {
         element.style.width = "14px";
         element.style.height = "14px";
         element.style.background = typeConfig?.color || "#10b981";
@@ -2940,6 +2940,11 @@ export default function CityPageClient({ indexableContent = null }) {
       const selected = selectedService && String(id) === String(selectedService.id);
       const active = Boolean(hovered || selected);
       const el = marker.getElement();
+      if (el.classList.contains("qa-category-marker")) {
+        el.toggleAttribute("data-hovered", Boolean(hovered));
+        el.setAttribute("aria-pressed", String(Boolean(selected)));
+        return;
+      }
       const neonPin = el.querySelector(".qa-neon-pin");
       el.style.transition = "filter 180ms ease, opacity 180ms ease";
       if (useNeonMarkers) {

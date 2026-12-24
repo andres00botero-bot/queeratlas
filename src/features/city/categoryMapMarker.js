@@ -1,10 +1,12 @@
-import { TYPES } from "./cityPageConstants.js";
+import { SERVICE_TYPES, TYPES } from "./cityPageConstants.js";
 
 const markerColors = Object.fromEntries(TYPES.map(({ value, color }) => [value, color]));
 markerColors.event = "#ff83cd";
+markerColors.wellness = SERVICE_TYPES.find(({ value }) => value === "wellness").color;
 
 // Single-colour, 24-unit glyphs for the dark city map.
 const glyphs = {
+  wellness: "M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3Z",
   cinema: "M5 10h8q2 0 2 2v6q0 2-2 2H5q-2 0-2-2v-6q0-2 2-2Z M15 13l7-4v12l-7-4 M3 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0 M9 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0",
   sauna: "M6 11c3-3-2-4 1-8 M11 11c3-3-2-4 1-8 M16 11c3-3-2-4 1-8 M3 15h18 M5 16v5 M19 16v5",
   club: "M12 2v3 M12 5a8 8 0 1 0 0 16 8 8 0 1 0 0-16 M5 10h14 M5 16h14 M12 5c-5 5-5 11 0 16 5-5 5-11 0-16Z",
