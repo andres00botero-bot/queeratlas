@@ -3435,6 +3435,15 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"7261",city:"rome",hotelName:"Hotel Forum",bookingUrl:"https://www.booking.com/hotel/it/forum.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
   {placeId:"7262",city:"rome",hotelName:"Hotel Romano",bookingUrl:"https://www.booking.com/hotel/it/romano.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
   {placeId:"7263",city:"rome",hotelName:"FH55 Grand Hotel Palatino",bookingUrl:"https://www.booking.com/hotel/it/gandhtelplatino.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"6231",city:"milano",hotelName:"21 House of Stories Navigli",bookingUrl:"https://www.booking.com/hotel/it/21-house-of-stories-navigli.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"6232",city:"milano",hotelName:"Ostello Bello Milano Duomo",bookingUrl:"https://www.booking.com/hotel/it/ostello-bello.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"6233",city:"milano",hotelName:"Ostello Bello Grande Milano Centrale",bookingUrl:"https://www.booking.com/hotel/it/ostello-bello-grande.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"6242",city:"milano",hotelName:"Hotel Sanpi Milano",bookingUrl:"https://www.booking.com/hotel/it/hotelsanpimilano.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"6252",city:"milano",hotelName:"21 House of Stories Città Studi",bookingUrl:"https://www.booking.com/hotel/it/21-house-of-stories-citta-studi.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"6253",city:"milano",hotelName:"NYX Hotel Milan",bookingUrl:"https://www.booking.com/hotel/it/nyx-milan.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"6257",city:"milano",hotelName:"Room Mate Collection Giulia",bookingUrl:"https://www.booking.com/hotel/it/room-mate-giulia.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"6259",city:"milano",hotelName:"Hotel VIU Milan",bookingUrl:"https://www.booking.com/hotel/it/viu-milan.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"6264",city:"milano",hotelName:"nhow Milano",bookingUrl:"https://www.booking.com/hotel/it/nhow-milano.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
