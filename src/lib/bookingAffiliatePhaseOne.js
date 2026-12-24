@@ -3423,6 +3423,18 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"7205",city:"denver",hotelName:"Limelight Denver",bookingUrl:"https://www.booking.com/hotel/us/limelight-hotel-denver.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
   {placeId:"2324",city:"fireisland",hotelName:"The Grove Hotel",bookingUrl:"https://www.booking.com/hotel/us/grove-cherry-grove2.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
   {placeId:"7211",city:"honolulu",hotelName:"Shoreline Hotel Waikiki",bookingUrl:"https://www.booking.com/hotel/us/shoreline-hotel-waikiki.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-18"},
+  {placeId:"2323",city:"fireisland",hotelName:"The Madison Fire Island Pines",bookingUrl:"https://www.booking.com/hotel/us/the-madison-fire-island-pines.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7244",city:"brussels",hotelName:"Warwick Grand-Place Brussels",bookingUrl:"https://www.booking.com/hotel/be/warwick-brussels.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7245",city:"brussels",hotelName:"9HOTEL CENTRAL",bookingUrl:"https://www.booking.com/hotel/be/centrale-brussels.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7246",city:"brussels",hotelName:"Hotel Le Berger",bookingUrl:"https://www.booking.com/hotel/be/le-berger.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7247",city:"brussels",hotelName:"The Hoxton, Brussels",bookingUrl:"https://www.booking.com/hotel/be/the-hoxton-brussels.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7248",city:"brussels",hotelName:"Novotel Brussels City Centre",bookingUrl:"https://www.booking.com/hotel/be/novoteltournoire.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7249",city:"brussels",hotelName:"Spirella",bookingUrl:"https://www.booking.com/hotel/be/heart-of-bruxelles.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7250",city:"brussels",hotelName:"Easy Stay - City Center",bookingUrl:"https://www.booking.com/hotel/be/smart-appart-sablon.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7260",city:"rome",hotelName:"iQ Hotel Roma",bookingUrl:"https://www.booking.com/hotel/it/iq-roma.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7261",city:"rome",hotelName:"Hotel Forum",bookingUrl:"https://www.booking.com/hotel/it/forum.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7262",city:"rome",hotelName:"Hotel Romano",bookingUrl:"https://www.booking.com/hotel/it/romano.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7263",city:"rome",hotelName:"FH55 Grand Hotel Palatino",bookingUrl:"https://www.booking.com/hotel/it/gandhtelplatino.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
