@@ -3454,6 +3454,9 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"7284",city:"geneva",hotelName:"Hotel Tor",bookingUrl:"https://www.booking.com/hotel/ch/tor.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
   {placeId:"7285",city:"geneva",hotelName:"Hotel des Tourelles",bookingUrl:"https://www.booking.com/hotel/ch/des-tourelles.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
   {placeId:"7286",city:"geneva",hotelName:"Hotel Bristol",bookingUrl:"https://www.booking.com/hotel/ch/bristolgeneva.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"4464",city:"edinburgh",hotelName:"Crowne Plaza Edinburgh",bookingUrl:"https://www.booking.com/hotel/gb/voco-edinburgh-royal-terrace.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7295",city:"edinburgh",hotelName:"Courtyard by Marriott Edinburgh",bookingUrl:"https://www.booking.com/hotel/gb/courtyard-by-marriott-edinburgh.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7296",city:"edinburgh",hotelName:"YOTEL Edinburgh",bookingUrl:"https://www.booking.com/hotel/gb/yotel-edinburgh.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
