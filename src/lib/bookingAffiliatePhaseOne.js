@@ -3448,6 +3448,12 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"7271",city:"rotterdam",hotelName:"Hotel âme",bookingUrl:"https://www.booking.com/hotel/nl/ame.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
   {placeId:"7272",city:"rotterdam",hotelName:"nhow Rotterdam Hotel",bookingUrl:"https://www.booking.com/hotel/nl/nhow-rotterdam.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
   {placeId:"7273",city:"rotterdam",hotelName:"citizenM Rotterdam",bookingUrl:"https://www.booking.com/hotel/nl/citizenm-rotterdam.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7281",city:"geneva",hotelName:"Novotel Genève Centre",bookingUrl:"https://www.booking.com/hotel/ch/geneve-centre.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7282",city:"geneva",hotelName:"Design Hotel F6",bookingUrl:"https://www.booking.com/hotel/ch/design-hotel-f6.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7283",city:"geneva",hotelName:"Hotel d'Allèves",bookingUrl:"https://www.booking.com/hotel/ch/hotel-d-alleves.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7284",city:"geneva",hotelName:"Hotel Tor",bookingUrl:"https://www.booking.com/hotel/ch/tor.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7285",city:"geneva",hotelName:"Hotel des Tourelles",bookingUrl:"https://www.booking.com/hotel/ch/des-tourelles.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7286",city:"geneva",hotelName:"Hotel Bristol",bookingUrl:"https://www.booking.com/hotel/ch/bristolgeneva.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
