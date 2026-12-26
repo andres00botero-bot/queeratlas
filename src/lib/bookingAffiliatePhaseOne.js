@@ -3457,6 +3457,15 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"4464",city:"edinburgh",hotelName:"Crowne Plaza Edinburgh",bookingUrl:"https://www.booking.com/hotel/gb/voco-edinburgh-royal-terrace.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
   {placeId:"7295",city:"edinburgh",hotelName:"Courtyard by Marriott Edinburgh",bookingUrl:"https://www.booking.com/hotel/gb/courtyard-by-marriott-edinburgh.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
   {placeId:"7296",city:"edinburgh",hotelName:"YOTEL Edinburgh",bookingUrl:"https://www.booking.com/hotel/gb/yotel-edinburgh.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7310",city:"warsaw",hotelName:"Mercure Warszawa Grand",bookingUrl:"https://www.booking.com/hotel/pl/mercuregrand.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7311",city:"warsaw",hotelName:"Novotel Warsaw Center",bookingUrl:"https://www.booking.com/hotel/pl/novotelwarszawacentrumwarszawa.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7333",city:"wroc_aw",hotelName:"PURO Wrocław Stare Miasto",bookingUrl:"https://www.booking.com/hotel/pl/puro-wroclaw.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7334",city:"wroc_aw",hotelName:"Art Hotel",bookingUrl:"https://www.booking.com/hotel/pl/arthotelwroclaw.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7335",city:"wroc_aw",hotelName:"Hotel Altus Palace",bookingUrl:"https://www.booking.com/hotel/pl/altus-palace.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7318",city:"krakow",hotelName:"The Loft Hotel Adults Only Kraków",bookingUrl:"https://www.booking.com/hotel/pl/the-loft-hotel-adults-only.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7319",city:"krakow",hotelName:"MEININGER Kraków Centrum",bookingUrl:"https://www.booking.com/hotel/pl/meininger-krakow-centrum.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7320",city:"krakow",hotelName:"Metropolitan Boutique Hotel",bookingUrl:"https://www.booking.com/hotel/pl/metropolitan-boutique.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7321",city:"krakow",hotelName:"PURO Hotel Kraków Kazimierz",bookingUrl:"https://www.booking.com/hotel/pl/puro-krakow-kazimierz.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
