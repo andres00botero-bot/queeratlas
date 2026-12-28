@@ -3469,6 +3469,14 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"7354",city:"bologna",hotelName:"051 Boutique R&B",bookingUrl:"https://www.booking.com/hotel/it/051suites-bologna12.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-28"},
   {placeId:"7355",city:"bologna",hotelName:"Hotel Roma",bookingUrl:"https://www.booking.com/hotel/it/roma-bologna.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-28"},
   {placeId:"7356",city:"bologna",hotelName:"Mitodea - Residenza d'epoca",bookingUrl:"https://www.booking.com/hotel/it/mitodea-residenza-d-39-epoca.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-28"},
+  {placeId:"7363",city:"helsinki",hotelName:"Klaus K Hotel",bookingUrl:"https://www.booking.com/hotel/fi/klaus-k.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-28"},
+  {placeId:"7364",city:"helsinki",hotelName:"Hotel Indigo Helsinki – Boulevard",bookingUrl:"https://www.booking.com/hotel/fi/indigo-helsinki-boulevard.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-28"},
+  {placeId:"7365",city:"helsinki",hotelName:"Hotel Helka",bookingUrl:"https://www.booking.com/hotel/fi/helkahelsinki.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-28"},
+  {placeId:"7366",city:"helsinki",hotelName:"Hobo Hotel Helsinki",bookingUrl:"https://www.booking.com/hotel/fi/hobo.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-28"},
+  {placeId:"7367",city:"helsinki",hotelName:"Citybox Helsinki",bookingUrl:"https://www.booking.com/hotel/fi/citybox-helsinki.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-28"},
+  {placeId:"7368",city:"helsinki",hotelName:"Sky Hostel Helsinki",bookingUrl:"https://www.booking.com/hotel/fi/sky-hostel-helsinki.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-28"},
+  {placeId:"7369",city:"helsinki",hotelName:"Scandic Helsinki Hub",bookingUrl:"https://www.booking.com/hotel/fi/scandic-helsinki-hub-helsingfors.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-28"},
+  {placeId:"7370",city:"helsinki",hotelName:"Clarion Hotel Mestari",bookingUrl:"https://www.booking.com/hotel/fi/mestari.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-28"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
