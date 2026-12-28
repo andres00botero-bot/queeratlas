@@ -3466,6 +3466,9 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"7319",city:"krakow",hotelName:"MEININGER Kraków Centrum",bookingUrl:"https://www.booking.com/hotel/pl/meininger-krakow-centrum.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
   {placeId:"7320",city:"krakow",hotelName:"Metropolitan Boutique Hotel",bookingUrl:"https://www.booking.com/hotel/pl/metropolitan-boutique.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
   {placeId:"7321",city:"krakow",hotelName:"PURO Hotel Kraków Kazimierz",bookingUrl:"https://www.booking.com/hotel/pl/puro-krakow-kazimierz.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-24"},
+  {placeId:"7354",city:"bologna",hotelName:"051 Boutique R&B",bookingUrl:"https://www.booking.com/hotel/it/051suites-bologna12.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-28"},
+  {placeId:"7355",city:"bologna",hotelName:"Hotel Roma",bookingUrl:"https://www.booking.com/hotel/it/roma-bologna.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-28"},
+  {placeId:"7356",city:"bologna",hotelName:"Mitodea - Residenza d'epoca",bookingUrl:"https://www.booking.com/hotel/it/mitodea-residenza-d-39-epoca.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-28"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
