@@ -5,11 +5,25 @@ import { fetchPlacesForAtlasMetrics } from "@/lib/placesDataApi";
 import { isPublishedEntity } from "@/lib/publicInventory";
 import { normalizeCitySlug } from "@/lib/seo/entitySlug";
 import { listCityRegistry } from "@/lib/server/cityRegistry";
+import { supabase } from "@/lib/supabase";
 
 export const ATLAS_METRICS_CACHE_TAG = "atlas-metrics";
 
+async function loadServiceMetricsRows() {
+  const rows = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase.from("services")
+      .select("id,name,city").order("id", { ascending: true }).range(from, from + 999);
+    if (error) return [];
+    rows.push(...(data || []));
+    if ((data || []).length < 1000) return rows;
+  }
+}
+
 async function loadAtlasMetrics() {
-  const [cities, placesResult] = await Promise.all([listCityRegistry(), fetchPlacesForAtlasMetrics()]);
+  const [cities, placesResult, serviceRows] = await Promise.all([
+    listCityRegistry(), fetchPlacesForAtlasMetrics(), loadServiceMetricsRows(),
+  ]);
   const cityKeys = new Set(cities.map((city) => normalizeCitySlug(city?.key)).filter(Boolean));
   const places = (placesResult?.data || []).filter((place) =>
     isPublishedEntity(place) && cityKeys.has(normalizeCitySlug(place?.city)),
@@ -21,6 +35,9 @@ async function loadAtlasMetrics() {
       countries: new Set(cities.map((city) => String(city?.country || "").trim()).filter(Boolean)).size,
       cities: cities.length,
       places: places.length,
+      services: serviceRows.filter((service) =>
+        isPublishedEntity(service) && cityKeys.has(normalizeCitySlug(service?.city)),
+      ).length,
       generatedAt: new Date().toISOString(),
     },
   };
@@ -28,7 +45,7 @@ async function loadAtlasMetrics() {
 
 const getCachedAtlasMetrics = unstable_cache(
   loadAtlasMetrics,
-  ["atlas-metrics-v3"],
+  ["atlas-metrics-v4"],
   { revalidate: 300, tags: [ATLAS_METRICS_CACHE_TAG] },
 );
 
