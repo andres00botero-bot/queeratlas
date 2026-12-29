@@ -3477,6 +3477,10 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"7368",city:"helsinki",hotelName:"Sky Hostel Helsinki",bookingUrl:"https://www.booking.com/hotel/fi/sky-hostel-helsinki.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-28"},
   {placeId:"7369",city:"helsinki",hotelName:"Scandic Helsinki Hub",bookingUrl:"https://www.booking.com/hotel/fi/scandic-helsinki-hub-helsingfors.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-28"},
   {placeId:"7370",city:"helsinki",hotelName:"Clarion Hotel Mestari",bookingUrl:"https://www.booking.com/hotel/fi/mestari.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-28"},
+  {placeId:"7381",city:"tallinn",hotelName:"Schlössle Hotel",bookingUrl:"https://www.booking.com/hotel/ee/schlossletallinn.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-29"},
+  {placeId:"7382",city:"tallinn",hotelName:"Hotel Telegraaf",bookingUrl:"https://www.booking.com/hotel/ee/telegraaf.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-29"},
+  {placeId:"7383",city:"tallinn",hotelName:"Hestia Hotel Barons",bookingUrl:"https://www.booking.com/hotel/ee/barons.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-29"},
+  {placeId:"7384",city:"tallinn",hotelName:"Radisson Collection Hotel, Tallinn",bookingUrl:"https://www.booking.com/hotel/ee/radisson-sas-tallinn.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-29"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
