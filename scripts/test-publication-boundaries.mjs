@@ -40,9 +40,11 @@ const globalRows = [
   { ...event, id: "world-held", seo_quality_status: "hold" },
 ];
 const calls = [];
+let failSummary = false;
 const context = vm.createContext({
   supabase: { rpc: async name => {
     calls.push(name);
+    if (failSummary) return { error: { code: "57014" } };
     return { data: { localUpdates: { copenhagen: {events,venue:venues[0],venueCount:2,eventCount:2} },
       featuredCandidates: venues,worldNews: [],citySignals: [],eventCount:3 },error:null };
   } },
@@ -71,4 +73,15 @@ const initial = await context.auditHome.fetchInitialHomeDataPayload();
 assert.equal(initial.localUpdates.copenhagen.venue.id, 1);
 assert.equal(initial.metrics.events, 3);
 assert.ok(calls.every(name => name === "qa_home_summary_v1"));
+failSummary = true;
+const stale = await context.auditHome.fetchInitialHomeDataPayload();
+assert.equal(stale.metrics.events, 3, "A timeout retains a known successful event total");
+assert.equal(stale.localUpdates.copenhagen.events.length, 2);
+assert.equal(stale.partialData, true);
+const cold = vm.createContext({ ...context });
+vm.runInContext(home.replace(/^import[\s\S]*?;\r?\n/gm, "").replace(/^export /gm, ""), cold);
+const unavailable = await cold.fetchInitialHomeDataPayload();
+assert.equal(unavailable.complete, false, "Empty timeout fallback must not be presented as complete initial data");
+assert.equal(unavailable.metrics.events, null);
+assert.equal(unavailable.partialData, true);
 console.log("Publication boundaries passed: actual home loaders/projections, featured/local picks, global/local events, calendar and published noindex visibility.");

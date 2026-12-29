@@ -120,7 +120,7 @@ function buildHomePayload(summary, inventory, partialData = false) {
     worldNewsFallback: partialData,
     metrics: { ...inventory.metrics, events: summary.eventCount ?? null },
     partialData: Boolean(partialData || inventory.metrics.available === false || inventory.stale),
-    complete: true,
+    complete: !partialData,
   };
 }
 
@@ -138,7 +138,7 @@ async function loadHomeDataPayload() {
   return buildHomePayload(result.data, inventory);
 }
 
-const loadCachedHomeData = unstable_cache(loadHomeDataPayload, ["qa-home-summary-v1"], {
+const loadCachedHomeData = unstable_cache(loadHomeDataPayload, ["qa-home-summary-v2"], {
   revalidate: HOME_DATA_REVALIDATE_SECONDS, tags: ["qa-home-data", "qa-public-events"],
 });
 const loadPendingHomeData = createPendingLoad(loadCachedHomeData);

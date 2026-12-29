@@ -37,6 +37,8 @@ try {
   `);
   const migration = await readFile(new URL("../supabase/home-summary-v1.sql", import.meta.url), "utf8");
   await db.exec(migration); await db.exec(migration);
+  const optimized = await readFile(new URL("../supabase/home-summary-v2.sql", import.meta.url), "utf8");
+  await db.exec(optimized); await db.exec(optimized);
   await db.exec("set role anon");
   const seeds = [
     { id: "seed-new",name: "New seed",city: "berlin",date: "2099-01-15",end_date: "2099-01-16",event_status: "scheduled" },

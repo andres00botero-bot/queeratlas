@@ -1,6 +1,6 @@
 # Compact homepage data
 
-Migration: `supabase/home-summary-v1.sql`. These functions are read-only SECURITY INVOKER, with an empty search_path, explicit execution grants and the caller's existing RLS. No content, assignments or member settings are changed.
+Migrations: `supabase/home-summary-v1.sql`, then `supabase/home-summary-v2.sql`. These functions are read-only SECURITY INVOKER, with an empty search_path, explicit execution grants and the caller's existing RLS. No content, assignments or member settings are changed.
 
 ## Data flow
 
@@ -26,3 +26,11 @@ Snapshot failures use the last successful home snapshot, or an explicitly partia
 Live read-only verification after migration returned 239 city summaries, at most two events per city, 16 featured candidates and four news stories. The complete database JSONB summary was 258,674 bytes; the browser receives only one selected featured candidate. Cold execution of summary plus counters measured 3,250 ms in that check. This is not a measured browser-load speedup or a before/after benchmark.
 
 Nine targeted checks including scoped ESLint passed. The broader search-trust script, which audits more than 250 city/category searches, exceeded the 45-second test budget; it did not report an assertion failure before termination. The search implementation was unchanged. No full build or visual/deployment inspection was performed.
+
+## Regression correction: test the actual public request budget
+
+The original live verification above overrode statement_timeout to 12 seconds. That was insufficient acceptance evidence: the real anon role has a 3-second budget. The actual PostgREST request failed with 57014 after approximately 3.35 seconds, causing both empty local updates and an unknown event total. This was an introduced regression, not missing content.
+
+V2 groups city aggregates once and materializes ranked rows once, extracts intelligence fields together and avoids unnecessary full regex normalization for already-normal ASCII text. Unicode, control characters and repeated spaces retain the original normalization. The public role's timeout is unchanged. The real public HTTP request now returned 200 with 906 events, two Copenhagen events, a local venue and four news stories; the final observed request took 2,527 ms including network overhead. The published `/api/home-data` was also checked and returned events=906, complete Copenhagen updates and partialData=false. These timings are observations, not a guarantee under all load.
+
+Timeout fallbacks are now marked incomplete and excluded from CDN/browser successful-data caches. The browser key and server summary key are versioned to discard previously incomplete cached data. A failed initial summary is eligible for retry; known successful data is retained if a later request fails. Regression checks cover both cold failure and last-successful fallback. Future performance acceptance must use the actual API role and request path without an extended timeout.

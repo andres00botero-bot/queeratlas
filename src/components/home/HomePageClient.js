@@ -33,7 +33,7 @@ import { privacyCall, privacyChanged } from "@/lib/memberPrivacy";
 import MemberWelcomeModal from "@/components/home/MemberWelcomeModal";
 
 const PENDING_SIGNUP_PROFILE_KEY = "qa_pending_signup_profile";
-const HOME_DATA_CACHE_KEY = "qa_home_data_v5";
+const HOME_DATA_CACHE_KEY = "qa_home_data_v6";
 const HOME_FOCUS_CITY_KEY = "qa_home_focus_city";
 const LAST_EXPLORED_CITY_KEY = "qa_last_explored_city";
 const HOME_DATA_CACHE_TTL_MS = 3 * 60 * 1000;
@@ -418,7 +418,7 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
     setWorldNewsFallback(nextWorldNewsFallback);
     setFeaturedVenue(nextFeaturedVenue);
     if (nextMetrics) setHomeMetrics(nextMetrics);
-    writeRuntimeCache(HOME_DATA_CACHE_KEY, {
+    if (!payload.partialData) writeRuntimeCache(HOME_DATA_CACHE_KEY, {
       events: nextEvents,
       places: nextPlaces,
       worldNews: nextWorldNews,
@@ -436,7 +436,7 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
   }, [fetchHomeData]);
 
   useEffect(() => {
-    if (hasInitialHomeData) {
+    if (hasInitialHomeData && !initialHomeData?.partialData) {
       writeRuntimeCache(HOME_DATA_CACHE_KEY, {
         events: initialEvents,
         places: initialPlaces,
