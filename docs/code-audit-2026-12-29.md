@@ -6,6 +6,8 @@ Uppföljning efter separat godkänd implementation: A1 korrigerad (befintlig res
 
 Nästa godkända implementation: A5 och A6 åtgärdade i appkoden. Omdömen pagineras och summeras med begränsad minnesanvändning; ofullständiga review-svar presenteras inte som kompletta antal. Service-statistik hämtar publiceringsfälten och ofullständiga inventeringar ersätter inte en korrekt cachepost. Senast kända totalsumma eller explicit okänt värde används vid fel. Åtta riktade testskript och scoped ESLint passerade. Se `docs/statistics-reliability.md`. Ingen databasändring behövdes; fullständigt bygge och visuell kontroll ingick inte.
 
+A4-uppföljning: startsidan använder nu `qa_home_summary_v1` och gemensam inventory använder grupperade SQL-räknare. Ingen hel katalog eller enskilda review-rader laddas för startsidan. Aktuella lokala funktioner, nyheter, utvald venue och sökvägar behålls med kompakta stadssammanfattningar. Migrationen är applicerad och live-svaret mätt, med begränsningar dokumenterade i `docs/homepage-data-loading.md`. Riktade kontroller och lint passerade; bredare search-trust nådde 45-sekundersgränsen. A7–A10 återstår.
+
 ## Omfattning och evidens
 
 - Inventering av src (597 filer) och API-rutter. Riktad läsning av autentisering/återställning, admin- och ambassadörskontroller, kontoradering, bildgalleri, kalender, kontakt, dataladdning, statistik, publiceringsfilter, formatterad text och SEO/språk.

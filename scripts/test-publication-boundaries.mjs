@@ -4,7 +4,7 @@ import vm from "node:vm";
 import { isPubliclyVisible } from "../src/lib/publicationVisibility.js";
 import { upcomingPublicEvents } from "../src/features/events/eventScope.js";
 import { discoverCalendarEvents } from "../src/lib/calendarDiscovery.js";
-import { buildHomeCityUpdates, selectCityNews } from "../src/lib/homePersonalization.js";
+import { normalizeHomeCity } from "../src/lib/homePersonalization.js";
 
 for (const status of ["draft", "hold", "rejected", "blocked", "not_published"]) {
   assert.equal(isPubliclyVisible({ seo_quality_status: ` ${status.toUpperCase()} ` }), false);
@@ -39,10 +39,13 @@ const globalRows = [
   { ...event, id: "world", name: "Global public" },
   { ...event, id: "world-held", seo_quality_status: "hold" },
 ];
-const globalQuery = { select() { return this; }, order() { return this; }, then(resolve, reject) { return Promise.resolve({ data: globalRows }).then(resolve, reject); } };
+const calls = [];
 const context = vm.createContext({
-  supabase: { from: () => globalQuery },
-  fetchEventRows: async () => ({ data: events }),
+  supabase: { rpc: async name => {
+    calls.push(name);
+    return { data: { localUpdates: { copenhagen: {events,venue:venues[0],venueCount:2,eventCount:2} },
+      featuredCandidates: venues,worldNews: [],citySignals: [],eventCount:3 },error:null };
+  } },
   mergeSeedEventsAsync: async rows => rows,
   fetchPlacesForAtlas: async () => ({ data: venues }),
   getPublishedNews: async () => ({ items: [], available: true }),
@@ -53,18 +56,19 @@ const context = vm.createContext({
   ]),
   buildEventIntelFallback: () => ({}), getIntentEvidenceBits: () => 0,
   createPendingLoad: fn => fn, unstable_cache: fn => fn,
-  isPubliclyVisible, upcomingPublicEvents, buildHomeCityUpdates, selectCityNews,
+  isPubliclyVisible, upcomingPublicEvents, normalizeHomeCity, mapPublicNewsRow: row => row,
   cityCoreConfig: { copenhagen: { country: "Denmark" } },
 });
 const home = await readFile(new URL("../src/lib/homeDataApi.js", import.meta.url), "utf8");
 vm.runInContext(home.replace(/^import[\s\S]*?;\r?\n/gm, "").replace(/^export /gm, "") +
-  "\nglobalThis.auditHome = { loadHomeDataPayload, buildInitialHomeData };", context);
+  "\nglobalThis.auditHome = { loadHomeDataPayload, fetchInitialHomeDataPayload };", context);
 const payload = await context.auditHome.loadHomeDataPayload();
-assert.deepEqual(Array.from(payload.places, row => row.id), [1, 2]);
-assert.deepEqual(Array.from(payload.events, row => row.id), ["public", "noindex", "global-world"]);
+assert.equal(payload.places.length, 0, "The homepage must not receive the venue catalogue");
+assert.equal(payload.events.length, 0, "City summaries replace the full event catalogue");
+assert.deepEqual(Array.from(payload.localUpdates.copenhagen.events, row => row.id), ["public", "noindex"]);
 assert.equal(payload.featuredVenue.id, 1, "Held venue must not win featured scoring");
-const initial = context.auditHome.buildInitialHomeData(payload);
-assert.deepEqual(Array.from(initial.places, row => row.id), [1, 2]);
+const initial = await context.auditHome.fetchInitialHomeDataPayload();
 assert.equal(initial.localUpdates.copenhagen.venue.id, 1);
-assert.equal(initial.events.length, 3);
+assert.equal(initial.metrics.events, 3);
+assert.ok(calls.every(name => name === "qa_home_summary_v1"));
 console.log("Publication boundaries passed: actual home loaders/projections, featured/local picks, global/local events, calendar and published noindex visibility.");

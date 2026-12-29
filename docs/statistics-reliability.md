@@ -20,3 +20,5 @@ The extra snapshot is process-local, not a durable backup. The shared Next cache
 - `npm run test:atlas-inventory`: more than 1,000 services; rejected/noindex/unregistered exclusions; city aliases and total sum; first-/later-page service failures; partial venue failure; registry failure; last-good snapshot, no failed cache writes and recovery.
 
 Both checks are included in verify:release. No database migration or production content edit is required.
+
+Homepage optimization follow-up: `home-summary-v1.sql` now computes the inventory groups inside the database via `qa_atlas_inventory_counts_v1`, rather than sending every eligible venue/service row to the server. The publication definition, city filtering, successful-cache-only behavior and fallback states above remain. SQL eligibility and more-than-1,000-row completeness are covered by `test-home-summary-db`; the inventory adapter test now verifies one aggregate-only RPC and recovery.

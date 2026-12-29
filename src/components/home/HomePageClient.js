@@ -5,7 +5,7 @@ import Image from "next/image";
 import heroStyles from "./HomeHero.module.css";
 import HomeAccountMenu from "./HomeAccountMenu";
 import { homeHeaderCopy } from "@/lib/i18n/homeHeader";
-import { buildHomeCityUpdates, selectCityNews } from "@/lib/homePersonalization";
+import { selectCityNews } from "@/lib/homePersonalization";
 import { homeUpdatesCopy } from "@/lib/i18n/homeUpdates";
 import { AssignmentLink, useMyAssignments } from "@/components/ambassador/AmbassadorLink";
 import AmbassadorBadge from "@/components/ambassador/AmbassadorBadge";
@@ -33,7 +33,7 @@ import { privacyCall, privacyChanged } from "@/lib/memberPrivacy";
 import MemberWelcomeModal from "@/components/home/MemberWelcomeModal";
 
 const PENDING_SIGNUP_PROFILE_KEY = "qa_pending_signup_profile";
-const HOME_DATA_CACHE_KEY = "qa_home_data_v4";
+const HOME_DATA_CACHE_KEY = "qa_home_data_v5";
 const HOME_FOCUS_CITY_KEY = "qa_home_focus_city";
 const LAST_EXPLORED_CITY_KEY = "qa_last_explored_city";
 const HOME_DATA_CACHE_TTL_MS = 3 * 60 * 1000;
@@ -174,7 +174,7 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
   );
   const initialMetrics = initialHomeData?.metrics || null;
   const hasInitialHomeData =
-    initialEvents.length > 0 || initialPlaces.length > 0 || initialWorldNews.length > 0;
+    Boolean(initialHomeData?.complete) || initialEvents.length > 0 || initialPlaces.length > 0 || initialWorldNews.length > 0;
   const [events, setEvents] = useState(initialEvents);
   const [places, setPlaces] = useState(initialPlaces);
   const [homeMetrics, setHomeMetrics] = useState(initialMetrics);
@@ -222,6 +222,7 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
   const [homeFocusSource, setHomeFocusSource] = useState("");
   const [detectedHomeCity, setDetectedHomeCity] = useState("");
   const [homeCityUpdates, setHomeCityUpdates] = useState(initialHomeData?.localUpdates || {});
+  const [homeCitySignals, setHomeCitySignals] = useState(initialHomeData?.citySignals || null);
   const viewedHomeSectionsRef = useRef(new Set());
   const assignments = useMyAssignments();
   const {
@@ -342,6 +343,8 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
       worldNewsFallback: Boolean(payload?.worldNewsFallback),
       featuredVenue: payload?.featuredVenue && typeof payload.featuredVenue === "object" ? payload.featuredVenue : null,
       metrics: payload?.metrics && typeof payload.metrics === "object" ? payload.metrics : null,
+      localUpdates: payload?.localUpdates || {},
+      citySignals: payload?.citySignals || [],
       partialData: Boolean(payload?.partialData),
     };
   }, []);
@@ -379,6 +382,8 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
       setPlaces(Array.isArray(cached.data.places) ? cached.data.places : []);
       setWorldNews(Array.isArray(cached.data.worldNews) ? cached.data.worldNews : []);
       setWorldNewsFallback(Boolean(cached.data.worldNewsFallback));
+      setHomeCityUpdates(cached.data.localUpdates || {});
+      setHomeCitySignals(cached.data.citySignals || null);
       if (cached.data.featuredVenue && typeof cached.data.featuredVenue === "object") {
         setFeaturedVenue(cached.data.featuredVenue);
       }
@@ -399,7 +404,8 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
     }
 
     const nextEvents = payload.events;
-    setHomeCityUpdates(buildHomeCityUpdates(payload, cityCoreConfig));
+    setHomeCityUpdates(payload.localUpdates);
+    setHomeCitySignals(payload.citySignals);
     const nextPlaces = payload.places;
     const nextWorldNews = payload.worldNews;
     const nextWorldNewsFallback = payload.worldNewsFallback;
@@ -410,7 +416,7 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
     setPlaces(nextPlaces);
     setWorldNews(nextWorldNews);
     setWorldNewsFallback(nextWorldNewsFallback);
-    if (nextFeaturedVenue) setFeaturedVenue(nextFeaturedVenue);
+    setFeaturedVenue(nextFeaturedVenue);
     if (nextMetrics) setHomeMetrics(nextMetrics);
     writeRuntimeCache(HOME_DATA_CACHE_KEY, {
       events: nextEvents,
@@ -419,6 +425,8 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
       worldNewsFallback: nextWorldNewsFallback,
       featuredVenue: nextFeaturedVenue,
       metrics: nextMetrics,
+      localUpdates: payload.localUpdates,
+      citySignals: payload.citySignals,
     });
 
     if (payload.partialData) {
@@ -436,6 +444,8 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
         worldNewsFallback: initialWorldNewsFallback,
         featuredVenue: initialFeaturedVenue,
         metrics: initialMetrics,
+        localUpdates: initialHomeData?.localUpdates || {},
+        citySignals: initialHomeData?.citySignals || [],
       });
       queueMicrotask(() => {
         setIsDataLoading(false);
@@ -450,6 +460,7 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
     }, 450);
   }, [
     hasInitialHomeData,
+    initialHomeData,
     initialEvents,
     initialFeaturedVenue,
     initialMetrics,
@@ -683,7 +694,7 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
 
   const topCities = useMemo(
     () =>
-      Object.values(
+      homeCitySignals ?? Object.values(
         places.reduce((acc, place) => {
           const city = place.city || "Unknown";
 
@@ -703,7 +714,7 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
       )
         .sort((a, b) => b.reviews - a.reviews)
         .slice(0, 3),
-    [places]
+    [homeCitySignals, places]
   );
   const strongestCitySignal = topCities[0] || null;
   const upcomingEvents = useMemo(() => {
@@ -995,11 +1006,11 @@ export default function HomePageClient({ initialHomeData = null, shortcuts = nul
       subtitle: focusedCity ? `${t("home.localPick", "Local pick")} · ${formatCityLabel(focusedCity)}` : t("home.localPick", "Local pick"),
       title: focusedVenue?.name || (focusedCity ? `${t("home.exploreAtlas", "Explore")} ${formatCityLabel(focusedCity)}` : t("home.chooseCity", "Choose a city to begin")),
       description: focusedVenue
-        ? `${focusedCityPlaces.length} places and ${focusedCityEvents.length} events mapped in ${formatCityLabel(focusedCity)}.`
+        ? `${cityUpdates?.venueCount ?? focusedCityPlaces.length} places and ${cityUpdates?.eventCount ?? focusedCityEvents.length} events mapped in ${formatCityLabel(focusedCity)}.`
         : locale === "fr" ? "Ouvrez le guide de ville pour les lieux, événements, la sécurité et le contexte local." : "Open the city guide for venues, events, safety, and local context.",
       meta: focusedVenue?.type ? String(focusedVenue.type).replaceAll("_", " ") : t("home.cityGuide", "City guide"),
       signalLabel: locale === "fr" ? "Atlas local" : "Local atlas",
-      signalValue: `${focusedCityPlaces.length} places · ${focusedCityEvents.length} events`,
+      signalValue: `${cityUpdates?.venueCount ?? focusedCityPlaces.length} places · ${cityUpdates?.eventCount ?? focusedCityEvents.length} events`,
       badge: homeFocusSource === "home" ? "Home city" : homeFocusSource === "recent" ? "Recent" : "For you",
       badgeClass: "border-fuchsia-200/24 bg-fuchsia-200/12 text-fuchsia-100/90",
       cardClass:

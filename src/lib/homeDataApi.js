@@ -1,22 +1,18 @@
 import { supabase } from "@/lib/supabase";
 import { mergeSeedEventsAsync } from "@/lib/seedMerge";
-import { fetchPlacesForAtlas } from "@/lib/placesDataApi";
 import { unstable_cache } from "next/cache";
 import { buildEventIntelFallback } from "@/lib/intelFallbacks";
 import { normalizeVenueIntel } from "@/lib/venueIntel";
 import { cityCoreConfig } from "@/lib/cityCore";
-import { fetchEventRows } from "@/features/events/fetchEventRows";
 import { upcomingPublicEvents } from "@/features/events/eventScope";
 import { getAtlasInventory } from "@/lib/atlasMetrics";
-import { getPublishedNews } from "@/lib/publicNewsData";
-import { getIntentEvidenceBits } from "@/lib/searchIntent";
 import { createPendingLoad } from "./pendingLoad.js";
-import { buildHomeCityUpdates, selectCityNews } from "./homePersonalization.js";
+import { normalizeHomeCity } from "./homePersonalization.js";
+import { mapPublicNewsRow } from "./publicNewsData.js";
 import { isPubliclyVisible } from "./publicationVisibility.js";
 
 const HOME_DATA_REVALIDATE_SECONDS = 60;
-const INITIAL_EVENT_LIMIT = 80;
-const INITIAL_PLACE_LIMIT = 120;
+
 
 const FEATURED_VENUE_INTEL_KEYS = [
   "queueWait",
@@ -110,102 +106,53 @@ export function mapGlobalEventForSearch(row = {}) {
   return { ...event, event_intel: buildEventIntelFallback(event) };
 }
 
-function parseNewsTimestamp(value) {
-  const timestamp = Date.parse(value || "");
-  return Number.isNaN(timestamp) ? 0 : timestamp;
-}
-
-function getEventEndTimestamp(event = {}) {
-  const value = event.end_date || event.endDate || event.date || event.start_date || event.startDate || "";
-  const timestamp = Date.parse(value);
-  return Number.isNaN(timestamp) ? 0 : timestamp;
-}
-
-function prioritizeInitialEvents(events = []) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const todayTimestamp = today.getTime();
-
-  return [...events].sort((a, b) => {
-    const aTimestamp = getEventEndTimestamp(a);
-    const bTimestamp = getEventEndTimestamp(b);
-    const aCurrentOrUpcoming = aTimestamp >= todayTimestamp;
-    const bCurrentOrUpcoming = bTimestamp >= todayTimestamp;
-
-    if (aCurrentOrUpcoming !== bCurrentOrUpcoming) return aCurrentOrUpcoming ? -1 : 1;
-    if (aCurrentOrUpcoming) return aTimestamp - bTimestamp;
-    return bTimestamp - aTimestamp;
-  });
-}
-
-function compareNewsRecency(a, b) {
-  const byCreatedAt =
-    parseNewsTimestamp(b.createdAt || b.created_at) - parseNewsTimestamp(a.createdAt || a.created_at);
-  if (byCreatedAt !== 0) return byCreatedAt;
-
-  const byDate = parseNewsTimestamp(b.date) - parseNewsTimestamp(a.date);
-  if (byDate !== 0) return byDate;
-
-  return String(b.id || "").localeCompare(String(a.id || ""));
+function buildHomePayload(summary, inventory, partialData = false) {
+  const localUpdates = {};
+  for (const key of Object.keys(cityCoreConfig)) {
+    const update = summary.localUpdates?.[key] || Object.entries(summary.localUpdates || {}).find(([city]) => normalizeHomeCity(city) === normalizeHomeCity(key))?.[1];
+    if (update) localUpdates[key] = { ...update, events: upcomingPublicEvents(update.events || []), news: update.news ? mapPublicNewsRow(update.news) : null };
+  }
+  return {
+    events: [], places: [], localUpdates,
+    citySignals: summary.citySignals || [],
+    featuredVenue: pickFeaturedVenue(summary.featuredCandidates || []),
+    worldNews: (summary.worldNews || []).map(mapPublicNewsRow),
+    worldNewsFallback: partialData,
+    metrics: { ...inventory.metrics, events: summary.eventCount ?? null },
+    partialData: Boolean(partialData || inventory.metrics.available === false || inventory.stale),
+    complete: true,
+  };
 }
 
 async function loadHomeDataPayload() {
-  const [eventsRes, globalRes, placesRes, newsRes, atlasInventory] = await Promise.all([
-    fetchEventRows(supabase),
-    supabase
-      .from("global_events")
-      .select("*")
-      .order("date", { ascending: true })
-      .order("created_at", { ascending: false }),
-    fetchPlacesForAtlas(),
-    getPublishedNews(),
-    getAtlasInventory(),
+  const seeds = upcomingPublicEvents(await mergeSeedEventsAsync([])).map(event => ({
+    id: String(event.id), name: event.name, city: event.city,
+    date: event.start_date || event.startDate || event.date,
+    end_date: event.end_date || event.endDate || event.start_date || event.startDate || event.date,
+    event_status: event.event_status || "scheduled",
+  }));
+  const [result, inventory] = await Promise.all([
+    supabase.rpc("qa_home_summary_v1", { seed_events: seeds }), getAtlasInventory(),
   ]);
-
-  const mergedEvents = await mergeSeedEventsAsync(eventsRes?.data || []);
-  const globalEvents = Array.isArray(globalRes?.data)
-    ? globalRes.data.map(mapGlobalEventForSearch).filter((event) => event.name)
-    : [];
-
-  const events = upcomingPublicEvents([...mergedEvents, ...globalEvents]);
-  const places = (Array.isArray(placesRes?.data) ? placesRes.data : []).filter(isPubliclyVisible);
-  const worldNews = Array.isArray(newsRes?.items) ? newsRes.items : [];
-  const featuredVenue = pickFeaturedVenue(places);
-  const metrics = {
-    ...atlasInventory.metrics,
-    events: events.length,
-  };
-  const partialData = Boolean(
-    atlasInventory.metrics.available === false ||
-      atlasInventory.stale ||
-      eventsRes?.error ||
-      globalRes?.error ||
-      placesRes?.error ||
-      placesRes?.statsError ||
-      !newsRes?.available
-  );
-
-  return {
-    events,
-    places: places.map((place) => {
-      const result = { ...place, home_intent_evidence: getIntentEvidenceBits(place) };
-      delete result.venue_intel;
-      return result;
-    }),
-    featuredVenue,
-    worldNews,
-    worldNewsFallback: !newsRes?.available,
-    metrics,
-    partialData,
-  };
+  if (result.error || !result.data || typeof result.data !== "object") throw new Error("Home summary unavailable");
+  return buildHomePayload(result.data, inventory);
 }
 
-// HTML projection and API requests can overlap. Share only the pending work;
-// completed responses retain the existing cache and freshness policies.
-const loadPendingHomeData = createPendingLoad(loadHomeDataPayload);
+const loadCachedHomeData = unstable_cache(loadHomeDataPayload, ["qa-home-summary-v1"], {
+  revalidate: HOME_DATA_REVALIDATE_SECONDS, tags: ["qa-home-data", "qa-public-events"],
+});
+const loadPendingHomeData = createPendingLoad(loadCachedHomeData);
+let lastSuccessfulHome = null;
 
-export function fetchHomeDataPayload() {
-  return loadPendingHomeData();
+export async function fetchHomeDataPayload() {
+  try {
+    const result = await loadPendingHomeData();
+    lastSuccessfulHome = result;
+    return result;
+  } catch {
+    if (lastSuccessfulHome) return { ...lastSuccessfulHome, partialData: true };
+    return buildHomePayload({}, await getAtlasInventory(), true);
+  }
 }
 
 function pickFields(row, fields) {
@@ -215,72 +162,6 @@ function pickFields(row, fields) {
   }, {});
 }
 
-function buildInitialHomeData(payload) {
-  const events = prioritizeInitialEvents(Array.isArray(payload?.events) ? payload.events : []);
-  const places = Array.isArray(payload?.places) ? payload.places : [];
-  const worldNews = Array.isArray(payload?.worldNews) ? payload.worldNews : [];
-  const worldNewsFallback = Boolean(payload?.worldNewsFallback);
-  const featuredVenue = payload?.featuredVenue || pickFeaturedVenue(places);
-  const metrics = payload?.metrics && typeof payload.metrics === "object"
-    ? payload.metrics
-    : {
-        countries: new Set(Object.values(cityCoreConfig).map((city) => city?.country).filter(Boolean)).size,
-        cities: new Set(places.map((place) => place?.city).filter(Boolean)).size,
-        places: places.length,
-        events: events.length,
-      };
-
-  return {
-    events: events.slice(0, INITIAL_EVENT_LIMIT).map((event) =>
-      pickFields(event, [
-        "id",
-        "name",
-        "city",
-        "date",
-        "start_date",
-        "startDate",
-        "end_date",
-        "vibe",
-        "vibe_tags",
-        "isGlobal",
-        "event_intel",
-      ])
-    ),
-    places: places.slice(0, INITIAL_PLACE_LIMIT).map((place) =>
-      pickFields(place, [
-        "id",
-        "name",
-        "city",
-        "type",
-        "vibe",
-        "vibe_tags",
-        "reviewCount",
-        "review_count",
-        "avgRating",
-        "avg_rating",
-      ])
-    ),
-    featuredVenue,
-    worldNews: [...worldNews].sort(compareNewsRecency).slice(0, 3)
-      .concat(selectCityNews(worldNews, "") || [])
-      .filter((item, index, items) => items.findIndex(other => other.id === item.id) === index),
-    localUpdates: buildHomeCityUpdates(payload, cityCoreConfig),
-    worldNewsFallback,
-    metrics,
-    partialData: Boolean(payload?.partialData),
-    complete: false,
-  };
-}
-
-const fetchCachedInitialHomeData = unstable_cache(
-  async () => buildInitialHomeData(await fetchHomeDataPayload()),
-  ["qa-home-initial-data-v8"],
-  {
-    revalidate: HOME_DATA_REVALIDATE_SECONDS,
-    tags: ["qa-home-data"],
-  }
-);
-
 export async function fetchInitialHomeDataPayload() {
-  return fetchCachedInitialHomeData();
+  return fetchHomeDataPayload();
 }

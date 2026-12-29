@@ -58,6 +58,7 @@
     "test:metadata-and-city-routes": "node scripts/test-metadata-and-city-routes.mjs",
     "test:contact-cron-security": "node scripts/test-contact-cron-security.mjs",
     "test:publication-boundaries": "node scripts/test-publication-boundaries.mjs",
+    "test:home-summary-db": "node scripts/test-home-summary-db.mjs",
     "test:home-search-payload": "node scripts/test-home-search-payload.mjs",
     "test:city-entity-counts": "node scripts/test-city-entity-counts.mjs",
     "test:review-statistics": "node scripts/test-review-statistics.mjs",
