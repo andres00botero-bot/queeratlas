@@ -724,7 +724,7 @@ export default function CitiesPageClient({ initialCities = [], initialMetrics = 
         key,
         ...city,
         region: getCityRegion(city.country),
-        placeCount: cityPlaces.length,
+        placeCount: Number.isFinite(Number(city.placeCount)) ? Number(city.placeCount) : cityPlaces.length,
         eventCount: eventsByCity.get(normalizeCityKey(key)) || 0,
         reviewCount,
         topPlace: topPlace?.name || null,

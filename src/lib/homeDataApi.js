@@ -169,7 +169,6 @@ async function loadHomeDataPayload() {
   const featuredVenue = pickFeaturedVenue(places);
   const metrics = {
     ...atlasInventory.metrics,
-    places: atlasInventory.metrics.places + (atlasInventory.metrics.services || 0),
     events: events.length,
   };
   const partialData = Boolean(
@@ -268,7 +267,7 @@ function buildInitialHomeData(payload) {
 
 const fetchCachedInitialHomeData = unstable_cache(
   async () => buildInitialHomeData(await fetchHomeDataPayload()),
-  ["qa-home-initial-data-v5"],
+  ["qa-home-initial-data-v6"],
   {
     revalidate: HOME_DATA_REVALIDATE_SECONDS,
     tags: ["qa-home-data"],

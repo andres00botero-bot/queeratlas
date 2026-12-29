@@ -28,16 +28,23 @@ async function loadAtlasMetrics() {
   const places = (placesResult?.data || []).filter((place) =>
     isPublishedEntity(place) && cityKeys.has(normalizeCitySlug(place?.city)),
   );
+  const services = serviceRows.filter((service) =>
+    isPublishedEntity(service) && cityKeys.has(normalizeCitySlug(service?.city)),
+  );
+  const cityPlaceCounts = new Map();
+  for (const entity of [...places, ...services]) {
+    const key = normalizeCitySlug(entity.city);
+    cityPlaceCounts.set(key, (cityPlaceCounts.get(key) || 0) + 1);
+  }
 
   return {
-    cities,
+    cities: cities.map((city) => ({ ...city, placeCount: cityPlaceCounts.get(normalizeCitySlug(city.key)) || 0 })),
     metrics: {
       countries: new Set(cities.map((city) => String(city?.country || "").trim()).filter(Boolean)).size,
       cities: cities.length,
-      places: places.length,
-      services: serviceRows.filter((service) =>
-        isPublishedEntity(service) && cityKeys.has(normalizeCitySlug(service?.city)),
-      ).length,
+      places: places.length + services.length,
+      venues: places.length,
+      services: services.length,
       generatedAt: new Date().toISOString(),
     },
   };
@@ -45,7 +52,7 @@ async function loadAtlasMetrics() {
 
 const getCachedAtlasMetrics = unstable_cache(
   loadAtlasMetrics,
-  ["atlas-metrics-v4"],
+  ["atlas-metrics-v5"],
   { revalidate: 300, tags: [ATLAS_METRICS_CACHE_TAG] },
 );
 
