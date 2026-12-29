@@ -1,3 +1,5 @@
+import { BIRMINGHAM_COPY } from "./cityBirmingham.js";
+
 const guide = (title, text) => ({ title, text, extra: "" });
 
 const SPANISH_CITY_GUIDES = Object.freeze({
@@ -1085,6 +1087,7 @@ function spanishCityGuide(city) {
 }
 
 export function getLocalizedCityGuide(city, locale, fallbackGuide = []) {
+  if (String(city).toLowerCase() === "birmingham") return (BIRMINGHAM_COPY[String(locale).toLowerCase().split("-")[0]] || BIRMINGHAM_COPY.en).guide;
   const language = String(locale || "").toLowerCase().split("-")[0];
   const key = String(city || "").toLowerCase();
   if (language === "es") {
@@ -1097,6 +1100,7 @@ export function getLocalizedCityGuide(city, locale, fallbackGuide = []) {
 }
 
 export function hasLocalizedCityGuide(city, locale) {
+  if (String(city).toLowerCase() === "birmingham") return Boolean(BIRMINGHAM_COPY[String(locale).toLowerCase().split("-")[0]]);
   const language = String(locale || "").toLowerCase().split("-")[0];
   const key = String(city || "").toLowerCase();
   if (language === "fr") return Boolean(FRENCH_CITY_GUIDES[key]);

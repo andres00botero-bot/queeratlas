@@ -1,4 +1,7 @@
+import { BIRMINGHAM_RESEARCH } from "./cityBirmingham.js";
+
 export const cityGuideResearch = {
+  birmingham: BIRMINGHAM_RESEARCH,
   tirana: {
     checkedAt: "2026-10-03",
     sources: [

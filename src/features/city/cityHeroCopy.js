@@ -1,4 +1,5 @@
 import { cityCoreConfig } from "../../lib/cityCore.js";
+import { BIRMINGHAM_COPY } from "../../lib/cityBirmingham.js";
 import { getLocalizedCityGuide } from "../../lib/cityGuideTranslations.js";
 
 const hero = (hook, status, crowd, intro = "") => Object.freeze({ hook, status, crowd, intro });
@@ -296,6 +297,7 @@ const LOCALIZED_CITY_HERO_COPY = Object.freeze({
 // Compact editorial copy written specifically for the three city-hero cards.
 // Keep each field self-contained: the UI shows the same complete text at every breakpoint.
 export const CITY_HERO_COPY = Object.freeze({
+  birmingham: BIRMINGHAM_COPY.en.hero,
   berlin: hero("Raw, nocturnal and gloriously unpolished across several distinct scenes.", "Queer life is foundational here, from Schoneberg heritage to newer east-side collectives.", "Local club loyalists, artists, leather crowds and nightlife pilgrims mix late.", "Choose your orbit: Schöneberg history, Kreuzberg bars or the east's harder club nights. The right room depends on music, door policy and the crowd you want."),
   madrid: hero("Terrace warmth turns into a loud, flirtatious night remarkably fast.", "Chueca remains the visible heart, with queer life woven into central Madrid.", "Sociable Madrilenos lead; weekend visitors and international regulars join easily.", "Terrace drinks in Chueca can turn into drag, pop or dancing before the night feels properly started. Follow the mood, then look beyond the most obvious doors."),
   copenhagen: hero("Low-volume confidence, sharp design and nights that value quality over scale.", "A progressive baseline supports a compact scene spread through the inner city.", "Creative locals, students and considered weekenders favour intimate, well-run rooms.", "Start on Studiestræde for an easy bar circuit, then decide whether the night wants pop, electronic music or a cosy bodega. Copenhagen rewards a well-chosen room over endless options."),
@@ -480,6 +482,7 @@ export const CITY_HERO_COPY = Object.freeze({
 });
 
 export function getCityHeroCopy(citySlug, locale = "en") {
+  if (String(citySlug).toLowerCase() === "birmingham") return (BIRMINGHAM_COPY[String(locale).toLowerCase().split("-")[0]] || BIRMINGHAM_COPY.en).hero;
   const city = String(citySlug || "").toLowerCase();
   const language = String(locale || "en").toLowerCase().split("-")[0];
   if (language === "es") {

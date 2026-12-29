@@ -1,4 +1,7 @@
+import { BIRMINGHAM_CORE } from "./cityBirmingham.js";
+
 export const cityCoreConfig = {
+  birmingham: BIRMINGHAM_CORE,
   "montenegro": {
     "center": [18.77, 42.36],
     "title": "Queer Montenegro",

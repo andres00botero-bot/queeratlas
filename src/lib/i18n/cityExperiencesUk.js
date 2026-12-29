@@ -1,4 +1,44 @@
 export const UK_EXPERIENCES_COPY = {
+  birmingham: {
+    names: ["Birmingham", "Birmingham", "Birmingham", "Birmingham", "Birmingham"],
+    intros: [
+      "Get your bearings on foot, explore chocolate history in Bournville or spend a slower afternoon at SEA LIFE. Four ways to build out your Birmingham stay.",
+      "Oriéntate a pie, descubre la historia del chocolate en Bournville o dedica una tarde tranquila a SEA LIFE. Cuatro ideas para completar tu estancia.",
+      "Repérez-vous à pied, découvrez l’histoire du chocolat à Bournville ou passez un après-midi à SEA LIFE. Quatre idées pour votre séjour.",
+      "Lerne die Stadt zu Fuß kennen, entdecke Schokoladengeschichte in Bournville oder verbringe einen Nachmittag im SEA LIFE. Vier Ideen für deinen Aufenthalt.",
+      "Conheça a cidade a pé, descubra a história do chocolate em Bournville ou passe uma tarde no SEA LIFE. Quatro ideias para a sua estadia.",
+    ],
+    items: [
+      ["brum-city-walk", "guided", [
+        ["Find your feet in central Birmingham", "Take a guided walk through the city centre before making your own plans. A useful first-day introduction to the streets you will return to later."],
+        ["Tu primer paseo por Birmingham", "Recorre el centro con un guía antes de organizar tus propios planes. Una introducción útil para el primer día y las calles a las que volverás después."],
+        ["Un premier regard sur Birmingham", "Parcourez le centre avec un guide avant de composer vos propres itinéraires. Une introduction pratique aux rues que vous retrouverez ensuite."],
+        ["Erst einmal Birmingham kennenlernen", "Erkunde das Zentrum bei einem geführten Spaziergang, bevor du eigene Pläne machst. Ein guter Einstieg in die Straßen, zu denen du später zurückkehrst."],
+        ["Um primeiro passeio por Birmingham", "Percorra o centro com um guia antes de organizar os seus planos. Uma introdução útil às ruas às quais poderá regressar durante a visita."],
+      ]],
+      ["cadbury-world", "admission", [
+        ["Chocolate stories at Cadbury World", "Head to Bournville for a self-guided chocolate-themed attraction covering cocoa, Cadbury history and hands-on activities. Allow at least two hours on site, plus the journey from central Birmingham."],
+        ["Historias de chocolate en Cadbury World", "Ve a Bournville para una atracción autoguiada sobre el cacao, la historia de Cadbury y actividades prácticas. Calcula al menos dos horas dentro, además del trayecto desde el centro."],
+        ["Histoires de chocolat à Cadbury World", "Rejoignez Bournville pour une attraction autonome consacrée au cacao, à l’histoire de Cadbury et aux activités pratiques. Prévoyez au moins deux heures sur place, plus le trajet depuis le centre."],
+        ["Schokoladengeschichten in Cadbury World", "Fahre nach Bournville und entdecke Kakao, Cadbury-Geschichte und Mitmachangebote bei einem selbstgeführten Besuch. Plane mindestens zwei Stunden vor Ort plus die Anreise aus dem Zentrum ein."],
+        ["Histórias de chocolate no Cadbury World", "Vá até Bournville para uma atração autónoma sobre cacau, história da Cadbury e atividades práticas. Conte com pelo menos duas horas no local, além do trajeto desde o centro."],
+      ]],
+      ["brum-sea-life", "admission", [
+        ["An aquarium afternoon at SEA LIFE", "Make the National SEA LIFE Centre a separate stop in your Birmingham plans. Book a timed visit and leave space around it for the nearby canals."],
+        ["Una tarde de acuario en SEA LIFE", "Reserva una visita al National SEA LIFE Centre dentro de tus planes por Birmingham. Elige un horario y deja tiempo para los canales cercanos."],
+        ["Un après-midi à l’aquarium SEA LIFE", "Gardez une place au National SEA LIFE Centre dans votre programme. Réservez un créneau et laissez du temps pour les canaux voisins."],
+        ["Ein Aquarium-Nachmittag im SEA LIFE", "Plane das National SEA LIFE Centre als eigenen Besuch ein. Buche ein Zeitfenster und lass davor oder danach Raum für die nahen Kanäle."],
+        ["Uma tarde no aquário SEA LIFE", "Inclua o National SEA LIFE Centre no seu programa de Birmingham. Reserve um horário e deixe tempo para os canais próximos."],
+      ]],
+      ["brum-slogging-gangs", "guided", [
+        ["A walk through Birmingham’s gang stories", "Choose the Birmingham Slogging Gangs walking tour with Edward Shelby for a different angle on the city. This is a themed city walk, rather than a visit to a television set."],
+        ["Un paseo por las historias de las bandas", "Elige el recorrido Birmingham Slogging Gangs con Edward Shelby para otra perspectiva de la ciudad. Es un paseo temático, no una visita a un plató de televisión."],
+        ["Birmingham à travers ses histoires de gangs", "Choisissez la promenade Birmingham Slogging Gangs avec Edward Shelby pour un autre regard sur la ville. Il s’agit d’un circuit thématique, pas d’une visite de plateau de télévision."],
+        ["Birminghams Ganggeschichten zu Fuß", "Wähle die Birmingham Slogging Gangs Walking Tour mit Edward Shelby für einen anderen Blick auf die Stadt. Es ist ein thematischer Stadtrundgang, kein Besuch eines Fernsehsets."],
+        ["Um passeio pelas histórias dos gangs", "Escolha o passeio Birmingham Slogging Gangs com Edward Shelby para outra perspetiva da cidade. É um percurso temático a pé, não uma visita a um cenário de televisão."],
+      ]],
+    ],
+  },
   manchester: {
     names: ["Manchester", "Mánchester", "Manchester", "Manchester", "Manchester"],
     intros: ["The Etihad, football history, a Salford Quays cruise and an Oasis walk. Four different sides of Manchester.", "Etihad, historia del fútbol, un crucero desde Salford Quays y un paseo sobre Oasis. Cuatro caras de Mánchester.", "Etihad, histoire du football, croisière depuis Salford Quays et promenade Oasis. Quatre facettes de Manchester.", "Etihad, Fußballgeschichte, eine Fahrt ab Salford Quays und ein Oasis-Rundgang. Vier Seiten von Manchester.", "Etihad, história do futebol, um cruzeiro desde Salford Quays e um passeio sobre Oasis. Quatro perspetivas de Manchester."],
@@ -240,6 +280,10 @@ export const UK_EXPERIENCES_COPY = {
 };
 
 export const UK_EXPERIENCE_NOTES = {
+  "brum-city-walk": ["Confirm the meeting point, language and departure time for your date.", "Confirma el punto de encuentro, idioma y horario de tu fecha.", "Confirmez le rendez-vous, la langue et l’horaire pour votre date.", "Prüfe Treffpunkt, Sprache und Startzeit für deinen Termin.", "Confirme o ponto de encontro, idioma e horário para a sua data."],
+  "cadbury-world": ["Arrive at your booked time. This is a visitor attraction, not a tour of the working chocolate factory.", "Llega a tu hora reservada. Es una atracción para visitantes, no una visita a la fábrica en funcionamiento.", "Arrivez à l’heure réservée. Il s’agit d’une attraction, pas d’une visite de l’usine en activité.", "Komm zum gebuchten Zeitpunkt. Es ist eine Besucherattraktion, keine Führung durch die laufende Schokoladenproduktion.", "Chegue à hora reservada. É uma atração para visitantes, não uma visita à fábrica em funcionamento."],
+  "brum-sea-life": ["Check the entry slot and ticket inclusions; other attractions are separate unless your option includes them.", "Comprueba el horario y lo incluido; otras atracciones son independientes salvo que tu opción las incluya.", "Vérifiez créneau et prestations ; les autres attractions sont séparées sauf indication de votre formule.", "Prüfe Einlasszeit und Leistungen; andere Attraktionen sind nur bei entsprechendem Ticket enthalten.", "Confirme o horário e o que está incluído; outras atrações são separadas salvo indicação da opção escolhida."],
+  "brum-slogging-gangs": ["Check age guidance, walking requirements and the meeting point before booking.", "Consulta las indicaciones de edad, el recorrido a pie y el punto de encuentro antes de reservar.", "Vérifiez les indications d’âge, la marche nécessaire et le rendez-vous avant de réserver.", "Prüfe Altersempfehlung, Fußweg und Treffpunkt vor der Buchung.", "Consulte as indicações de idade, o percurso a pé e o ponto de encontro antes de reservar."],
   "etihad-stadium": ["Matchdays can restrict the route. Check the stadium’s meeting point and areas available on your date.", "Los días de partido pueden limitar la ruta. Comprueba el encuentro y las zonas disponibles en tu fecha.", "Les jours de match peuvent limiter le parcours. Vérifiez rendez-vous et espaces accessibles à votre date.", "Spieltage können die Route einschränken. Prüfe Treffpunkt und verfügbare Bereiche an deinem Termin.", "Os dias de jogo podem limitar o percurso. Confirme o encontro e as áreas disponíveis na sua data."],
   "manchester-river": ["Board at Salford Quays. This boat is not suitable for wheelchair users; check access and river conditions.", "Embarca en Salford Quays. Este barco no es apto para sillas de ruedas; consulta el acceso y las condiciones del río.", "Embarquement à Salford Quays. Ce bateau n’est pas adapté aux fauteuils roulants ; vérifiez accès et conditions du fleuve.", "Boarding in Salford Quays. Dieses Boot ist nicht für Rollstuhlnutzer geeignet; prüfe Zugang und Flussbedingungen.", "Embarque em Salford Quays. Este barco não é adequado a cadeiras de rodas; confirme o acesso e as condições do rio."],
   "clydeside-distillery": ["Check the meeting point, tasting inclusions and age requirements.", "Comprueba el encuentro, las degustaciones incluidas y la edad requerida.", "Vérifiez rendez-vous, dégustations comprises et âge requis.", "Prüfe Treffpunkt, enthaltene Verkostungen und Altersvorgaben.", "Confirme o encontro, as provas incluídas e a idade exigida."],

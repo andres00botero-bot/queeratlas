@@ -1,6 +1,12 @@
 // UK rollout. Research snapshot: 2026-12-07. Existing London and Brighton preserved.
 // Newcastle is Newcastle upon Tyne; nearby Gateshead/Patchway and out-of-city trips are explicit in copy.
 export const UK_CITY_EXPERIENCES = {
+  birmingham: [
+    { id: "brum-city-walk", category: "history", bookingUrl: "https://www.booking.com/attractions/gb/prjugcheg7gy-birmingham-city-centre-walking-tour.html", checkedAt: "2026-12-29", source: "Booking.com Birmingham city listing, product PRjugcheg7gy; guided city-centre walk", active: true },
+    { id: "cadbury-world", category: "food", bookingUrl: "https://www.booking.com/attractions/gb/pryigocen9eb-cadbury-world-birmingham-admission.html", checkedAt: "2026-12-29", source: "Booking.com product PRyigocen9eb; self-guided attraction in Bournville, timed arrival", active: true },
+    { id: "brum-sea-life", category: "sightseeing", bookingUrl: "https://www.booking.com/attractions/gb/prkjf5lk0lcv-sea-life-birmingham-admission-ticket.html", checkedAt: "2026-12-29", source: "Booking.com Birmingham city listing product PRkjf5lk0lcv; SEA LIFE operator timed-entry guidance", active: true },
+    { id: "brum-slogging-gangs", category: "history", bookingUrl: "https://www.booking.com/attractions/gb/prc8jyusjrfc-birmingham-slogging-gangs-walking-tour-with-edward-shelby.html", checkedAt: "2026-12-29", source: "Booking.com Birmingham city listing product PRc8jyusjrfc; themed walking tour, not a TV studio visit", active: true },
+  ],
   "manchester": [
     {
       "id": "etihad-stadium",

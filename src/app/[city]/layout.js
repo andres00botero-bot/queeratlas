@@ -1,4 +1,5 @@
 import { cityGuideConfig } from "@/lib/cityGuides";
+import { BIRMINGHAM_COPY } from "@/lib/cityBirmingham";
 import { getCityRegistryEntry } from "@/lib/server/cityRegistry";
 import { getCityGuideResearch } from "@/lib/cityGuideResearch";
 import { getCityKeywordOwnership } from "@/lib/seo/keywordOwnership";
@@ -49,7 +50,9 @@ export async function generateMetadata({ params }) {
     ? (isSpanish ? `${cityName}: contexto de viaje y seguridad LGBTQ+` : isGerman ? `${cityName}: LGBTQ+ Reisekontext & Sicherheit` : isFrench ? `${cityName} : contexte de voyage et sécurité LGBTQ+` : isPortuguese ? `${cityName}: contexto de viagem e segurança LGBTQ+` : `${cityName}: LGBTQ+ Travel Context & Safety`)
     : defaultTitle;
   const isMiamiRegionalGuide = city === "miami";
-  const detailedDescription = isSpanish
+  const detailedDescription = city === "birmingham"
+    ? (BIRMINGHAM_COPY[locale] || BIRMINGHAM_COPY.en).metaDescription
+    : isSpanish
     ? isMiamiRegionalGuide
       ? `Guía queer de Miami y el sur de Florida: Miami Beach, Fort Lauderdale Beach y Wilton Manors, con lugares verificados, eventos y contexto práctico para planificar la ruta.`
       : `En ${cityName}, descubre lugares queer verificados, eventos en directo, vida nocturna y contexto práctico de seguridad.`

@@ -1,6 +1,7 @@
 import { cityConfig } from "./cities.js";
 
 export const cityGuideConfig = {
+  birmingham: cityConfig.birmingham.guide,
   "berlin": [
     {
       "title": "About",

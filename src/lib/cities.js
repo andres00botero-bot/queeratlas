@@ -1,3 +1,5 @@
+import { BIRMINGHAM_CORE, BIRMINGHAM_COPY } from "./cityBirmingham.js";
+
 function buildGuide({ about, district, safety, nightlife, cost }) {
   return [
     { title: "About", text: about, extra: "" },
@@ -9,6 +11,7 @@ function buildGuide({ about, district, safety, nightlife, cost }) {
 }
 
 export const cityConfig = {
+  birmingham: { ...BIRMINGHAM_CORE, guide: BIRMINGHAM_COPY.en.guide },
   berlin: {
     center: [13.405, 52.52],
     title: "Queer Berlin",
