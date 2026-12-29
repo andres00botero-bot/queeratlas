@@ -3481,6 +3481,14 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"7382",city:"tallinn",hotelName:"Hotel Telegraaf",bookingUrl:"https://www.booking.com/hotel/ee/telegraaf.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-29"},
   {placeId:"7383",city:"tallinn",hotelName:"Hestia Hotel Barons",bookingUrl:"https://www.booking.com/hotel/ee/barons.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-29"},
   {placeId:"7384",city:"tallinn",hotelName:"Radisson Collection Hotel, Tallinn",bookingUrl:"https://www.booking.com/hotel/ee/radisson-sas-tallinn.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-29"},
+  {placeId:"7404",city:"birmingham",hotelName:"The Wellington Hotel & Bar",bookingUrl:"https://www.booking.com/hotel/gb/the-duke-of-wellington-birmingham.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-29"},
+  {placeId:"7405",city:"birmingham",hotelName:"ibis Birmingham New Street Station",bookingUrl:"https://www.booking.com/hotel/gb/ibis-birmingham-centre.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-29"},
+  {placeId:"7406",city:"birmingham",hotelName:"Ladywell House Suites",bookingUrl:"https://www.booking.com/hotel/gb/ladywell-house-suites-chinatown.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-29"},
+  {placeId:"7407",city:"birmingham",hotelName:"Radisson Blu Hotel, Birmingham",bookingUrl:"https://www.booking.com/hotel/gb/radisson-sas.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-29"},
+  {placeId:"7408",city:"birmingham",hotelName:"StayCozy Apartments in Birmingham",bookingUrl:"https://www.booking.com/hotel/gb/staycozy-apartments-in-birmingham.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-29"},
+  {placeId:"7409",city:"birmingham",hotelName:"City View Apartments Birmingham City Centre",bookingUrl:"https://www.booking.com/hotel/gb/city-view-apartments-birmingham.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-29"},
+  {placeId:"7410",city:"birmingham",hotelName:"Holiday Inn Birmingham City Centre by IHG",bookingUrl:"https://www.booking.com/hotel/gb/birmingham-city.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-29"},
+  {placeId:"7411",city:"birmingham",hotelName:"EasyHotel Birmingham City Centre",bookingUrl:"https://www.booking.com/hotel/gb/easyhotel-birmingham.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-29"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
