@@ -12,6 +12,7 @@ import { getPublishedNews } from "@/lib/publicNewsData";
 import { getIntentEvidenceBits } from "@/lib/searchIntent";
 import { createPendingLoad } from "./pendingLoad.js";
 import { buildHomeCityUpdates, selectCityNews } from "./homePersonalization.js";
+import { isPubliclyVisible } from "./publicationVisibility.js";
 
 const HOME_DATA_REVALIDATE_SECONDS = 60;
 const INITIAL_EVENT_LIMIT = 80;
@@ -27,6 +28,7 @@ const FEATURED_VENUE_INTEL_KEYS = [
 
 function pickFeaturedVenue(places = []) {
   const candidates = (Array.isArray(places) ? places : [])
+    .filter(isPubliclyVisible)
     .map((place) => {
       const intel = normalizeVenueIntel(place);
       const knownTopics = FEATURED_VENUE_INTEL_KEYS.filter((key) => intel[key]?.length >= 24);
@@ -102,6 +104,8 @@ export function mapGlobalEventForSearch(row = {}) {
     location: String(row.location || "").trim(),
     link: String(row.link || "").trim(),
     isGlobal: true,
+    seo_quality_status: row.seo_quality_status,
+    status: row.status,
   };
   return { ...event, event_intel: buildEventIntelFallback(event) };
 }
@@ -164,7 +168,7 @@ async function loadHomeDataPayload() {
     : [];
 
   const events = upcomingPublicEvents([...mergedEvents, ...globalEvents]);
-  const places = Array.isArray(placesRes?.data) ? placesRes.data : [];
+  const places = (Array.isArray(placesRes?.data) ? placesRes.data : []).filter(isPubliclyVisible);
   const worldNews = Array.isArray(newsRes?.items) ? newsRes.items : [];
   const featuredVenue = pickFeaturedVenue(places);
   const metrics = {
@@ -267,7 +271,7 @@ function buildInitialHomeData(payload) {
 
 const fetchCachedInitialHomeData = unstable_cache(
   async () => buildInitialHomeData(await fetchHomeDataPayload()),
-  ["qa-home-initial-data-v6"],
+  ["qa-home-initial-data-v7"],
   {
     revalidate: HOME_DATA_REVALIDATE_SECONDS,
     tags: ["qa-home-data"],

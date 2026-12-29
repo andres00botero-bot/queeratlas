@@ -1,5 +1,6 @@
 import { normalizeEventRange } from "./eventFormatUtils.js";
 import { isEventStatusDiscoverable } from "./eventStatus.js";
+import { isPubliclyVisible } from "../../lib/publicationVisibility.js";
 
 export function eventEndDate(event = {}) {
   const normalized = normalizeEventRange(event);
@@ -11,7 +12,7 @@ export function isUpcomingPublicEvent(event = {}, today = new Date().toISOString
   const normalized = normalizeEventRange(event);
   const endDate = eventEndDate(normalized);
   return Boolean(
-    normalized.name && normalized.city && /^\d{4}-\d{2}-\d{2}$/.test(endDate) &&
+    isPubliclyVisible(normalized) && normalized.name && normalized.city && /^\d{4}-\d{2}-\d{2}$/.test(endDate) &&
     endDate >= today && isEventStatusDiscoverable(normalized),
   );
 }
