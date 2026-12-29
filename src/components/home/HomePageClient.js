@@ -33,7 +33,7 @@ import { privacyCall, privacyChanged } from "@/lib/memberPrivacy";
 import MemberWelcomeModal from "@/components/home/MemberWelcomeModal";
 
 const PENDING_SIGNUP_PROFILE_KEY = "qa_pending_signup_profile";
-const HOME_DATA_CACHE_KEY = "qa_home_data_v3";
+const HOME_DATA_CACHE_KEY = "qa_home_data_v4";
 const HOME_FOCUS_CITY_KEY = "qa_home_focus_city";
 const LAST_EXPLORED_CITY_KEY = "qa_last_explored_city";
 const HOME_DATA_CACHE_TTL_MS = 3 * 60 * 1000;

@@ -724,7 +724,7 @@ export default function CitiesPageClient({ initialCities = [], initialMetrics = 
         key,
         ...city,
         region: getCityRegion(city.country),
-        placeCount: Number.isFinite(Number(city.placeCount)) ? Number(city.placeCount) : cityPlaces.length,
+        placeCount: city.placeCount === null ? null : Number.isFinite(Number(city.placeCount)) ? Number(city.placeCount) : cityPlaces.length,
         eventCount: eventsByCity.get(normalizeCityKey(key)) || 0,
         reviewCount,
         topPlace: topPlace?.name || null,
@@ -924,7 +924,7 @@ export default function CitiesPageClient({ initialCities = [], initialMetrics = 
   );
   const totalCities = Object.keys(registryConfig).length;
   const totalCountries = countries.length - 1;
-  const totalPlaces = Number.isFinite(Number(initialMetrics?.places))
+  const totalPlaces = initialMetrics?.available === false ? null : Number.isFinite(Number(initialMetrics?.places))
     ? Number(initialMetrics.places)
     : places.filter(isPublishedEntity).length;
   const visibleCityCount = filteredCities.length;
@@ -1228,7 +1228,7 @@ export default function CitiesPageClient({ initialCities = [], initialMetrics = 
                                   <span className="mt-0.5 block truncate text-xs capitalize text-white/46">{city.country} · {String(city.vibe || "mixed").replaceAll("_", " ")}</span>
                                 </span>
                                 <span className="flex shrink-0 items-center gap-2 text-[10px] text-white/42">
-                                  <span>{city.placeCount} {t("cities.places", "places").toLowerCase()}</span>
+                                  <span>{city.placeCount ?? "—"} {t("cities.places", "places").toLowerCase()}</span>
                                   <span aria-hidden="true" className="text-cyan-100/70">→</span>
                                 </span>
                               </Link>
@@ -1257,7 +1257,7 @@ export default function CitiesPageClient({ initialCities = [], initialMetrics = 
               <span aria-hidden="true" className="text-white/20">·</span>
               <span><strong className="font-semibold tabular-nums text-white/78">{totalCountries}</strong> {t("cities.countries", "countries").toLowerCase()}</span>
               <span aria-hidden="true" className="text-white/20">·</span>
-              <span><strong className="font-semibold tabular-nums text-white/78">{Number.isFinite(Number(initialMetrics?.places)) ? totalPlaces : isLoading ? "—" : totalPlaces}</strong> {t("cities.places", "places").toLowerCase()}</span>
+              <span><strong className="font-semibold tabular-nums text-white/78">{totalPlaces === null ? "—" : Number.isFinite(Number(initialMetrics?.places)) ? totalPlaces : isLoading ? "—" : totalPlaces}</strong> {t("cities.places", "places").toLowerCase()}</span>
               {(query || selectedCountry !== "All") ? (
                 <>
                   <span aria-hidden="true" className="text-white/20">·</span>
@@ -1559,7 +1559,7 @@ export default function CitiesPageClient({ initialCities = [], initialMetrics = 
                             ) : null}
                           </div>
                           <p className="mt-1 flex min-w-0 items-center gap-1.5 truncate text-[12px] text-white/52">
-                            <span className="shrink-0">{isLoading ? "—" : city.placeCount} {t("cities.places", "Places").toLowerCase()}</span>
+                            <span className="shrink-0">{isLoading ? "—" : city.placeCount ?? "—"} {t("cities.places", "Places").toLowerCase()}</span>
                             <span className="text-white/28">·</span>
                             <span className="shrink-0">{isEventsLoading ? "—" : city.eventCount} {t("cities.events", "Events").toLowerCase()}</span>
                             <span className="hidden text-white/28 sm:inline">·</span>

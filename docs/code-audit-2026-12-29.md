@@ -4,6 +4,8 @@ Granskad revision: `1c698286`, med befintliga lokala ändringar. Ingen appkod, p
 
 Uppföljning efter separat godkänd implementation: A1 korrigerad (befintlig restriktiv policy var verksam), grundregeln skärpt. A2 och A3 åtgärdade genom `content_boundary_hardening_v1` live och tillhörande appändringar. Tolv riktade kontroller inklusive lint passerade; anonym/admin-läsning och funktionsrättigheter verifierades i produktionen med read-only-transaktioner. Se `docs/security/content-boundary-hardening.md`. A4–A10 ingick inte i denna korrigering.
 
+Nästa godkända implementation: A5 och A6 åtgärdade i appkoden. Omdömen pagineras och summeras med begränsad minnesanvändning; ofullständiga review-svar presenteras inte som kompletta antal. Service-statistik hämtar publiceringsfälten och ofullständiga inventeringar ersätter inte en korrekt cachepost. Senast kända totalsumma eller explicit okänt värde används vid fel. Åtta riktade testskript och scoped ESLint passerade. Se `docs/statistics-reliability.md`. Ingen databasändring behövdes; fullständigt bygge och visuell kontroll ingick inte.
+
 ## Omfattning och evidens
 
 - Inventering av src (597 filer) och API-rutter. Riktad läsning av autentisering/återställning, admin- och ambassadörskontroller, kontoradering, bildgalleri, kalender, kontakt, dataladdning, statistik, publiceringsfilter, formatterad text och SEO/språk.

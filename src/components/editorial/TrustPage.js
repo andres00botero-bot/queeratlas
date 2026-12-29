@@ -105,9 +105,9 @@ export default function TrustPage({ pageKey, children = null, metrics = null }) 
   const usesEditorialLayout = TRUST_NAV_ITEMS.some((item) => item.key === pageKey);
   const highlights = isAbout && metrics
     ? [
-        { label: "Countries", value: new Intl.NumberFormat("en").format(metrics.countries || 0) },
-        { label: "Cities", value: new Intl.NumberFormat("en").format(metrics.cities || 0) },
-        { label: "Published places", value: new Intl.NumberFormat("en").format(metrics.places || 0) },
+        { label: "Countries", value: metrics.countries == null ? "—" : new Intl.NumberFormat("en").format(metrics.countries) },
+        { label: "Cities", value: metrics.cities == null ? "—" : new Intl.NumberFormat("en").format(metrics.cities) },
+        { label: "Published places", value: metrics.available === false ? "—" : new Intl.NumberFormat("en").format(metrics.places || 0) },
       ]
     : page.highlights;
 

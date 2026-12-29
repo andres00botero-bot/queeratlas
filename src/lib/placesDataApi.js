@@ -99,42 +99,37 @@ async function fetchReviewStatsByPlaceId(client, placeIds = []) {
   const uniquePlaceIds = [...new Set((placeIds || []).map((id) => String(id || "").trim()).filter(Boolean))];
   if (uniquePlaceIds.length === 0) return new Map();
 
-  try {
-    const rows = [];
-    for (let i = 0; i < uniquePlaceIds.length; i += SUPABASE_PAGE_SIZE) {
-      const chunk = uniquePlaceIds.slice(i, i + SUPABASE_PAGE_SIZE);
-      const { data, error } = await client
-        .from("reviews")
-        .select("place_id, rating")
-        .in("place_id", chunk);
-      if (error || !Array.isArray(data)) {
-        return new Map();
+  const stats = new Map();
+  for (let i = 0; i < uniquePlaceIds.length; i += SUPABASE_PAGE_SIZE) {
+    const chunk = uniquePlaceIds.slice(i, i + SUPABASE_PAGE_SIZE);
+    for (let from = 0; ; from += SUPABASE_PAGE_SIZE) {
+      const { data, error } = await client.from("reviews")
+        .select("place_id, rating").in("place_id", chunk)
+        .order("id", { ascending: true }).range(from, from + SUPABASE_PAGE_SIZE - 1);
+      if (error) throw error;
+      if (!Array.isArray(data)) throw new Error("Review statistics unavailable");
+      for (const row of data) {
+        const placeId = String(row?.place_id || "");
+        if (!placeId) continue;
+        const rating = Number(row?.rating);
+        if (!Number.isFinite(rating) || rating <= 0) continue;
+        const current = stats.get(placeId) || { total: 0, count: 0 };
+        current.total += rating;
+        current.count += 1;
+        stats.set(placeId, current);
       }
-      rows.push(...data);
+      if (data.length < SUPABASE_PAGE_SIZE) break;
     }
-
-    return rows.reduce((acc, row) => {
-      const placeId = String(row?.place_id || "");
-      if (!placeId) return acc;
-      const rating = Number(row?.rating);
-      if (!Number.isFinite(rating) || rating <= 0) return acc;
-      const current = acc.get(placeId) || { total: 0, count: 0 };
-      current.total += rating;
-      current.count += 1;
-      acc.set(placeId, current);
-      return acc;
-    }, new Map());
-  } catch {
-    return new Map();
   }
+  return stats;
 }
 
 function normalizePlaceStats(rows, statsByPlaceId) {
   return rows.map((row) => {
     const placeId = String(row?.id || "");
-    const stats = statsByPlaceId.get(placeId) || { total: 0, count: 0 };
+    const stats = statsByPlaceId?.get(placeId) || { total: 0, count: 0 };
     const rowReviewCount = normalizeReviewCount(row?.reviewCount ?? row?.review_count);
-    const reviewCount = rowReviewCount > 0 ? rowReviewCount : stats.count;
+    const reviewCount = rowReviewCount > 0 ? rowReviewCount : statsByPlaceId ? stats.count : null;
 
     const rowAvgRatingRaw = toFiniteNumber(row?.avgRating ?? row?.avg_rating);
     const rowAvgRating = rowAvgRatingRaw && rowAvgRatingRaw > 0 ? rowAvgRatingRaw : null;
@@ -233,11 +228,18 @@ export async function fetchPlacesForAtlas({ client = supabase, filters } = {}) {
 
   const baseRows = normalizeRows(placesRes?.data);
   const basePlaceIds = baseRows.map((row) => row?.id);
-  const reviewStatsByPlaceId = await fetchReviewStatsByPlaceId(client, basePlaceIds);
+  let reviewStatsByPlaceId = null;
+  let reviewStatsError = null;
+  try {
+    reviewStatsByPlaceId = await fetchReviewStatsByPlaceId(client, basePlaceIds);
+  } catch (error) {
+    reviewStatsError = error;
+  }
   const normalizedRows = normalizePlaceStats(baseRows, reviewStatsByPlaceId);
   return {
     data: normalizedRows,
     error: placesRes?.error ?? null,
+    statsError: reviewStatsError,
     count: placesRes?.count ?? null,
     source: "places",
   };

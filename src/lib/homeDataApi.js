@@ -176,9 +176,12 @@ async function loadHomeDataPayload() {
     events: events.length,
   };
   const partialData = Boolean(
-    eventsRes?.error ||
+    atlasInventory.metrics.available === false ||
+      atlasInventory.stale ||
+      eventsRes?.error ||
       globalRes?.error ||
       placesRes?.error ||
+      placesRes?.statsError ||
       !newsRes?.available
   );
 
@@ -271,7 +274,7 @@ function buildInitialHomeData(payload) {
 
 const fetchCachedInitialHomeData = unstable_cache(
   async () => buildInitialHomeData(await fetchHomeDataPayload()),
-  ["qa-home-initial-data-v7"],
+  ["qa-home-initial-data-v8"],
   {
     revalidate: HOME_DATA_REVALIDATE_SECONDS,
     tags: ["qa-home-data"],
