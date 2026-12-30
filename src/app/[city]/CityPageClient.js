@@ -4930,12 +4930,6 @@ export default function CityPageClient({ indexableContent = null }) {
                 </div>
               </div>
 
-              {getCityExperiences(city).length > 0 && (
-                <div className={`${["map", "guide"].includes(activeCitySection) ? "block" : "hidden"} ${["home", "guide"].includes(effectiveDesktopContentSection) && !isAddComposerActive ? "xl:block" : "xl:hidden"}`}>
-                  <CityExperiencesPanel city={city} />
-                </div>
-              )}
-
               <div className={`${activeCitySection === "guide" ? "block" : "hidden"} ${effectiveDesktopContentSection === "guide" && !isAddComposerActive ? "xl:block" : "xl:hidden"}`}>
                 <CityGuideCluster
                   guideSectionRef={guideSectionRef}
@@ -4947,6 +4941,12 @@ export default function CityPageClient({ indexableContent = null }) {
                   reloadPlaces={reloadPlaces}
                 />
               </div>
+
+              {getCityExperiences(city).length > 0 && (
+                <div className={`${["map", "guide"].includes(activeCitySection) ? "block" : "hidden"} ${["home", "guide"].includes(effectiveDesktopContentSection) && !isAddComposerActive ? "xl:block" : "xl:hidden"}`}>
+                  <CityExperiencesPanel city={city} />
+                </div>
+              )}
 
               <div className={`${activeCitySection === "events" ? "block" : "hidden"} ${effectiveDesktopContentSection === "events" && !isAddComposerActive ? "xl:block" : "xl:hidden"}`}>
                 {selectedEvent && (
