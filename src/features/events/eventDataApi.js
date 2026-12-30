@@ -34,7 +34,22 @@ export function splitGlobalEventsByExpiry(rows = [], todayIso = "") {
 }
 
 export async function fetchEventsData() {
-  const { data, error } = await fetchEventRows(supabase);
+  let result;
+  if (typeof window !== "undefined") {
+    try {
+      const response = await fetch("/api/public-events", { cache: "no-store", signal: AbortSignal.timeout(12000) });
+      if (!response.ok) throw new Error("Event cache unavailable");
+      const payload = await response.json();
+      if (!Array.isArray(payload.data)) throw new Error("Invalid event catalogue");
+      result = { data: payload.data, error: null };
+    } catch {
+      // Preserve list availability if the application's API is unavailable.
+      result = await fetchEventRows(supabase);
+    }
+  } else {
+    result = await fetchEventRows(supabase);
+  }
+  const { data, error } = result;
 
   return {
     data: upcomingPublicEvents((await mergeSeedEventsAsync(data || [])).map((event) => normalizeEventRange(event))),

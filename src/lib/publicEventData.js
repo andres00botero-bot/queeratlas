@@ -1,11 +1,11 @@
 import "server-only";
-import { supabase } from "@/lib/supabase";
+import { fetchCachedEventRows, PUBLIC_EVENTS_CACHE_TAG } from "@/lib/server/publicEventCatalog";
 import { mergeSeedEventsAsync } from "@/lib/seedMerge";
 import { normalizeEventRange } from "@/features/events/eventFormatUtils";
 import { mapGlobalEventRow } from "@/features/events/eventViewUtils";
 import { isUpcomingPublicEvent } from "@/features/events/eventScope";
 
-export const PUBLIC_EVENTS_CACHE_TAG = "qa-public-events";
+export { PUBLIC_EVENTS_CACHE_TAG };
 
 
 function toCalendarEvent(event = {}) {
@@ -33,29 +33,10 @@ function toCalendarEvent(event = {}) {
   };
 }
 
-async function fetchAllEvents() {
-  const pageSize = 1000;
-  const rows = [];
-
-  for (let from = 0; ; from += pageSize) {
-    const result = await supabase
-      .from("events")
-      .select("*")
-      .order("date", { ascending: true })
-      .range(from, from + pageSize - 1);
-
-    if (result.error || (result.data || []).length < pageSize) {
-      return { data: [...rows, ...(result.data || [])], error: result.error };
-    }
-
-    rows.push(...result.data);
-  }
-}
-
 async function loadPublicEventData() {
   const [eventsResult, globalResult] = await Promise.all([
-    fetchAllEvents(),
-    supabase.from("global_events").select("*").order("date", { ascending: true }).order("created_at", { ascending: false }),
+    fetchCachedEventRows(),
+    fetchCachedEventRows("global_events"),
   ]);
 
   const events = (await mergeSeedEventsAsync(eventsResult.data || []))
@@ -76,7 +57,7 @@ async function loadPublicEventData() {
 
 export async function fetchPublicEventData() {
   // The calendar's month and “today” labels are rendered in public HTML.
-  // Keep this query uncached so crawlers and browsers start from the same
-  // current event set rather than a stale ISR snapshot.
+  // Cache only source rows. Apply current-date filtering on every render,
+  // including midnight, without downloading the catalogue again.
   return loadPublicEventData();
 }

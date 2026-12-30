@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { getAuthenticatedRequestContext } from "@/lib/telemetry/serverSupabase";
 import { buildEventPath, buildVenuePath } from "@/lib/seo/entitySlug";
@@ -30,6 +30,11 @@ export async function POST(request) {
     return NextResponse.json({ error: "out-of-scope" }, { status: 403 });
   }
   const base = cityPath(entity.city);
+  revalidateTag("qa-city-entity-counts", { expire: 0 });
+  revalidateTag("atlas-metrics", { expire: 0 });
+  revalidateTag("qa-home-data", { expire: 0 });
+  if (!event) revalidateTag("qa-public-places", { expire: 0 });
+  if (event) revalidateTag("qa-public-events", { expire: 0 });
   revalidatePath(base);
   revalidatePath(event ? buildEventPath(entity.city, entity) : buildVenuePath(entity.city, entity));
   revalidatePath(base + (event ? "/events" : "/directory"));

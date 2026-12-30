@@ -32,9 +32,10 @@ function removeSelectColumn(select, column) {
   return filtered.join(", ");
 }
 
-async function runSelect(client, select, options) {
+async function runSelect(client, select, options, filters) {
   const query = client.from("services");
-  return options ? query.select(select, options) : query.select(select);
+  const selected = options ? query.select(select, options) : query.select(select);
+  return filters?.city ? selected.eq("city", filters.city) : selected;
 }
 
 function normalizeRows(rows = []) {
@@ -53,13 +54,14 @@ export async function fetchServicesQuery({
   client = supabase,
   select = DEFAULT_SERVICE_SELECT,
   options,
+  filters,
 } = {}) {
   let workingSelect = String(select || DEFAULT_SERVICE_SELECT);
   let response = null;
   const droppedColumns = new Set();
 
   for (let attempt = 0; attempt < 8; attempt += 1) {
-    response = await runSelect(client, workingSelect, options);
+    response = await runSelect(client, workingSelect, options, filters);
     if (!response?.error) {
       return {
         data: normalizeRows(response?.data),

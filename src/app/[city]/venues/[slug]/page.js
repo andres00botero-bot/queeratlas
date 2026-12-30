@@ -7,7 +7,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { headers } from "next/headers";
 import { getCityRegistryEntry } from "@/lib/server/cityRegistry";
 import { getEntityLifecycle, normalizeLifecyclePath } from "@/lib/server/entityLifecycle";
-import { fetchPlacesForAtlas } from "@/lib/placesDataApi";
+import { fetchPublicPlaces } from "@/lib/server/publicPlaceData";
 import { cityNameFromConfig, normalizeCityKey } from "@/features/city/checkinFeature";
 import { cityPath } from "@/lib/cityRouting";
 import {
@@ -46,7 +46,7 @@ const findVenueByParams = cache(async (cityParam = "", slugParam = "") => {
 
   const parsed = parseEntitySlug(slug);
   const isDatabaseId = Boolean(parsed.id && !parsed.id.startsWith("seed-"));
-  const { data: allPlaces } = await fetchPlacesForAtlas({
+  const { data: allPlaces } = await fetchPublicPlaces({
     filters: isDatabaseId ? { city, id: parsed.id } : { city },
   });
   const cityPlaces = (Array.isArray(allPlaces) ? allPlaces : []).filter(

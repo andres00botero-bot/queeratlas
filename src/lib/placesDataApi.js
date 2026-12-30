@@ -95,13 +95,28 @@ function normalizeReviewCount(value) {
   return Math.round(numeric);
 }
 
-async function fetchReviewStatsByPlaceId(client, placeIds = []) {
+export async function fetchReviewStatsByPlaceId(client, placeIds = []) {
   const uniquePlaceIds = [...new Set((placeIds || []).map((id) => String(id || "").trim()).filter(Boolean))];
   if (uniquePlaceIds.length === 0) return new Map();
 
   const stats = new Map();
   for (let i = 0; i < uniquePlaceIds.length; i += SUPABASE_PAGE_SIZE) {
     const chunk = uniquePlaceIds.slice(i, i + SUPABASE_PAGE_SIZE);
+    if (typeof client.rpc === "function") {
+      const result = await client.rpc("qa_review_stats_v1", { place_ids: chunk });
+      if (!result.error) {
+        if (!Array.isArray(result.data)) throw new Error("Review statistics unavailable");
+        for (const row of result.data) {
+          const count = Number(row.review_count), total = Number(row.rating_total);
+          if (!Number.isSafeInteger(count) || count < 0 || !Number.isFinite(total)) throw new Error("Invalid review statistics");
+          stats.set(String(row.place_id), { count, total });
+        }
+        continue;
+      }
+      // Compatibility during rollout only. Timeouts/permission errors must
+      // not trigger another expensive read or become a fake zero rating.
+      if (!["PGRST202", "42883"].includes(String(result.error.code))) throw result.error;
+    }
     for (let from = 0; ; from += SUPABASE_PAGE_SIZE) {
       const { data, error } = await client.from("reviews")
         .select("place_id, rating").in("place_id", chunk)

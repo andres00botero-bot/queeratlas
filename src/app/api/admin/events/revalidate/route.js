@@ -24,7 +24,8 @@ export async function POST(request) {
 
   const path = cityPath(body?.city);
   const paths = ["/events/calendar", "/events/off-grid", "/events/happening-soon", "/sitemap-pages.xml", path].filter(Boolean);
-  revalidateTag(PUBLIC_EVENTS_CACHE_TAG, "max");
+  revalidateTag(PUBLIC_EVENTS_CACHE_TAG, { expire: 0 });
+  revalidateTag("qa-city-entity-counts", { expire: 0 });
   for (const item of paths) revalidatePath(item);
 
   return NextResponse.json({ ok: true, revalidated: paths });

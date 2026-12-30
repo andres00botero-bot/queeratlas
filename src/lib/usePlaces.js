@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import { captureOperationalError } from "./monitoring";
 import { logDevError } from "./devLogger";
-import { fetchPlacesQueryWithFallback } from "./placesDataApi";
+import { fetchPlacesQueryWithFallback, fetchReviewStatsByPlaceId } from "./placesDataApi";
 import {
   buildPlaceVibeDualWriteFields,
   inferVibeTagsFromLegacyVibe,
@@ -97,27 +97,6 @@ function formatSupabaseError(error) {
   return JSON.stringify(details);
 }
 
-async function fetchReviewRowsByPlaceId(client, placeIds = []) {
-  const uniquePlaceIds = [...new Set((placeIds || []).map((id) => String(id || "").trim()).filter(Boolean))];
-  const rows = [];
-
-  for (let i = 0; i < uniquePlaceIds.length; i += SUPABASE_PAGE_SIZE) {
-    const chunk = uniquePlaceIds.slice(i, i + SUPABASE_PAGE_SIZE);
-    const { data, error } = await client
-      .from("reviews")
-      .select("place_id, rating")
-      .in("place_id", chunk);
-
-    if (error) {
-      return { data: rows, error };
-    }
-
-    rows.push(...(Array.isArray(data) ? data : []));
-  }
-
-  return { data: rows, error: null };
-}
-
 function toOperationalError(error) {
   if (error instanceof Error) return error;
   if (!error) return new Error("Unknown error");
@@ -202,7 +181,7 @@ export function usePlaces(city, { enabled = true } = {}) {
     setLoadError("");
 
     let placeRows = [];
-    let reviewRows = [];
+    let reviewStats = null;
     let statsRows = null;
     let statsError = null;
 
@@ -225,19 +204,11 @@ export function usePlaces(city, { enabled = true } = {}) {
         .map((row) => String(row?.id || "").trim())
         .filter(Boolean);
 
-      if (placeIds.length > 0) {
-        const { data: reviewsData, error: reviewsError } = await fetchReviewRowsByPlaceId(supabase, placeIds);
-
-        if (reviewsError) {
-          logDevError("Reviews query error:", formatSupabaseError(reviewsError));
-          captureOperationalError("reviews_query_fail", toOperationalError(reviewsError), {
-            city: String(city || ""),
-          });
-        }
-
-        reviewRows = Array.isArray(reviewsData) ? reviewsData : [];
-      } else {
-        reviewRows = [];
+      try {
+        reviewStats = await fetchReviewStatsByPlaceId(supabase, placeIds);
+      } catch (reviewsError) {
+        logDevError("Reviews query error:", formatSupabaseError(reviewsError));
+        captureOperationalError("reviews_query_fail", toOperationalError(reviewsError), { city: String(city || "") });
       }
     } catch (networkError) {
       logDevError("Network error while loading places:", networkError);
@@ -249,7 +220,7 @@ export function usePlaces(city, { enabled = true } = {}) {
       return;
     }
 
-    {
+    if (!reviewStats) {
       const statsRes = await fetchPlacesQueryWithFallback({
         select: "*",
         filters: city ? { city } : undefined,
@@ -348,19 +319,7 @@ export function usePlaces(city, { enabled = true } = {}) {
         ]),
     );
 
-    const statsByPlaceId = reviewRows.reduce((acc, row) => {
-      const placeId = String(row?.place_id || "");
-      if (!placeId) return acc;
-      if (!acc[placeId]) {
-        acc[placeId] = { total: 0, count: 0 };
-      }
-      const numericRating = Number(row?.rating);
-      if (Number.isFinite(numericRating) && numericRating > 0) {
-        acc[placeId].total += numericRating;
-        acc[placeId].count += 1;
-      }
-      return acc;
-    }, {});
+    const statsByPlaceId = Object.fromEntries(reviewStats || []);
 
     const placeIdentityById = new Map(
       placeRows
@@ -425,7 +384,7 @@ export function usePlaces(city, { enabled = true } = {}) {
         Number.isFinite(rowAvgRatingRaw) && rowAvgRatingRaw > 0 ? rowAvgRatingRaw : null;
       const computedAvgRating =
         fallbackStat.count > 0 ? Number((fallbackStat.total / fallbackStat.count).toFixed(1)) : null;
-      const reviewCount = rowReviewCount > 0 ? rowReviewCount : fallbackStat.count;
+      const reviewCount = rowReviewCount > 0 ? rowReviewCount : reviewStats || statsRows ? fallbackStat.count : null;
       const avgRating = rowAvgRating ?? computedAvgRating;
 
       const byId = placeLinkById.get(String(row.id || ""));

@@ -2,8 +2,10 @@ import { descriptionPlainText } from "@/lib/descriptionFormat";
 import "server-only";
 
 import { cache } from "react";
-import { fetchPlacesForAtlas } from "@/lib/placesDataApi";
-import { fetchEventsData } from "@/features/events/eventDataApi";
+import { fetchPublicPlaces } from "@/lib/server/publicPlaceData";
+import { fetchCachedEventRows } from "@/lib/server/publicEventCatalog";
+import { mergeSeedEventsAsync } from "@/lib/seedMerge";
+import { upcomingPublicEvents } from "@/features/events/eventScope";
 import { fetchServicesQuery } from "@/lib/servicesDataApi";
 import { cityGuideConfig } from "@/lib/cityGuides";
 import { hasLocalizedCityGuide, getLocalizedCityGuide } from "@/lib/cityGuideTranslations";
@@ -458,14 +460,15 @@ export const loadCityDiscoveryData = cache(async (city = "", topic = "", locale 
   const cityKey = normalizeCityKey(city);
   const todayIso = new Date().toISOString().slice(0, 10);
   const [placesResponse, eventsResponse, servicesResponse] = await Promise.all([
-    fetchPlacesForAtlas({ filters: { city: cityKey } }),
-    fetchEventsData(),
-    fetchServicesQuery(),
+    fetchPublicPlaces({ filters: { city: cityKey } }),
+    fetchCachedEventRows(),
+    fetchServicesQuery({ filters: { city: cityKey } }),
   ]);
 
   const belongsToCity = (entity) => normalizeCityKey(entity?.city || "") === cityKey;
   const places = (Array.isArray(placesResponse?.data) ? placesResponse.data : []).filter(belongsToCity);
-  const events = (Array.isArray(eventsResponse?.data) ? eventsResponse.data : []).filter(belongsToCity);
+  const events = upcomingPublicEvents((await mergeSeedEventsAsync(eventsResponse?.data || []))
+    .map((event) => normalizeEventRange(event))).filter(belongsToCity);
   const services = (Array.isArray(servicesResponse?.data) ? servicesResponse.data : []).filter(belongsToCity);
   const selection = selectCityDiscoveryResults({ city: cityKey, topic, places, events, services, todayIso, locale });
 
