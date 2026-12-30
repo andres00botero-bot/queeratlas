@@ -12,6 +12,8 @@ A7-uppföljning: både suggest och retrieve kräver verifierad medlemssession, b
 
 A8, RLS/index-uppföljning: migreringen `rls_index_optimization_v1` är applicerad. Auth-initplan-varningar 111→0 och indexdubbletter 3→0. Fem identiska profilpolicyer borttagna; samtliga 216 kvarvarande policyers roller, kommandon, typ och villkor verifierades mot förhandskatalogen, med endast auth-cachningen normaliserad. Nio kontroller passerade. Olika överlappande regler har behållits (44 Advisor-fynd), och separata funktions-search_path-varningar ingick inte i denna ändring. Se `docs/security/rls-index-optimization.md`.
 
+Search_path-uppföljning: `function_search_path_hardening_v1` är applicerad för de 18 granskade signaturerna. Varningarna har gått från 18 till 0. Exakt pg_proc-jämförelse visar endast den avsedda konfigurationsändringen; kroppar, standardparametrar, rättigheter, ägare, OID och säkerhetsflaggor är oförändrade. De 13 anslutna triggerdefinitionerna och read-only-kontrollresultaten är också oförändrade. Tio kontroller passerade. Se `docs/security/function-search-path-hardening.md`.
+
 ## Omfattning och evidens
 
 - Inventering av src (597 filer) och API-rutter. Riktad läsning av autentisering/återställning, admin- och ambassadörskontroller, kontoradering, bildgalleri, kalender, kontakt, dataladdning, statistik, publiceringsfilter, formatterad text och SEO/språk.
