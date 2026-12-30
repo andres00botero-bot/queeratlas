@@ -3489,6 +3489,12 @@ export const BOOKING_AFFILIATE_PHASE_ONE = [
   {placeId:"7409",city:"birmingham",hotelName:"City View Apartments Birmingham City Centre",bookingUrl:"https://www.booking.com/hotel/gb/city-view-apartments-birmingham.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-29"},
   {placeId:"7410",city:"birmingham",hotelName:"Holiday Inn Birmingham City Centre by IHG",bookingUrl:"https://www.booking.com/hotel/gb/birmingham-city.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-29"},
   {placeId:"7411",city:"birmingham",hotelName:"EasyHotel Birmingham City Centre",bookingUrl:"https://www.booking.com/hotel/gb/easyhotel-birmingham.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-29"},
+  {placeId:"7427",city:"stockholm",hotelName:"Hellstens Glashus",bookingUrl:"https://www.booking.com/hotel/se/hellstens-glashus.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-30"},
+  {placeId:"7428",city:"stockholm",hotelName:"Clarion Hotel Stockholm",bookingUrl:"https://www.booking.com/hotel/se/clarion-stockholm.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-30"},
+  {placeId:"7429",city:"stockholm",hotelName:"Hilton Stockholm Slussen",bookingUrl:"https://www.booking.com/hotel/se/hilton-stockholm-slussen.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-30"},
+  {placeId:"7430",city:"stockholm",hotelName:"Hôtel Reisen – The Unbound Collection by Hyatt",bookingUrl:"https://www.booking.com/hotel/se/first-reisen.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-30"},
+  {placeId:"7431",city:"stockholm",hotelName:"Hobo Stockholm",bookingUrl:"https://www.booking.com/hotel/se/hobo.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-30"},
+  {placeId:"7432",city:"stockholm",hotelName:"STF Stockholm Skeppsholmen Vandrarhem",bookingUrl:"https://www.booking.com/hotel/se/af-chapman.html",matchStatus:"approved_for_local_pilot",checkedAt:"2026-12-30"},
 ];
 
 export const BOOKING_AFFILIATE_PHASE_ONE_READY_FOR_CJ_REVIEW = BOOKING_AFFILIATE_PHASE_ONE.filter(
