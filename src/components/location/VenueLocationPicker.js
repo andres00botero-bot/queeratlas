@@ -8,6 +8,14 @@ import {
 } from "@/lib/cityGeocodingContext";
 import { loadMapboxGl } from "@/lib/mapboxGlLoader";
 import { useMapboxStylesheet } from "@/lib/useMapboxStylesheet";
+import { supabase } from "@/lib/supabase";
+
+async function authenticatedGeocodeFetch(url, options = {}) {
+  const { data, error } = await supabase.auth.getSession();
+  if (error || !data?.session?.access_token) throw new Error("Please sign in again to search for an address.");
+  if (options.signal?.aborted) throw new DOMException("Address search cancelled", "AbortError");
+  return fetch(url, { ...options, headers: { Authorization: `Bearer ${data.session.access_token}` }, cache: "no-store" });
+}
 
 function createSessionToken() {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -118,7 +126,7 @@ export default function VenueLocationPicker({
           sessionToken: sessionTokenRef.current,
         });
         if (allowOutsideCity) params.set("allowOutsideCity", "true");
-        const response = await fetch(`/api/geocode/suggest?${params}`, { signal: controller.signal });
+        const response = await authenticatedGeocodeFetch(`/api/geocode/suggest?${params}`, { signal: controller.signal });
         const payload = await readJsonResponse(response, "Address search failed.");
         if (!response.ok) throw new Error(payload?.error || "Address search failed.");
         setSuggestions(Array.isArray(payload?.suggestions) ? payload.suggestions : []);
@@ -133,7 +141,7 @@ export default function VenueLocationPicker({
       } finally {
         if (!controller.signal.aborted) setIsSearching(false);
       }
-    }, 320);
+    }, 450);
 
     return () => {
       clearTimeout(timer);
@@ -242,7 +250,7 @@ export default function VenueLocationPicker({
         sessionToken: sessionTokenRef.current,
       });
       if (allowOutsideCity) params.set("allowOutsideCity", "true");
-      const response = await fetch(`/api/geocode/retrieve?${params}`);
+      const response = await authenticatedGeocodeFetch(`/api/geocode/retrieve?${params}`);
       const payload = await readJsonResponse(response, "Could not retrieve the selected address.");
       if (!response.ok) throw new Error(payload?.error || "Could not retrieve the selected address.");
       if (!allowOutsideCity && !isCoordinateInsideBounds(payload, cityContext.bounds)) {

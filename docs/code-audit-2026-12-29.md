@@ -8,6 +8,8 @@ Nästa godkända implementation: A5 och A6 åtgärdade i appkoden. Omdömen pagi
 
 A4-uppföljning: startsidan använder nu `qa_home_summary_v1` och gemensam inventory använder grupperade SQL-räknare. Ingen hel katalog eller enskilda review-rader laddas för startsidan. Aktuella lokala funktioner, nyheter, utvald venue och sökvägar behålls med kompakta stadssammanfattningar. Migrationen är applicerad och live-svaret mätt, med begränsningar dokumenterade i `docs/homepage-data-loading.md`. Riktade kontroller och lint passerade; bredare search-trust nådde 45-sekundersgränsen. A7–A10 återstår.
 
+A7-uppföljning: både suggest och retrieve kräver verifierad medlemssession, bounded input och en gemensam atomisk serverkvot innan Mapbox får anropas. Mapbox har en delad 6-sekundersdeadline; Search Box använder bara Geocoding v6 som reserv, i stället för två normala parallellanrop. Geocode-quota-v1 är applicerad live; privata kvottabeller/RLS och service-only RPC-grants verifierade. Sex kontroller inklusive lint passerade utan betalda provideranrop. Skyddets gränser och reservvägar beskrivs i `docs/security/geocoding-protection.md`; detta är ingen global Mapbox-kontobudget. A8–A10 återstår.
+
 ## Omfattning och evidens
 
 - Inventering av src (597 filer) och API-rutter. Riktad läsning av autentisering/återställning, admin- och ambassadörskontroller, kontoradering, bildgalleri, kalender, kontakt, dataladdning, statistik, publiceringsfilter, formatterad text och SEO/språk.

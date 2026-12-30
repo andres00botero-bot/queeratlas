@@ -1,4 +1,5 @@
 import { resolveServerCityGeocodingContext } from "@/lib/server/cityGeocodingContext";
+import { authorizeGeocode, geocodeReply, geocodeSignal, reserveGeocodeQuota, validGeocodeInput } from "@/lib/server/geocodeGuard";
 
 export const runtime = "nodejs";
 
@@ -43,7 +44,7 @@ function mergeSuggestions(primary, secondary, context) {
     .slice(0, 12);
 }
 
-async function searchGeocodingV6({ accessToken, context, query, allowOutsideCity }) {
+async function searchGeocodingV6({ accessToken, context, query, allowOutsideCity, signal }) {
   const contextualQuery = allowOutsideCity
     ? [query, context.country].filter(Boolean).join(", ")
     : [query, context.city, context.country].filter(Boolean).join(", ");
@@ -59,10 +60,11 @@ async function searchGeocodingV6({ accessToken, context, query, allowOutsideCity
   if (!allowOutsideCity && context.bounds) params.set("bbox", formatBounds(context.bounds));
   const response = await fetch(`https://api.mapbox.com/search/geocode/v6/forward?${params}`, {
     cache: "no-store",
+    signal,
   });
   if (!response.ok) {
     console.error("[api/geocode/suggest] Mapbox geocoding request failed", { status: response.status });
-    return [];
+    return null;
   }
   const payload = await response.json();
   return (payload?.features || []).map((feature) => {
@@ -84,14 +86,21 @@ async function searchGeocodingV6({ accessToken, context, query, allowOutsideCity
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
+  if (!validGeocodeInput(searchParams, "suggest")) return geocodeReply({ error: "Enter a valid address and city." }, 400);
+  const identity = await authorizeGeocode(request);
+  if (identity.response) return identity.response;
+  const limited = await reserveGeocodeQuota(identity.userId, 2);
+  if (limited) return limited;
   const query = String(searchParams.get("q") || "").trim();
   const sessionToken = String(searchParams.get("sessionToken") || "").trim();
   const allowOutsideCity = searchParams.get("allowOutsideCity") === "true";
-  const context = await resolveServerCityGeocodingContext(searchParams.get("city"));
-  const accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || process.env.MAPBOX_TOKEN || "";
+  const accessToken = process.env.MAPBOX_TOKEN || process.env.NEXT_PUBLIC_MAPBOX_TOKEN || "";
+  let context;
+  try { context = await resolveServerCityGeocodingContext(searchParams.get("city")); }
+  catch { return geocodeReply({ error: "Address search is temporarily unavailable." }, 503); }
 
   if (query.length < 3 || !sessionToken || !context.city || !context.center || !accessToken) {
-    return Response.json({ suggestions: [] });
+    return geocodeReply({ suggestions: [] });
   }
 
   const params = new URLSearchParams({
@@ -108,17 +117,13 @@ export async function GET(request) {
   }
 
   try {
-    const [searchboxResponse, geocodingSuggestions] = await Promise.all([
-      fetch(`https://api.mapbox.com/search/searchbox/v1/suggest?${params}`, {
-        cache: "no-store",
-      }),
-      context.bounds ? searchGeocodingV6({ accessToken, context, query, allowOutsideCity }) : Promise.resolve([]),
-    ]);
-    if (searchboxResponse.status === 402) {
+    const signal = geocodeSignal(request);
+    const searchboxResponse = await fetch(`https://api.mapbox.com/search/searchbox/v1/suggest?${params}`, { cache: "no-store", signal });
+    if ([402,429].includes(searchboxResponse.status)) {
       console.error("[api/geocode/suggest] Mapbox Search Box payment required");
-      return Response.json(
+      return geocodeReply(
         { error: "Address suggestions are temporarily unavailable because the map service needs attention." },
-        { status: 503 },
+        503,
       );
     }
     const payload = searchboxResponse.ok ? await searchboxResponse.json() : { suggestions: [] };
@@ -130,13 +135,14 @@ export async function GET(request) {
       provider: "mapbox-searchbox",
       secondary: item.place_formatted || item.full_address || "",
     })).filter((item) => item.id && item.address);
-    const addressLikeQuery = /\d/.test(query);
-    const suggestions = addressLikeQuery
-      ? mergeSuggestions(geocodingSuggestions, searchboxSuggestions, context)
-      : mergeSuggestions(searchboxSuggestions, geocodingSuggestions, context);
-    return Response.json({ suggestions });
+    // Keep global/legacy address coverage, but do not pay for a second API when
+    // Search Box has already supplied usable results for this interaction.
+    const geocodingSuggestions = !searchboxSuggestions.length && context.bounds
+      ? await searchGeocodingV6({ accessToken, context, query, allowOutsideCity, signal }) : [];
+    if (!searchboxResponse.ok && geocodingSuggestions === null) return geocodeReply({ error: "Address search is temporarily unavailable." }, 502);
+    return geocodeReply({ suggestions: mergeSuggestions(searchboxSuggestions, geocodingSuggestions || [], context) });
   } catch (error) {
-    console.error("[api/geocode/suggest] failed", { error: String(error) });
-    return Response.json({ error: "Address suggestions are temporarily unavailable." }, { status: 502 });
+    console.error("[api/geocode/suggest] failed", { code: error?.name });
+    return geocodeReply({ error: "Address suggestions are temporarily unavailable. You can place the pin manually." }, 502);
   }
 }
