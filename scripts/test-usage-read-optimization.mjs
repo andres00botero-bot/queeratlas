@@ -70,7 +70,7 @@ const unstable_cache=(load,keys,options)=>{
     const value=await load(...args); store.set(key,value); return value;
   };
 };
-const sourceRows=Array.from({length:401},(_,i)=>({id:i+1,name:`Event ${i}`,date:"2099-01-01",event_intel:{queue_wait:"All intelligence retained",source_excerpt:"x".repeat(6000)}}));
+const sourceRows=Array.from({length:1001},(_,i)=>({id:i+1,name:`Event ${i}`,date:"2099-01-01",event_intel:{queue_wait:"All intelligence retained",source_excerpt:"x".repeat(6000)}}));
 const createClient=(url,key,options)=>{
   creates++; assert.equal(options.auth.persistSession,false);assert.equal(options.auth.autoRefreshToken,false);
   assert.equal(options.auth.detectSessionInUrl,false);assert.equal(typeof options.global.fetch,"function");
@@ -86,16 +86,22 @@ source=source.replace('import "server-only";','')
 globalThis.__usageFixture={unstable_cache,createClient};
 const {fetchCachedEventRows}=await moduleFrom(source);
 const [a,b]=await Promise.all([fetchCachedEventRows(),fetchCachedEventRows()]);
-assert.equal(reads,3); assert.equal(creates,1); assert.equal(a.data.length,401); assert.deepEqual(a.data,b.data);
+assert.equal(reads,2); assert.equal(creates,1); assert.equal(a.data.length,1001); assert.deepEqual(a.data,b.data);
 assert.deepEqual(a.data[0].event_intel,sourceRows[0].event_intel);
 assert.ok(Buffer.byteLength(JSON.stringify(sourceRows))>2*1024*1024);
 assert.ok([...store.values()].every(value=>Buffer.byteLength(JSON.stringify(value))<2*1024*1024));
-await fetchCachedEventRows();assert.equal(reads,3,"Warm requests must not touch Supabase");
+await fetchCachedEventRows();assert.equal(reads,2,"Warm requests must not touch Supabase");
+const tail=sourceRows.splice(912);
+store.clear();
+const beforeSmall=reads;
+assert.equal((await fetchCachedEventRows()).data.length,912);
+assert.equal(reads-beforeSmall,1,"The current 912-event catalogue must require one DB read, not five");
+sourceRows.push(...tail);
 store.clear();version=2;
 assert.equal((await fetchCachedEventRows()).data[0].version,2,"Invalidation must expose new data");
 store.clear();fail=true;
 assert.ok((await fetchCachedEventRows()).error);assert.equal(store.size,0,"Failure must not be cached");
-fail=false;assert.equal((await fetchCachedEventRows()).data.length,401);
+fail=false;assert.equal((await fetchCachedEventRows()).data.length,1001);
 await assert.rejects(fetchCachedEventRows("member_profiles"),/Invalid event/);
 let today="2099-01-01";
 globalThis.__usageFixture.calendar={
@@ -109,7 +115,7 @@ let calendar=await read("src/lib/publicEventData.js");
 calendar=calendar.replace(/^import "server-only";\r?\n/gm,'')
   .replace(/^import \{ ([^}]+) \} from [^;]+;/gm,(_,names)=>`const { ${names} } = globalThis.__usageFixture.calendar;`);
 const {fetchPublicEventData}=await moduleFrom(calendar);
-assert.equal((await fetchPublicEventData()).events.length,401);
+assert.equal((await fetchPublicEventData()).events.length,1001);
 const readsBeforeMidnight=reads;
 today="2099-01-02";
 assert.equal((await fetchPublicEventData()).events.length,0,"Date filtering must run again over warm source rows");

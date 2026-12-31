@@ -5,7 +5,9 @@ import { gzip, gunzip } from "node:zlib";
 import { promisify } from "node:util";
 
 export const PUBLIC_EVENTS_CACHE_TAG = "qa-public-events";
-const PAGE_SIZE = 200;
+// Match PostgREST's 1000-row limit. The complete snapshot is compressed below,
+// so smaller DB pages do not help the cache limit; they only multiply reads.
+const PAGE_SIZE = 1000;
 let client;
 const pending = new Map();
 const compress = promisify(gzip);

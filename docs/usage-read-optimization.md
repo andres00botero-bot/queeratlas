@@ -18,3 +18,11 @@ Investigation on 30 December 2026 found 330.134GB uncached egress in the current
 Shared source reads use a dedicated stateless public client: no service key, browser session, forwarded cookies or Authorization header. Both new SQL functions are stable SECURITY INVOKER, pin an empty search_path, retain all existing table RLS and expose no review text/member fields. No table data, indexes, policies or memberships are deleted or changed.
 
 This reduces future Supabase catalogue transfers; it does not erase the 330GB already recorded. Compare daily egress and endpoint counts after release with the baseline above. Bot/build/tool traffic versus normal visits still needs separate attribution; a Node user agent alone does not establish abuse. No savings percentage is promised before observing production traffic.
+
+## 31 December follow-up: event request count
+
+Equal 00:00–08:00 UTC windows on 30/31 December showed event calls increasing from 7166 to 8284 while daily database egress fell. The new source cache used 200-row pages unnecessarily: logs on 31 December show 931–934 successful Node calls at each offset 0/200/400/600/800. These are five reads per complete cache fill, not five complete catalogue downloads. Browser broad 1000-row calls fell from 1679 to 984; their exact origin (older open clients or fallback) was not established. Do not equate an increase in request count with an increase in transferred bytes.
+
+The source now uses 1000-row pages, matching the existing PostgREST limit. A 912-event cache fill needs one read instead of five (80% fewer calls for that operation only). The already compressed complete snapshot still retains every event field and intelligence, and catalogues larger than 1000 still paginate completely. Cache TTL, public RLS identity, invalidation and date filtering remain unchanged.
+
+Overlapping browser event loads now share their API request and, on outage, one fallback scan. The shared promise is discarded on success or failure; later refreshes, including refresh after a save, are fresh. This does not cache member data or suppress the direct fallback needed for availability.

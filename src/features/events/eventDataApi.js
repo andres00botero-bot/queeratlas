@@ -5,6 +5,7 @@ import { normalizeEventRange } from "@/features/events/eventFormatUtils";
 import { mapGlobalEventRow } from "@/features/events/eventViewUtils";
 import { fetchEventRows } from "./fetchEventRows.js";
 import { upcomingPublicEvents } from "./eventScope.js";
+import { createPendingLoad } from "../../lib/pendingLoad.js";
 
 const LEGACY_GLOBAL_EVENTS_KEY = "qa_global_events";
 
@@ -33,22 +34,24 @@ export function splitGlobalEventsByExpiry(rows = [], todayIso = "") {
   return { active, expiredIds };
 }
 
-export async function fetchEventsData() {
-  let result;
-  if (typeof window !== "undefined") {
-    try {
-      const response = await fetch("/api/public-events", { cache: "no-store", signal: AbortSignal.timeout(12000) });
-      if (!response.ok) throw new Error("Event cache unavailable");
-      const payload = await response.json();
-      if (!Array.isArray(payload.data)) throw new Error("Invalid event catalogue");
-      result = { data: payload.data, error: null };
-    } catch {
-      // Preserve list availability if the application's API is unavailable.
-      result = await fetchEventRows(supabase);
-    }
-  } else {
-    result = await fetchEventRows(supabase);
+const loadBrowserEventRows = createPendingLoad(async () => {
+  try {
+    const response = await fetch("/api/public-events", { cache: "no-store", signal: AbortSignal.timeout(12000) });
+    if (!response.ok) throw new Error("Event cache unavailable");
+    const payload = await response.json();
+    if (!Array.isArray(payload.data)) throw new Error("Invalid event catalogue");
+    return { data: payload.data, error: null };
+  } catch {
+    // Share an overlapping fallback as well, but retain no fulfilled result
+    // or error: the next refresh after a save must always be fresh.
+    return fetchEventRows(supabase);
   }
+});
+
+export async function fetchEventsData() {
+  const result = typeof window !== "undefined"
+    ? await loadBrowserEventRows()
+    : await fetchEventRows(supabase);
   const { data, error } = result;
 
   return {

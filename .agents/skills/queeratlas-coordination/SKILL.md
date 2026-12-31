@@ -17,6 +17,8 @@ For a handoff, repeat the original customer action and inspect the visible resul
 
 For database read optimizations, verify the actual application's public/API role and its unchanged timeout, including a cold request. SQL Editor execution with an extended timeout is not acceptance evidence. Check the returned counters and local-content fields together, and verify that failed or empty fallbacks cannot be cached as complete successful data. This prevents a technically correct aggregate from silently removing homepage features under the real request budget.
 
+Measure requests per complete cache fill as well as payload size. Smaller database pages can multiply requests without reducing total bytes or the final cache entry size. Compare the real current catalogue size and an over-limit/exact-boundary fixture, and distinguish page requests from full catalogue loads in usage reports. The event follow-up on 31 December 2026 caught five 200-row reads per 912-event fill; 1000-row pages restore one read while the compressed whole snapshot preserves intelligence.
+
 ## Product strategy
 
 For QueerAtlas product strategy, own the links between community insight, web and app design, search discovery, and revenue. Choose the lenses relevant to the decision.
