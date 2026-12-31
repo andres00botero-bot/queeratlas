@@ -32,13 +32,14 @@ function removeSelectColumn(select, column) {
   return filtered.join(", ");
 }
 
-async function runSelect(client, select, options, filters) {
+async function runSelect(client, select, options, filters, range) {
   const query = client.from("services");
-  const selected = options ? query.select(select, options) : query.select(select);
-  return filters?.city ? selected.eq("city", filters.city) : selected;
+  let selected = options ? query.select(select, options) : query.select(select);
+  if (filters?.city) selected = selected.eq("city", filters.city);
+  return range ? selected.order("id", { ascending: true }).range(range.from, range.to) : selected;
 }
 
-function normalizeRows(rows = []) {
+export function normalizeServiceRows(rows = []) {
   const safeRows = Array.isArray(rows) ? rows : [];
   return safeRows.map((row) => ({
     ...row,
@@ -55,16 +56,18 @@ export async function fetchServicesQuery({
   select = DEFAULT_SERVICE_SELECT,
   options,
   filters,
+  range,
+  normalize = true,
 } = {}) {
   let workingSelect = String(select || DEFAULT_SERVICE_SELECT);
   let response = null;
   const droppedColumns = new Set();
 
   for (let attempt = 0; attempt < 8; attempt += 1) {
-    response = await runSelect(client, workingSelect, options, filters);
+    response = await runSelect(client, workingSelect, options, filters, range);
     if (!response?.error) {
       return {
-        data: normalizeRows(response?.data),
+        data: normalize ? normalizeServiceRows(response?.data) : Array.isArray(response?.data) ? response.data : [],
         error: null,
         count: response?.count ?? null,
         tableMissing: false,
@@ -103,10 +106,21 @@ export async function fetchServicesQuery({
   }
 
   return {
-    data: normalizeRows(response?.data),
+    data: normalize ? normalizeServiceRows(response?.data) : Array.isArray(response?.data) ? response.data : [],
     error: response?.error ?? null,
     count: response?.count ?? null,
     tableMissing: false,
     droppedColumns: [...droppedColumns],
   };
+}
+
+export async function fetchServicesForCity({ city, client = supabase, select = DEFAULT_SERVICE_SELECT, normalize = true } = {}) {
+  const key = String(city || "").trim();
+  if (!key) throw new Error("A city is required for service reads");
+  const rows = [];
+  for (let from = 0; ; from += 1000) {
+    const result = await fetchServicesQuery({ client, select, normalize, filters: { city: key }, range: { from, to: from + 999 } });
+    rows.push(...(result.data || []));
+    if (result.error || result.data.length < 1000) return { ...result, data: rows };
+  }
 }

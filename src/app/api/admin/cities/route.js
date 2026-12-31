@@ -165,6 +165,7 @@ export async function POST(request) {
   if (error) return failure(error.message, error.code === "23505" ? 409 : 500);
 
   await client.rpc("qa_refresh_city_seo_status", { target_slug: slug });
+  revalidateTag("qa-cities", { expire: 0 });
   revalidateTag(ATLAS_METRICS_CACHE_TAG, "max");
   revalidateTag("qa-home-data", "max");
   revalidatePath("/");
@@ -251,6 +252,7 @@ export async function PATCH(request) {
   revalidateTag(ATLAS_METRICS_CACHE_TAG, "max");
   revalidateTag("qa-home-data", "max");
   revalidatePath("/");
+  revalidateTag("qa-cities", { expire: 0 });
   revalidatePath(`/${existing.slug}`);
   revalidatePath("/cities");
   revalidatePath("/sitemap-pages.xml");

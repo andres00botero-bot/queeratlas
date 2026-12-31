@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "./supabase";
 import { captureOperationalError } from "./monitoring";
 import { logDevError } from "./devLogger";
@@ -11,6 +11,7 @@ import {
 } from "./vibeTaxonomy";
 import { hasVenueIntel } from "./venueIntel";
 import { createRefreshQueue } from "./refreshQueue";
+import { shouldRefreshCityPlaces, shouldRefreshCityReviews } from "./cityRealtimeRefresh.js";
 
 const PLACE_SELECT_FIELDS_WITH_LEGACY_ID =
   "id, legacy_seed_id, name, type, city, lat, lng, description, vibe, vibe_tags, legacy_vibe_user_set, hours, link, location, venue_intel, seo_indexable, seo_quality_status";
@@ -165,6 +166,7 @@ function resolveBestPlaceCandidate(candidates = [], place = {}) {
 }
 
 export function usePlaces(city, { enabled = true } = {}) {
+  const visiblePlaceIdsRef = useRef(null);
   const [places, setPlaces] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -428,6 +430,7 @@ export function usePlaces(city, { enabled = true } = {}) {
       };
     });
 
+    visiblePlaceIdsRef.current = { city, ids: new Set(mergedRows.map((place) => String(place.id))) };
     setPlaces(mergedRows);
     setIsLoading(false);
   }, [city, enabled]);
@@ -451,6 +454,8 @@ export function usePlaces(city, { enabled = true } = {}) {
       }
     });
     const refresh = () => { void queuedRefresh(); };
+    const visibleIds = () => visiblePlaceIdsRef.current?.city === city ? visiblePlaceIdsRef.current.ids : null;
+    visiblePlaceIdsRef.current = null;
     queueMicrotask(refresh);
 
     const channel = supabase
@@ -458,12 +463,16 @@ export function usePlaces(city, { enabled = true } = {}) {
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "places" },
-        refresh
+        (payload) => {
+          if (shouldRefreshCityPlaces(payload, city, visibleIds())) refresh();
+        }
       )
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "reviews" },
-        refresh
+        (payload) => {
+          if (!city || shouldRefreshCityReviews(payload, visibleIds())) refresh();
+        }
       )
       .subscribe();
 

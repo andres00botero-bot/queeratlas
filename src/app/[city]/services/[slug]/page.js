@@ -19,7 +19,7 @@ import { QA_ORGANIZATION_ID, QA_WEBSITE_ID } from "@/lib/seo/entityAuthority";
 import { normalizeLocale } from "@/lib/i18n/locales";
 import { localePath, localizedAlternates, localizedOpenGraphUrl, openGraphLocale } from "@/lib/seo/localizedSeo";
 import { evaluateServiceSeoQuality } from "@/lib/seo/entityIndexing";
-import { supabase } from "@/lib/supabase";
+import { fetchPublicServices } from "@/lib/server/publicServiceData";
 import {
   buildServicePath,
   normalizeCitySlug,
@@ -43,16 +43,15 @@ const findServiceByParams = cache(async (cityParam = "", slugParam = "") => {
   const parsed = parseEntitySlug(slug);
   let rows = [];
   try {
-    let query = supabase.from("services").select("*").eq("city", city);
-    if (parsed.id) query = query.eq("id", parsed.id).limit(1);
-    const { data } = await query;
+    const { data } = await fetchPublicServices({ city, raw: true });
     rows = Array.isArray(data) ? data : [];
   } catch {
     rows = [];
   }
 
   const service = rows.find(
-    (row) => normalizeCitySlug(row?.city) === city && serviceMatchesSlug(row, slug),
+    (row) => (!parsed.id || String(row.id) === String(parsed.id)) &&
+      normalizeCitySlug(row?.city) === city && serviceMatchesSlug(row, slug),
   ) || null;
   return { city, service, coreConfig };
 });

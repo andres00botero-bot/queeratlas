@@ -1,4 +1,6 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
+import { createPendingLoad } from "../pendingLoad.js";
 
 import { cityCoreConfig } from "@/lib/cityCore";
 import { normalizeRegistryCity, normalizeRegistrySlug } from "@/lib/cityRegistryShared";
@@ -33,8 +35,11 @@ async function loadDynamicRows() {
   }
 }
 
+const cachedDynamicRows = createPendingLoad(unstable_cache(loadDynamicRows,
+  ["qa-published-city-registry-v1"], { revalidate: 60, tags: ["qa-cities", "atlas-metrics"] }));
+
 export async function listCityRegistry({ indexableOnly = false } = {}) {
-  const dynamicRows = await loadDynamicRows();
+  const dynamicRows = await cachedDynamicRows();
   const merged = new Map(STATIC_ROWS.map((row) => [row.key, row]));
   dynamicRows.forEach((row) => merged.set(row.key, row));
   const rows = Array.from(merged.values());
@@ -46,6 +51,6 @@ export async function getCityRegistryEntry(value) {
   if (!slug) return null;
   const staticRow = STATIC_ROWS.find((row) => row.key === slug);
   if (staticRow) return staticRow;
-  const rows = await loadDynamicRows();
+  const rows = await cachedDynamicRows();
   return rows.find((row) => row.key === slug) || null;
 }

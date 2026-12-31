@@ -9,7 +9,8 @@ import { notFound } from "next/navigation";
 import EditorialDisclosure from "@/components/editorial/EditorialDisclosure";
 import { hotelGuide } from "@/lib/i18n/hotelGuide";
 import CityDiscoveryResults from "@/components/city/CityDiscoveryResults";
-import { loadSeoEntityInventory } from "@/lib/seo/entityInventory";
+import { fetchPublicPlaces } from "@/lib/server/publicPlaceData";
+import { isPublishedHotel } from "@/lib/seo/entityIndexing";
 import { buildVenuePath, normalizeCitySlug } from "@/lib/seo/entitySlug";
 import { getCityRegistryEntry } from "@/lib/server/cityRegistry";
 import { getPublishedEditorialRecord } from "@/lib/editorialData";
@@ -338,8 +339,8 @@ export async function generateMetadata({ params }) {
   const canonicalUrl = toAbsoluteUrl(localePath(canonical, locale));
   if (topic === "queer-hotels") {
     const t = hotelGuide[locale];
-    const { venues } = await loadSeoEntityInventory();
-    const hasHotels = venues.some(row => normalizeCitySlug(row.city) === city && String(row.type).toLowerCase() === "hotel");
+    const { data: venues } = await fetchPublicPlaces({ filters: { city } });
+    const hasHotels = (venues || []).some(row => normalizeCitySlug(row.city) === city && isPublishedHotel(row));
     return {
       title: `${t.city.replace("{city}", cityName)} | ${t.heading} ${t.subtitle}`,
       description: `${t.city.replace("{city}", cityName)}. ${t.details}`,
@@ -400,8 +401,8 @@ export default async function CityClusterTopicPage({ params }) {
   const relatedTopics = relatedCategoryKeys(topic).map((key) => getLocalizedCityClusterTopic(key, locale)).filter(Boolean);
   if (topic === "queer-hotels") {
     const t = hotelGuide[locale];
-    const inventory = await loadSeoEntityInventory();
-    const hotels = inventory.venues.filter(row => normalizeCitySlug(row.city) === city && String(row.type).toLowerCase() === "hotel")
+    const { data: venues } = await fetchPublicPlaces({ filters: { city } });
+    const hotels = (venues || []).filter(row => normalizeCitySlug(row.city) === city && isPublishedHotel(row))
       .sort((a, b) => a.name.localeCompare(b.name));
     return <main className="min-h-screen bg-[#121917] px-5 py-10 text-[#f8f4e9]"><div className="mx-auto max-w-4xl">
       <Link href={localePath("/topics/hotels", locale)} className="text-sm text-[#b7d6bd] underline underline-offset-4">← {t.back}</Link>

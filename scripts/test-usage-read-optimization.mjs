@@ -130,7 +130,10 @@ let placesSource=await read("src/lib/server/publicPlaceData.js");
 placesSource=placesSource.replace('import "server-only";','')
   .replace(/^import \{ ([^}]+) \} from "(?:next\/cache|\.\/publicEventCatalog|@\/lib\/placesDataApi)";/gm,(_,names)=>`const { ${names} } = globalThis.__usageFixture.places;`);
 const {fetchPublicPlaces}=await moduleFrom(placesSource);
-assert.deepEqual((await fetchPublicPlaces({filters:{city:"berlin",id:1}})).data[0].venue_intel,intel);
+const placePair = await Promise.all([fetchPublicPlaces({filters:{city:"berlin",id:1}}),fetchPublicPlaces({filters:{city:"berlin",id:1}})]);
+assert.deepEqual(placePair[0].data[0].venue_intel,intel);
+assert.deepEqual(placePair[0],placePair[1]);
+assert.equal(placeReads,1,"Concurrent venue reads must share one cold load");
 await fetchPublicPlaces({filters:{city:"berlin",id:1}});assert.equal(placeReads,1);
 await fetchPublicPlaces({filters:{city:"madrid",id:1}});assert.equal(placeReads,2,"Different cities cannot share a snapshot");
 store.clear();placeFailure=true;

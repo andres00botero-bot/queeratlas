@@ -6,7 +6,7 @@ import { fetchPublicPlaces } from "@/lib/server/publicPlaceData";
 import { fetchCachedEventRows } from "@/lib/server/publicEventCatalog";
 import { mergeSeedEventsAsync } from "@/lib/seedMerge";
 import { upcomingPublicEvents } from "@/features/events/eventScope";
-import { fetchServicesQuery } from "@/lib/servicesDataApi";
+import { fetchPublicServices } from "@/lib/server/publicServiceData";
 import { cityGuideConfig } from "@/lib/cityGuides";
 import { hasLocalizedCityGuide, getLocalizedCityGuide } from "@/lib/cityGuideTranslations";
 import { getLocalizedCityClusterTopic } from "@/lib/seo/cityClusters";
@@ -462,7 +462,7 @@ export const loadCityDiscoveryData = cache(async (city = "", topic = "", locale 
   const [placesResponse, eventsResponse, servicesResponse] = await Promise.all([
     fetchPublicPlaces({ filters: { city: cityKey } }),
     fetchCachedEventRows(),
-    fetchServicesQuery({ filters: { city: cityKey } }),
+    fetchPublicServices({ city: cityKey }),
   ]);
 
   const belongsToCity = (entity) => normalizeCityKey(entity?.city || "") === cityKey;

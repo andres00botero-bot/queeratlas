@@ -38,7 +38,7 @@ import { evaluateMapInitReadiness, shouldTriggerMapFallback } from "@/lib/mapIni
 import { categoryMapMarker } from "@/features/city/categoryMapMarker";
 import { selectCityMapListings } from "@/features/city/cityMapListings";
 import { loadMapboxGl } from "@/lib/mapboxGlLoader";
-import { fetchServicesQuery } from "@/lib/servicesDataApi";
+import { fetchServicesForCity } from "@/lib/servicesDataApi";
 import { supabase } from "@/lib/supabase";
 import { notifyAdminEntityChange } from "@/lib/seo/indexNowClient";
 import { buildPlaceSafetySignalMap } from "@/lib/placeSafetySignals";
@@ -1603,7 +1603,9 @@ export default function CityPageClient({ indexableContent = null }) {
         const result = await supabase
           .from("events")
           .select("*")
+          .eq("city", city)
           .order("date", { ascending: true })
+          .order("id", { ascending: true })
           .range(from, from + pageSize - 1);
 
         error = result.error;
@@ -1626,13 +1628,14 @@ export default function CityPageClient({ indexableContent = null }) {
     } finally {
       setEventsLoading(false);
     }
-  }, []);
+  }, [city]);
 
   const fetchServices = useCallback(async () => {
     setServicesLoading(true);
     setServicesLoadError("");
     try {
-      const result = await fetchServicesQuery({
+      const result = await fetchServicesForCity({
+        city,
         select:
           "id, name, city, type, description, hours, link, location, lat, lng, price_tier, provider_name, contact, booking_link, image_urls, vibe, vibe_tags, source, lastChecked, verified, created_by, service_intel",
       });
@@ -1650,7 +1653,7 @@ export default function CityPageClient({ indexableContent = null }) {
     } finally {
       setServicesLoading(false);
     }
-  }, []);
+  }, [city]);
 
   const fetchPrivateEvents = useCallback(async ({ silent = false } = {}) => {
     if (!silent) {

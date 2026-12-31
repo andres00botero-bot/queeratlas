@@ -6,6 +6,7 @@ import { publicReadClient } from "./publicEventCatalog";
 import { fetchPlacesForAtlas } from "@/lib/placesDataApi";
 
 const compress = promisify(gzip), decompress = promisify(gunzip);
+const pending = new Map();
 const places = unstable_cache(async (city, id) => {
   const result = await fetchPlacesForAtlas({ client: publicReadClient(), filters: { city, id } });
   if (result.error || result.statsError) {
@@ -19,8 +20,10 @@ const places = unstable_cache(async (city, id) => {
 export async function fetchPublicPlaces({ filters = {} } = {}) {
   const city = String(filters.city || "").trim(), id = String(filters.id || "").trim();
   if (!city && !id) throw new Error("Public venue reads must be scoped");
+  const key = JSON.stringify([city, id]);
   try {
-    return JSON.parse((await decompress(Buffer.from(await places(city, id), "base64"))).toString("utf8"));
+    if (!pending.has(key)) pending.set(key, places(city, id).finally(() => pending.delete(key)));
+    return JSON.parse((await decompress(Buffer.from(await pending.get(key), "base64"))).toString("utf8"));
   } catch (error) {
     return error.partialResult || { data: [], error, statsError: error };
   }

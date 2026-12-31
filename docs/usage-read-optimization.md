@@ -26,3 +26,16 @@ Equal 00:00–08:00 UTC windows on 30/31 December showed event calls increasing 
 The source now uses 1000-row pages, matching the existing PostgREST limit. A 912-event cache fill needs one read instead of five (80% fewer calls for that operation only). The already compressed complete snapshot still retains every event field and intelligence, and catalogues larger than 1000 still paginate completely. Cache TTL, public RLS identity, invalidation and date filtering remain unchanged.
 
 Overlapping browser event loads now share their API request and, on outage, one fallback scan. The shared promise is discarded on success or failure; later refreshes, including refresh after a save, are fresh. This does not cache member data or suppress the direct fallback needed for availability.
+
+## Remaining city-read reduction
+
+09:00–14:00 UTC logs on 31 December showed 3560 full venue-by-ID reads, 1643 city venue reads, 1610 city service reads, 1042 city-registry reads and 610 global venue page reads. Of the latter, 518 selected every column. Successful responses generally omit content-length, so these counts do not establish an exact billed-byte ranking. Full catalogue sweeps are a clearer avoidable byte cost than small empty editorial lookups.
+
+- City hotel-guide metadata and rendering previously loaded the entire SEO inventory (all venues, events and services) to select one city's hotels. They now reuse city-scoped venue data, preserving the existing published-hotel rule including published noindex hotels. Full SEO inventory remains available for sitemap and global topic operations that genuinely need it.
+- City-page event and service reads now filter by city in PostgREST, retain complete pagination and every existing intelligence field, and refresh when the city changes. They continue to use the original caller's client and RLS, including direct refresh after edits.
+- Public service reads share a compressed 60-second per-city Data Cache across SEO and canonical pages. Raw canonical intelligence/evidence stays intact; the existing normalized/fallback representation for discovery and city lists is applied after the raw cache read. Partial errors cannot be cached as complete. No user session enters this cache.
+- Published dynamic city configurations share a 60-second cache, tagged `qa-cities`/`atlas-metrics`; existing admin create/update routes expire the city tag after their authorization checks. Essential guides, research sources and dynamic/static merge behavior are retained.
+- Concurrent public venue and service requests share their cold load rather than repeating the same query before the cache fills.
+- City venue lists ignore realtime venue/rating changes proven unrelated to their current city/venue IDs. Moves into/out of the city and ambiguous replica-identity UPDATE/DELETE payloads still refresh. Global views retain global refreshes. The ID set is tagged with its city to avoid using a previous city's IDs during navigation.
+
+Member inboxes, private events, reminders, submissions, actual review bodies and all write/authorization flows are outside these new shared caches. No records or intelligence are deleted. Cache lifetimes remain short; direct database edits without invalidation callbacks use normal bounded refresh behavior. Measure production egress after release rather than promising a savings percentage.
