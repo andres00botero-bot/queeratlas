@@ -42,6 +42,9 @@ import { readRuntimeCache, writeRuntimeCache } from "@/lib/runtimeCache";
 import { fetchTrendingPlacesForNews } from "@/lib/placesDataApi";
 import { resolveAdminAccess } from "@/lib/adminAccess";
 import { createContentSubmission } from "@/lib/contentSubmissions";
+import { canEditVoiceGuide, mapVoiceGuideRow } from "@/lib/voiceGuides";
+import { voiceGuideCopy } from "@/lib/i18n/voiceGuides";
+import GuideVenuePicker from "@/components/now/GuideVenuePicker";
 import { formatDateShort, toDateInputValue } from "@/lib/dateDisplay";
 import { slugifyEntityName } from "@/lib/seo/entitySlug";
 import { safeJsonLd } from "@/lib/seo/safeJsonLd";
@@ -201,7 +204,7 @@ const NOW_NEWS_IMAGE_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/web
 const NOW_RANKING_LIMIT = 10;
 const NOW_PULSE_CACHE_KEY = "qa_now_pulse_v2";
 const NOW_PULSE_CACHE_TTL_MS = 2 * 60 * 1000;
-const NOW_EDITORIAL_CACHE_KEY = "qa_now_editorial_v1";
+const NOW_EDITORIAL_CACHE_KEY = "qa_now_editorial_v2";
 const NOW_EDITORIAL_CACHE_TTL_MS = 5 * 60 * 1000;
 const NOW_FOCUS_REFRESH_COOLDOWN_MS = 60 * 1000;
 const MIXED_FEED_ADMIN_CATEGORIES = PULSE_CATEGORIES.filter(
@@ -241,6 +244,7 @@ function createCommunityStoryFormDefault() {
 
 function createCommunityGuideFormDefault() {
   return {
+    venue: null,
     city: "",
     title: "",
     focus: "",
@@ -375,8 +379,12 @@ function mapNewsRowToItem(row) {
     date: row.date,
     summary: row.summary,
     whyItMatters: row.why_it_matters,
+    createdBy: row.created_by || "",
+    guideFocus: row.guide_focus || "",
+    voiceVenueId: row.voice_venue_id == null ? null : String(row.voice_venue_id),
     sourceName: normalizedSource,
     createdAt: row.created_at || "",
+    updatedAt: row.updated_at || row.created_at || "",
     imageUrl: row.image_url || "",
     imageAlt: row.image_alt || "",
     imageCredit: row.image_credit || "",
@@ -580,6 +588,7 @@ export default function NowPageClient({ initialSection = "mixed", initialDataQue
   const [showCommunityGuideForm, setShowCommunityGuideForm] = useState(false);
   const [isSubmittingCommunityGuide, setIsSubmittingCommunityGuide] = useState(false);
   const [communityGuideNotice, setCommunityGuideNotice] = useState("");
+  const [editingGuideId, setEditingGuideId] = useState("");
   const [communityGuideForm, setCommunityGuideForm] = useState(() => createCommunityGuideFormDefault());
   const [isRefreshingPulse, setIsRefreshingPulse] = useState(false);
   const nowControlsRef = useRef(null);
@@ -1181,7 +1190,7 @@ export default function NowPageClient({ initialSection = "mixed", initialDataQue
     [worldNewsItems]
   );
   const communityStories = useMemo(
-    () => worldNewsItems.filter((item) => isVoicesMemberItem(item)).slice(0, 30),
+    () => worldNewsItems.filter((item) => isVoicesMemberItem(item)),
     [worldNewsItems]
   );
   const nowSections = useMemo(
@@ -1226,6 +1235,7 @@ export default function NowPageClient({ initialSection = "mixed", initialDataQue
     setShowCommunityStoryForm(false);
   }, []);
   const resetCommunityGuideForm = useCallback(() => {
+    setEditingGuideId("");
     setCommunityGuideForm(createCommunityGuideFormDefault());
     setShowCommunityGuideForm(false);
   }, []);
@@ -1366,6 +1376,19 @@ export default function NowPageClient({ initialSection = "mixed", initialDataQue
     }
   };
 
+  const startGuideEdit = async (item) => {
+    if (!canEditVoiceGuide(item, user?.id, isAdmin)) return;
+    let venue = null;
+    if (item.voiceVenueId) {
+      const { data } = await supabase.from("places").select("id,name,city,type").eq("id", item.voiceVenueId).maybeSingle();
+      venue = data || { id: item.voiceVenueId, name: "Linked venue", city: item.city };
+    }
+    setEditingGuideId(String(item.id));
+    setCommunityGuideForm({ title: item.title || "", city: item.city || "", focus: item.guideFocus || "", summary: item.summary || "", content: item.whyItMatters || "", venue });
+    setShowCommunityGuideForm(true); setShowCommunityStoryForm(false); setCommunityGuideNotice("");
+    requestAnimationFrame(() => document.getElementById("voice-guide-editor")?.scrollIntoView({block:"start"}));
+  };
+
   const submitCommunityGuide = async (event) => {
     event.preventDefault();
     if (!isMember || !user?.id) {
@@ -1388,6 +1411,23 @@ export default function NowPageClient({ initialSection = "mixed", initialDataQue
     setIsSubmittingCommunityGuide(true);
     setCommunityGuideNotice("");
     try {
+      if (editingGuideId) {
+        const { data } = await supabase.auth.getSession();
+        const token = data?.session?.access_token;
+        if (!token) { setCommunityGuideNotice("Please sign in again."); return; }
+        const response = await fetch("/api/voices/guides", { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ id: editingGuideId, title, city, focus, summary, content, venueId: communityGuideForm.venue?.id || null }) });
+        const result = await response.json();
+        if (!response.ok) { setCommunityGuideNotice(result.error || "Could not save the guide."); return; }
+        if (result.guide) {
+          const item = mapVoiceGuideRow(result.guide);
+          setAdminNews(current => current.map(existing => existing.id === item.id ? item : existing));
+          void loadEditorialData({ forceRefresh: true });
+        }
+        setCommunityGuideNotice(result.pending ? voiceGuideCopy(locale).pending : voiceGuideCopy(locale).saved);
+        resetCommunityGuideForm();
+        return;
+      }
       const submissionRes = await createContentSubmission({
         entityType: "community_guide",
         actionType: "create",
@@ -1399,6 +1439,7 @@ export default function NowPageClient({ initialSection = "mixed", initialDataQue
           city,
           category: "culture_tip",
           focus,
+          voice_venue_id: communityGuideForm.venue?.id || null,
           summary,
           content,
           why_it_matters: content,
@@ -1424,6 +1465,8 @@ export default function NowPageClient({ initialSection = "mixed", initialDataQue
 
       setCommunityGuideNotice("Guide submitted. It will appear in Voices after editorial approval.");
       resetCommunityGuideForm();
+    } catch {
+      setCommunityGuideNotice("Could not save your guide. Please try again.");
     } finally {
       setIsSubmittingCommunityGuide(false);
     }
@@ -3812,6 +3855,8 @@ export default function NowPageClient({ initialSection = "mixed", initialDataQue
         {isVoicesSection ? (
           <VoicesEditorialPanel
             items={communityStories}
+            onEdit={startGuideEdit}
+            canEdit={item => canEditVoiceGuide(item, user?.id, isAdmin)}
             isMember={isMember}
             onComposeStory={() => {
               if (!isMember) {
@@ -3829,6 +3874,7 @@ export default function NowPageClient({ initialSection = "mixed", initialDataQue
                 router.push("/?join=true");
                 return;
               }
+              setEditingGuideId(""); setCommunityGuideForm(createCommunityGuideFormDefault());
               setShowCommunityGuideForm((current) => !current);
               setShowCommunityStoryForm(false);
               setCommunityGuideNotice("");
@@ -3864,16 +3910,17 @@ export default function NowPageClient({ initialSection = "mixed", initialDataQue
                 ) : null}
 
                 {showCommunityGuideForm ? (
-                  <form onSubmit={submitCommunityGuide} className="rounded-[28px] border border-violet-200/18 bg-[radial-gradient(circle_at_top_left,rgba(167,139,250,0.14),transparent_34%),linear-gradient(160deg,rgba(23,18,42,0.96),rgba(9,9,12,1))] p-4 sm:p-5">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-violet-100/72">{t("now.submitLocalGuide", "Submit a local guide")}</p>
-                    <h3 className="mt-2 text-xl font-semibold text-white">{t("now.turnKnowledgeRoute", "Turn local knowledge into a route")}</h3>
+                  <form id="voice-guide-editor" onSubmit={submitCommunityGuide} className="rounded-[28px] border border-violet-200/18 bg-[radial-gradient(circle_at_top_left,rgba(167,139,250,0.14),transparent_34%),linear-gradient(160deg,rgba(23,18,42,0.96),rgba(9,9,12,1))] p-4 sm:p-5">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-violet-100/72">{editingGuideId ? voiceGuideCopy(locale).edit : t("now.submitLocalGuide", "Submit a local guide")}</p>
+                    <h3 className="mt-2 text-xl font-semibold text-white">{editingGuideId ? voiceGuideCopy(locale).editing : t("now.turnKnowledgeRoute", "Turn local knowledge into a route")}</h3>
                     <p className="mt-1 text-xs leading-5 text-white/50">{t("now.guideReviewNote", "Useful, specific guidance is reviewed before publication.")}</p>
                     <div className="mt-4 grid gap-3">
                       <div className="grid gap-3 sm:grid-cols-2"><input required value={communityGuideForm.city} onChange={(event) => setCommunityGuideForm((current) => ({ ...current, city: event.target.value }))} placeholder={t("now.cityOrRegion", "City or region")} className="rounded-xl border border-white/12 bg-black/35 px-4 py-3 text-sm text-white outline-none focus:border-violet-200/45" /><input required value={communityGuideForm.focus} onChange={(event) => setCommunityGuideForm((current) => ({ ...current, focus: event.target.value }))} placeholder={t("now.guideFocus", "Focus, e.g. solo weekend")} className="rounded-xl border border-white/12 bg-black/35 px-4 py-3 text-sm text-white outline-none focus:border-violet-200/45" /></div>
+                      <GuideVenuePicker value={communityGuideForm.venue} onChange={venue => setCommunityGuideForm(current => ({ ...current, venue, ...(venue ? { city: venue.city } : {}) }))} />
                       <input required value={communityGuideForm.title} onChange={(event) => setCommunityGuideForm((current) => ({ ...current, title: event.target.value }))} placeholder={t("now.guideTitle", "Guide title")} className="rounded-xl border border-white/12 bg-black/35 px-4 py-3 text-sm text-white outline-none focus:border-violet-200/45" />
                       <textarea required value={communityGuideForm.summary} onChange={(event) => setCommunityGuideForm((current) => ({ ...current, summary: event.target.value }))} placeholder={t("now.guidePromise", "A concise promise of what this guide helps with.")} className="min-h-[90px] rounded-xl border border-white/12 bg-black/35 px-4 py-3 text-sm text-white outline-none focus:border-violet-200/45" />
                       <textarea required value={communityGuideForm.content} onChange={(event) => setCommunityGuideForm((current) => ({ ...current, content: event.target.value }))} placeholder={t("now.guideContent", "Write the route, local context, useful stops, and practical advice.")} className="min-h-[130px] rounded-xl border border-white/12 bg-black/35 px-4 py-3 text-sm text-white outline-none focus:border-violet-200/45" />
-                      <div className="flex flex-wrap gap-2"><button type="submit" disabled={isSubmittingCommunityGuide} className="rounded-full border border-violet-100/42 bg-violet-200/16 px-4 py-2 text-xs font-semibold text-violet-50 disabled:opacity-60">{isSubmittingCommunityGuide ? t("now.submitting", "Submitting...") : t("now.submitGuideReview", "Submit guide for review")}</button><button type="button" onClick={resetCommunityGuideForm} className="rounded-full border border-white/14 bg-white/[0.045] px-4 py-2 text-xs text-white/70">{t("now.cancel", "Cancel")}</button></div>
+                      <div className="flex flex-wrap gap-2"><button type="submit" disabled={isSubmittingCommunityGuide} className="rounded-full border border-violet-100/42 bg-violet-200/16 px-4 py-2 text-xs font-semibold text-violet-50 disabled:opacity-60">{isSubmittingCommunityGuide ? t("now.submitting", "Submitting...") : editingGuideId ? (isAdmin ? voiceGuideCopy(locale).save : voiceGuideCopy(locale).review) : t("now.submitGuideReview", "Submit guide for review")}</button><button type="button" onClick={resetCommunityGuideForm} className="rounded-full border border-white/14 bg-white/[0.045] px-4 py-2 text-xs text-white/70">{t("now.cancel", "Cancel")}</button></div>
                     </div>
                   </form>
                 ) : null}

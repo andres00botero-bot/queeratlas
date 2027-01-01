@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowUpRight,
   BookOpenText,
@@ -12,6 +12,9 @@ import {
   UsersRound,
 } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+
+import { mapVoiceGuideRow } from "@/lib/voiceGuides";
+import { voiceGuideCopy } from "@/lib/i18n/voiceGuides";
 
 const VOICE_FILTERS = [
   { id: "all", label: "All voices" },
@@ -129,12 +132,42 @@ export default function VoicesEditorialPanel({
   onOpenCommunity,
   onDelete,
   canDelete,
+  onEdit,
+  canEdit,
 }) {
   const { locale, t } = useLocale();
+  const copy = voiceGuideCopy(locale);
+  const [linkedItem, setLinkedItem] = useState(null);
+  const [unavailableGuide, setUnavailableGuide] = useState(false);
+  const [venueFilter, setVenueFilter] = useState("");
+  const [expandedIds, setExpandedIds] = useState([]);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const guideId = params.get("guide"), venueId = params.get("venueId");
+    let cancelled = false;
+    if (venueId) queueMicrotask(() => setVenueFilter(venueId));
+    if (guideId) {
+      fetch('/api/voices/guides?guideId=' + encodeURIComponent(guideId), { signal: AbortSignal.timeout(6000) })
+        .then(response => response.ok ? response.json() : null).then(payload => {
+          if (cancelled) return;
+          if (!payload?.guides?.[0]) { setUnavailableGuide(true); return; }
+          const item = mapVoiceGuideRow(payload.guides[0]);
+          setLinkedItem(item); setExpandedIds([String(item.id)]);
+          requestAnimationFrame(() => document.getElementById('voice-' + item.id)?.scrollIntoView({ block: "start" }));
+        }).catch(() => { if (!cancelled) setUnavailableGuide(true); });
+    }
+    return () => { cancelled = true; };
+  }, []);
+  const allItems = useMemo(() => {
+    if (!linkedItem) return items;
+    const listed = items.find(item => item.id === linkedItem.id);
+    const active = listed && Date.parse(listed.updatedAt || listed.createdAt) >= Date.parse(linkedItem.updatedAt || linkedItem.createdAt) ? listed : linkedItem;
+    return [active, ...items.filter(item => item.id !== linkedItem.id)];
+  }, [items, linkedItem]);
+  const editAction = item => canEdit?.(item) ? <button type="button" onClick={() => onEdit?.(item)} className="qa-action mt-4 inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-violet-100/25 bg-violet-100/[0.05] px-4 text-xs font-semibold text-violet-100 hover:border-violet-100/50 hover:bg-violet-100/10"><PenLine size={13} aria-hidden="true" />{copy.edit}</button> : null;
   const [filter, setFilter] = useState("all");
   const [city, setCity] = useState("");
   const [query, setQuery] = useState("");
-  const [expandedIds, setExpandedIds] = useState([]);
 
   const cities = useMemo(() => [...new Set(items.map((item) => cityLabel(item.city)).filter(Boolean))].sort(), [items]);
   const counts = useMemo(() => ({
@@ -146,18 +179,19 @@ export default function VoicesEditorialPanel({
 
   const visibleItems = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
-    return items.filter((item) => {
+    return allItems.filter((item) => {
+      if (venueFilter && String(item.voiceVenueId || "") !== venueFilter) return false;
       if (filter !== "all" && voiceType(item) !== filter) return false;
       if (city && cityLabel(item.city) !== city) return false;
       if (!normalizedQuery) return true;
       return `${item.title || ""} ${item.summary || ""} ${item.whyItMatters || ""} ${item.city || ""} ${item.sourceName || ""}`.toLowerCase().includes(normalizedQuery);
     });
-  }, [city, filter, items, query]);
+  }, [allItems, city, filter, query, venueFilter]);
 
   const featured = visibleItems[0] || null;
   const secondary = visibleItems.slice(1, 3);
   const feed = visibleItems.slice(3);
-  const hasActiveDiscovery = filter !== "all" || Boolean(city) || Boolean(query.trim());
+  const hasActiveDiscovery = filter !== "all" || Boolean(city) || Boolean(query.trim()) || Boolean(venueFilter);
 
   const toggleExpanded = (id) => {
     const key = String(id);
@@ -168,6 +202,7 @@ export default function VoicesEditorialPanel({
     setFilter("all");
     setCity("");
     setQuery("");
+    setVenueFilter("");
   };
 
   return (
@@ -193,6 +228,7 @@ export default function VoicesEditorialPanel({
       </header>
 
       {composer ? <div className="mt-5">{composer}</div> : null}
+      {unavailableGuide ? <p role="status" className="mt-5 rounded-xl border border-white/15 px-4 py-3 text-sm text-white/65">{t("now.guideUnavailable", "This guide is unavailable. You can browse other voices below.")}</p> : null}
 
       <section aria-labelledby="voice-discovery-heading" className="border-b border-white/10 py-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -227,10 +263,11 @@ export default function VoicesEditorialPanel({
         <section aria-labelledby="voices-featured-heading" className="pt-6">
           <h2 id="voices-featured-heading" className="sr-only">{t("now.featuredCommunityVoices", "Featured community voices")}</h2>
           <div className="grid gap-5 xl:grid-cols-[1.16fr_0.84fr]">
-            <article className="relative overflow-hidden rounded-[28px] border border-fuchsia-100/18 bg-[radial-gradient(circle_at_86%_6%,rgba(34,211,238,0.15),transparent_31%),radial-gradient(circle_at_4%_0%,rgba(244,114,182,0.18),transparent_36%),linear-gradient(145deg,rgba(35,18,42,0.97),rgba(8,17,24,0.99)_62%,rgba(7,8,12,1))] p-5 shadow-[0_28px_85px_rgba(0,0,0,0.24)] sm:p-8">
+            <article id={`voice-${featured.id}`} className="scroll-mt-6 relative overflow-hidden rounded-[28px] border border-fuchsia-100/18 bg-[radial-gradient(circle_at_86%_6%,rgba(34,211,238,0.15),transparent_31%),radial-gradient(circle_at_4%_0%,rgba(244,114,182,0.18),transparent_36%),linear-gradient(145deg,rgba(35,18,42,0.97),rgba(8,17,24,0.99)_62%,rgba(7,8,12,1))] p-5 shadow-[0_28px_85px_rgba(0,0,0,0.24)] sm:p-8">
               <div className="flex flex-wrap items-center justify-between gap-3"><TypeMark item={featured} t={t} /><span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-white/34">{t("now.editorsLead", "Editor's lead")}</span></div>
               <h3 className="mt-8 max-w-[23ch] text-3xl font-semibold leading-[1.06] tracking-[-0.04em] text-[#f7f4ee] sm:text-4xl">{featured.title}</h3>
               <p className="qa-copy-justify mt-4 max-w-2xl text-sm leading-7 text-white/68">{featured.summary}</p>
+              {editAction(featured)}
               <ExpandedVoice item={featured} expanded={expandedIds.includes(String(featured.id))} t={t} />
               <div className="mt-8 flex flex-wrap items-end justify-between gap-4 border-t border-white/10 pt-4"><VoiceMeta item={featured} locale={locale} t={t} /><ReadToggle item={featured} expanded={expandedIds.includes(String(featured.id))} onToggle={() => toggleExpanded(featured.id)} t={t} /></div>
             </article>
@@ -238,7 +275,7 @@ export default function VoicesEditorialPanel({
             <ul className="grid gap-0 border-y border-white/10 sm:grid-cols-2 xl:grid-cols-1">
               {secondary.map((item, index) => {
                 const expanded = expandedIds.includes(String(item.id));
-                return <li key={item.id} className={`${index > 0 ? "border-t sm:border-l sm:border-t-0 xl:border-l-0 xl:border-t" : ""} border-white/10`}><article className="flex h-full flex-col px-1 py-5 sm:px-5 xl:px-5"><div className="flex items-center justify-between gap-3"><TypeMark item={item} t={t} /><span className="text-[9px] uppercase tracking-[0.12em] text-white/34">{dateLabel(item.date || item.createdAt, locale, t)}</span></div><h3 className="mt-4 text-xl font-semibold leading-snug tracking-[-0.025em] text-[#f7f4ee]">{item.title}</h3><p className="qa-copy-justify mt-3 line-clamp-3 text-sm leading-6 text-white/58">{item.summary}</p><ExpandedVoice item={item} expanded={expanded} t={t} /><div className="mt-auto flex items-end justify-between gap-3 pt-5"><VoiceMeta item={item} showDate={false} locale={locale} t={t} /><ReadToggle item={item} expanded={expanded} onToggle={() => toggleExpanded(item.id)} compact t={t} /></div></article></li>;
+                return <li key={item.id} className={`${index > 0 ? "border-t sm:border-l sm:border-t-0 xl:border-l-0 xl:border-t" : ""} border-white/10`}><article id={`voice-${item.id}`} className="scroll-mt-6 flex h-full flex-col px-1 py-5 sm:px-5 xl:px-5"><div className="flex items-center justify-between gap-3"><TypeMark item={item} t={t} /><span className="text-[9px] uppercase tracking-[0.12em] text-white/34">{dateLabel(item.date || item.createdAt, locale, t)}</span></div><h3 className="mt-4 text-xl font-semibold leading-snug tracking-[-0.025em] text-[#f7f4ee]">{item.title}</h3><p className="qa-copy-justify mt-3 line-clamp-3 text-sm leading-6 text-white/58">{item.summary}</p>{editAction(item)}<ExpandedVoice item={item} expanded={expanded} t={t} /><div className="mt-auto flex items-end justify-between gap-3 pt-5"><VoiceMeta item={item} showDate={false} locale={locale} t={t} /><ReadToggle item={item} expanded={expanded} onToggle={() => toggleExpanded(item.id)} compact t={t} /></div></article></li>;
               })}
             </ul>
           </div>
@@ -258,7 +295,7 @@ export default function VoicesEditorialPanel({
           <ul className="grid md:grid-cols-2 md:gap-x-7">
             {feed.map((item) => {
               const expanded = expandedIds.includes(String(item.id));
-              return <li key={item.id} className="border-b border-white/9"><article className="flex h-full flex-col py-5"><div className="flex items-center justify-between gap-3"><TypeMark item={item} t={t} /><span className="text-[9px] uppercase tracking-[0.12em] text-white/32">{dateLabel(item.date || item.createdAt, locale, t)}</span></div><h3 className="mt-3 text-lg font-semibold leading-snug text-[#f7f4ee]">{item.title}</h3><p className="qa-copy-justify mt-2 line-clamp-3 text-sm leading-6 text-white/56">{item.summary}</p><ExpandedVoice item={item} expanded={expanded} t={t} /><div className="mt-auto flex items-end justify-between gap-3 pt-4"><VoiceMeta item={item} showDate={false} locale={locale} t={t} /><ReadToggle item={item} expanded={expanded} onToggle={() => toggleExpanded(item.id)} compact t={t} /></div>{canDelete?.(item) ? <button type="button" onClick={() => onDelete?.(item.id)} className="mt-3 self-start text-[9px] font-semibold uppercase tracking-[0.12em] text-rose-100/52 hover:text-rose-100">{t("now.delete", "Delete")}</button> : null}</article></li>;
+              return <li key={item.id} className="border-b border-white/9"><article id={`voice-${item.id}`} className="scroll-mt-6 flex h-full flex-col py-5"><div className="flex items-center justify-between gap-3"><TypeMark item={item} t={t} /><span className="text-[9px] uppercase tracking-[0.12em] text-white/32">{dateLabel(item.date || item.createdAt, locale, t)}</span></div><h3 className="mt-3 text-lg font-semibold leading-snug text-[#f7f4ee]">{item.title}</h3><p className="qa-copy-justify mt-2 line-clamp-3 text-sm leading-6 text-white/56">{item.summary}</p>{editAction(item)}<ExpandedVoice item={item} expanded={expanded} t={t} /><div className="mt-auto flex items-end justify-between gap-3 pt-4"><VoiceMeta item={item} showDate={false} locale={locale} t={t} /><ReadToggle item={item} expanded={expanded} onToggle={() => toggleExpanded(item.id)} compact t={t} /></div>{canDelete?.(item) ? <button type="button" onClick={() => onDelete?.(item.id)} className="mt-3 self-start text-[9px] font-semibold uppercase tracking-[0.12em] text-rose-100/52 hover:text-rose-100">{t("now.delete", "Delete")}</button> : null}</article></li>;
             })}
           </ul>
         </section>

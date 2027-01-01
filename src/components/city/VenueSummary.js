@@ -1,5 +1,6 @@
 "use client";
 
+import VenueLocalInsight from "./VenueLocalInsight";
 import { Clock3, MapPin, Star } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { getEntityAddressLabel, normalizeExternalUrl } from "@/features/city/adminDrawerFeature";
@@ -35,7 +36,7 @@ export default function VenueSummary({ place, cityName, typeLabel, rating, revie
     <AmbassadorLink kind="venue" entity={place} />
     <VenueGallery venue={place} />
     {place.description && <section className={styles.story}><h3>{c.about}</h3><FormattedDescription className={styles.description} value={place.description} /></section>}
-    <div className={styles.intel}><VenuePracticalIntel place={place} compact /></div>
+    <div className={styles.intel}><VenuePracticalIntel place={place} compact /><VenueLocalInsight venue={place} /></div>
     <section className={styles.visit}>
       <p className={styles.eyebrow}>{c.visit}</p>
       <div className={styles.visitRow}><MapPin size={17} aria-hidden="true" /><div><h3>{t("city.address", "Address")}</h3><p>{getEntityAddressLabel(place)}</p></div></div>

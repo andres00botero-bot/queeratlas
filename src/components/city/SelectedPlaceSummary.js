@@ -1,5 +1,6 @@
 "use client";
 
+import VenueLocalInsight from "./VenueLocalInsight";
 import VenueGallery from "@/components/ambassador/VenueGallery";
 import AmbassadorLink from "@/components/ambassador/AmbassadorLink";
 import { ArrowUpRight, MapPin, Star } from "lucide-react";
@@ -89,7 +90,7 @@ export default function SelectedPlaceSummary({
         ) : null}
       </div>
       <FormattedDescription className="my-5 text-[15px] leading-7 text-white/76" value={selectedPlace.description} />
-      {isHotel ? <HotelKnowBeforeYouGo place={selectedPlace} t={t} className="mt-6" /> : null}
+      {isHotel ? <><HotelKnowBeforeYouGo place={selectedPlace} t={t} className="mt-6" /><VenueLocalInsight venue={selectedPlace} /></> : null}
       {bookingHref && !hotelView ? (
         <section className="my-6 rounded-2xl border border-[#e7c67f]/24 bg-[#e7c67f]/[0.07] p-4" aria-label={t("city.bookingOptions", "Booking options")}>
           <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#f2d997]/80">{t("city.bookThisStay", "Book this stay")}</p>
@@ -121,7 +122,7 @@ export default function SelectedPlaceSummary({
         </section>
       ) : null}
       <SelectedEntityMiniMap entity={selectedPlace} kind="venue" onExpand={showPlaceOnMap} />
-      {!isHotel && !bookingHref ? <VenuePracticalIntel place={selectedPlace} compact /> : null}
+      {!isHotel && !bookingHref ? <><VenuePracticalIntel place={selectedPlace} compact /><VenueLocalInsight venue={selectedPlace} /></> : null}
       {selectedPlace.link && (
         <OfficialExternalLink
           href={normalizeExternalUrl(selectedPlace.link)}

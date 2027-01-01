@@ -1,5 +1,6 @@
 "use client";
 
+import VenueLocalInsight from "./VenueLocalInsight";
 import { MapPin, Star } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { hotelBookingCopy } from "@/lib/hotelPresentation";
@@ -45,6 +46,7 @@ export default function HotelSummary({ place, cityName, rating, reviewCount, saf
       </section>
 
       <HotelKnowBeforeYouGo place={place} t={t} variant="hotel" />
+      <VenueLocalInsight venue={place} />
       <SelectedEntityMiniMap entity={place} kind="venue" onExpand={showPlaceOnMap} />
       {upcomingEvents}
       {place.link && <div className={styles.official}><OfficialExternalLink href={normalizeExternalUrl(place.link)} kind="venue" /></div>}

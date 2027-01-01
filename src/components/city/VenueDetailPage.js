@@ -1,4 +1,5 @@
 import Link from "next/link";
+import VenueLocalInsight from "./VenueLocalInsight";
 import { ArrowRight, ArrowUpRight, Clock3, MapPin, Star } from "lucide-react";
 import VenueGallery from "@/components/ambassador/VenueGallery";
 import AmbassadorLink from "@/components/ambassador/AmbassadorLink";
@@ -111,6 +112,7 @@ export default function VenueDetailPage({ place, city, cityName, locale, booking
           ) : (
             <div className={venueView ? venueStyles.intel : undefined}><VenuePracticalIntel place={place} compact={venueView} locale={locale} /></div>
           )}
+          <VenueLocalInsight venue={{ ...place, city }} locale={locale} />
         </div>
 
         <aside className="row-start-1 min-w-0 space-y-5 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-auto" aria-label={c.visit}>

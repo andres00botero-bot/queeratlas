@@ -24,6 +24,7 @@ export function mapPublicNewsRow(row = {}) {
     country: String(row.country || "").trim(), category: String(row.category || "culture_tip").trim() || "culture_tip",
     date: row.date || row.created_at || "", summary: String(row.summary || "").trim(), whyItMatters: String(row.why_it_matters || "").trim(),
     sourceName: rawSource.toLowerCase().includes("atlas admin") ? "Atlas admin" : rawSource || "Queer Atlas editorial desk",
+    createdBy: row.created_by || "", guideFocus: row.guide_focus || "", voiceVenueId: row.voice_venue_id == null ? null : String(row.voice_venue_id),
     sourceUrl: String(row.source_url || row.link || "").trim(), createdAt: row.created_at || "", updatedAt: row.updated_at || row.created_at || row.date || "",
     imageUrl: String(row.image_url || "").trim(), imageAlt: String(row.image_alt || row.title || "").trim(), imageCredit: String(row.image_credit || "").trim(),
   };

@@ -251,9 +251,10 @@ function buildCommunityVoiceNewsRow(submission = {}) {
   );
   const idPrefix = isGuide ? "member-guide" : "member-story";
   const fallbackId = `${idPrefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const requestedId = normalizeText(payload.id || `${idPrefix}-${submission?.id || fallbackId}`);
 
   return {
-    id: normalizeText(payload.id || `${idPrefix}-${submission?.id || fallbackId}`),
+    id: isGuide && !requestedId.startsWith("member-guide-") ? `member-guide-${submission?.id || fallbackId}` : requestedId,
     title: normalizeText(payload.title || payload.name || submission?.title || (isGuide ? "Community guide" : "Community story")),
     city: normalizeText(payload.city || submission?.city || "Global"),
     category: normalizeText(payload.category || "culture_tip"),
@@ -267,6 +268,8 @@ function buildCommunityVoiceNewsRow(submission = {}) {
         (isGuide ? "Community-made planning help with local context." : "Community-grounded signal to help others plan safer choices.")
     ),
     source_name: sourceName || voiceLabel,
+    created_by: normalizeText(submission?.submitted_by || "") || null,
+    ...(isGuide ? { guide_focus: normalizeText(payload.focus), voice_venue_id: payload.voice_venue_id || null } : {}),
     created_by_email: normalizeText(submission?.submitted_by_email || "") || null,
   };
 }
@@ -303,10 +306,24 @@ export async function publishContentSubmission({
     payload = buildCommunityVoiceNewsRow(submission);
   }
 
-  if (submission?.action_type === "update" && ["places", "events", "services"].includes(targetTable)) {
+  if (submission?.action_type === "update" && ["places", "events", "services", "qa_world_news"].includes(targetTable)) {
     const targetId = normalizeText(payload.id || payload.target_id);
     if (!targetId) {
       return { data: null, error: new Error("Update submission is missing its target."), tableMissing: false };
+    }
+
+    if (targetTable === "qa_world_news") {
+      const { data: original, error } = await client.from(targetTable).select("id,created_by,source_name,date,category")
+        .eq("id", targetId).maybeSingle();
+      if (error || !original || !String(targetId).startsWith("member-guide-") ||
+          String(original.created_by || "") !== String(submission.submitted_by || "")) {
+        return { data: null, error: new Error("This guide update does not belong to its author."), tableMissing: false };
+      }
+      payload.created_by = original.created_by;
+      payload.source_name = original.source_name;
+      payload.date = original.date;
+      payload.category = original.category;
+      delete payload.created_by_email;
     }
 
     delete payload.id;
