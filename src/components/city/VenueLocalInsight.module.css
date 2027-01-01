@@ -1,0 +1,63 @@
+.panel {
+  margin-block: 2rem;
+  padding: 1.5rem;
+  border: 1px solid rgb(231 198 127 / 22%);
+  border-radius: 22px;
+  background: linear-gradient(125deg, #29262b, #1c1c26);
+}
+
+.headingRow {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  color: #e7c67f;
+}
+
+.panel .heading {
+  margin: 0;
+  font-family: var(--qa-font-ui);
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  text-align: left;
+  color: #e7c67f;
+}
+
+.guideLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 60px;
+  padding: 1rem 0;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.title {
+  display: block;
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 1.6;
+  color: #f3edf4;
+}
+
+.arrow { flex-shrink: 0; color: #e7c67f; }
+.guideLink:hover .title { color: #e7c67f; }
+.guideLink:focus-visible, .more:focus-visible { outline: 2px solid #e7c67f; outline-offset: 4px; }
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  color: #e7c67f;
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+@media (max-width: 767px) {
+  .panel { padding: 1.2rem; border-radius: 18px; }
+}
